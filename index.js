@@ -93656,6 +93656,69 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
+// ../../packages/shared/src/payroll.ts
+var normalizeIban = (v) => v.replace(/\s/g, "").toUpperCase();
+function isValidIban(v) {
+  const iban3 = normalizeIban(v);
+  if (!/^TR[0-9]{24}$/.test(iban3)) return false;
+  const digits2 = `${iban3.slice(4)}2927${iban3.slice(2, 4)}`;
+  let rest = 0;
+  for (const c5 of digits2) rest = (rest * 10 + Number(c5)) % 97;
+  return rest === 1;
+}
+
+// ../../packages/shared/src/bank-transfer.ts
+var BANKS = {
+  "00010": { name: "Ziraat Bankas\u0131", short: "ZB" },
+  "00012": { name: "Halkbank", short: "HB" },
+  "00015": { name: "Vak\u0131fBank", short: "VB" },
+  "00046": { name: "Akbank", short: "AK" },
+  "00062": { name: "Garanti BBVA", short: "GB" },
+  "00064": { name: "T\xFCrkiye \u0130\u015F Bankas\u0131", short: "\u0130\u015E" },
+  "00067": { name: "Yap\u0131 Kredi", short: "YK" },
+  "00111": { name: "QNB", short: "QN" },
+  "00134": { name: "DenizBank", short: "DB" },
+  "00205": { name: "Kuveyt T\xFCrk", short: "KT" }
+};
+var ibanBank = (iban3) => BANKS[normalizeIban(iban3).slice(4, 9)];
+var bankAccountSchema = external_exports.object({
+  id: external_exports.uuid().nullable(),
+  iban: external_exports.string().transform(normalizeIban).refine(isValidIban, "IBAN ge\xE7erli de\u011Fil. TR ile ba\u015Flayan 26 karakteri kontrol edin"),
+  bankName: external_exports.string().trim().min(2, "Banka se\xE7in").max(80),
+  branch: external_exports.string().trim().max(80, "En fazla 80 karakter"),
+  holder: external_exports.string().trim().min(2, "Hesap sahibinin unvan\u0131n\u0131 girin").max(200, "En fazla 200 karakter"),
+  active: external_exports.boolean()
+}).refine(
+  (a) => {
+    const bank = ibanBank(a.iban);
+    return !bank || bank.name === a.bankName;
+  },
+  { path: ["bankName"], message: "IBAN ba\u015Fka bir bankaya ait" }
+);
+var transferNoticeSchema = external_exports.object({
+  orderId: external_exports.uuid(),
+  amount: external_exports.number().int().min(1).max(1e11),
+  sender: external_exports.string().trim().min(2).max(200),
+  sendingBank: external_exports.string().trim().min(2).max(80),
+  paidOn: external_exports.iso.date(),
+  paidTime: external_exports.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
+  receiptPath: external_exports.string().max(200),
+  codeWritten: external_exports.boolean(),
+  note: external_exports.string().trim().max(500)
+});
+var transferApproveSchema = external_exports.object({ from: external_exports.iso.date() });
+var transferRejectSchema = external_exports.object({
+  reason: external_exports.string().trim().min(3, "Gerek\xE7e en az 3 karakter olmal\u0131").max(300)
+});
+var transferInvoiceSchema = external_exports.object({
+  number: external_exports.string().trim().min(3, "Fatura numaras\u0131n\u0131 girin").max(40),
+  path: external_exports.string().max(200)
+});
+var refundSentSchema = external_exports.object({ sentOn: external_exports.iso.date() });
+
+// ../../packages/shared/src/accounting.ts
+var istanbul = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Istanbul" });
+
 // ../../packages/shared/src/tenant-slug.ts
 var RESERVED_TENANT_SLUGS = [
   "hq",
@@ -94407,6 +94470,26 @@ Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.
       ["{{tenantName}} {{amount}} tutar\u0131nda \xF6deme bildirdi. Referans kodu: {{code}}"],
       ["Bildirimi incele", "{{hqUrl}}"],
       "Bu e-postay\u0131 Motivera ekibinde \xF6demeleri y\xF6netti\u011Finiz i\xE7in ald\u0131n\u0131z."
+    )
+  },
+  bank_account_pending: {
+    name: "IBAN onay bekliyor (ekip)",
+    description: "Yeni ya da de\u011Fi\u015Fen bir IBAN onay bekleyince IBAN onaylayabilen HQ ekibine gider.",
+    placeholders: {
+      bankName: { label: "Banka", example: "Test Bankas\u0131" },
+      ibanEnd: { label: "IBAN'\u0131n son d\xF6rt hanesi", example: "1326" },
+      changedBy: { label: "\u0130steyen", example: "Ece Y\u0131lmaz" },
+      hqUrl: HQ_URL
+    },
+    subject: "IBAN onay\u0131n\u0131z\u0131 bekliyor: {{bankName}}",
+    ...mail2(
+      "IBAN onay\u0131n\u0131z\u0131 bekliyor",
+      [
+        "{{changedBy}}, {{bankName}} i\xE7in bir IBAN ekledi ya da de\u011Fi\u015Ftirdi. Son d\xF6rt hane: {{ibanEnd}}",
+        "Onaylanana kadar firmalar bu IBAN'\u0131 g\xF6rmez. Bu iste\u011Fi beklemiyorsan\u0131z onaylamay\u0131n, geri al\u0131n."
+      ],
+      ["\u0130ste\u011Fi a\xE7", "{{hqUrl}}"],
+      "Bu e-postay\u0131 Motivera ekibinde IBAN onaylayabildi\u011Finiz i\xE7in ald\u0131n\u0131z."
     )
   },
   bank_account_changed: {
@@ -95229,66 +95312,6 @@ var couponSchema = external_exports.object({
   path: ["months"],
   message: "S\xFCre se\xE7in"
 });
-
-// ../../packages/shared/src/payroll.ts
-var normalizeIban = (v) => v.replace(/\s/g, "").toUpperCase();
-function isValidIban(v) {
-  const iban3 = normalizeIban(v);
-  if (!/^TR[0-9]{24}$/.test(iban3)) return false;
-  const digits2 = `${iban3.slice(4)}2927${iban3.slice(2, 4)}`;
-  let rest = 0;
-  for (const c5 of digits2) rest = (rest * 10 + Number(c5)) % 97;
-  return rest === 1;
-}
-
-// ../../packages/shared/src/bank-transfer.ts
-var BANKS = {
-  "00010": { name: "Ziraat Bankas\u0131", short: "ZB" },
-  "00012": { name: "Halkbank", short: "HB" },
-  "00015": { name: "Vak\u0131fBank", short: "VB" },
-  "00046": { name: "Akbank", short: "AK" },
-  "00062": { name: "Garanti BBVA", short: "GB" },
-  "00064": { name: "T\xFCrkiye \u0130\u015F Bankas\u0131", short: "\u0130\u015E" },
-  "00067": { name: "Yap\u0131 Kredi", short: "YK" },
-  "00111": { name: "QNB", short: "QN" },
-  "00134": { name: "DenizBank", short: "DB" },
-  "00205": { name: "Kuveyt T\xFCrk", short: "KT" }
-};
-var ibanBank = (iban3) => BANKS[normalizeIban(iban3).slice(4, 9)];
-var bankAccountSchema = external_exports.object({
-  id: external_exports.uuid().nullable(),
-  iban: external_exports.string().transform(normalizeIban).refine(isValidIban, "IBAN ge\xE7erli de\u011Fil. TR ile ba\u015Flayan 26 karakteri kontrol edin"),
-  bankName: external_exports.string().trim().min(2, "Banka se\xE7in").max(80),
-  branch: external_exports.string().trim().max(80, "En fazla 80 karakter"),
-  holder: external_exports.string().trim().min(2, "Hesap sahibinin unvan\u0131n\u0131 girin").max(200, "En fazla 200 karakter"),
-  active: external_exports.boolean()
-}).refine(
-  (a) => {
-    const bank = ibanBank(a.iban);
-    return !bank || bank.name === a.bankName;
-  },
-  { path: ["bankName"], message: "IBAN ba\u015Fka bir bankaya ait" }
-);
-var transferNoticeSchema = external_exports.object({
-  orderId: external_exports.uuid(),
-  amount: external_exports.number().int().min(1).max(1e11),
-  sender: external_exports.string().trim().min(2).max(200),
-  sendingBank: external_exports.string().trim().min(2).max(80),
-  paidOn: external_exports.iso.date(),
-  paidTime: external_exports.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
-  receiptPath: external_exports.string().max(200),
-  codeWritten: external_exports.boolean(),
-  note: external_exports.string().trim().max(500)
-});
-var transferApproveSchema = external_exports.object({ from: external_exports.iso.date() });
-var transferRejectSchema = external_exports.object({
-  reason: external_exports.string().trim().min(3, "Gerek\xE7e en az 3 karakter olmal\u0131").max(300)
-});
-var transferInvoiceSchema = external_exports.object({
-  number: external_exports.string().trim().min(3, "Fatura numaras\u0131n\u0131 girin").max(40),
-  path: external_exports.string().max(200)
-});
-var refundSentSchema = external_exports.object({ sentOn: external_exports.iso.date() });
 
 // ../../packages/shared/src/messages.ts
 var MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -99944,7 +99967,7 @@ function tenantPublicRoutes(backend, now) {
 }
 
 // src/routes/bank-transfer.ts
-var STATUS = { "42501": 403, "55000": 409, "22023": 400, P0002: 404 };
+var STATUS = { "42501": 403, "55000": 409, "23505": 409, "22023": 400, P0002: 404 };
 var UUID2 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var tl = (kurus) => `${new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2 }).format(kurus / 100)} TL`;
 var dayText = (day3) => new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(day3));
@@ -100127,10 +100150,10 @@ function bankTransferRoutes(backend, sendMail, panelUrl, hqUrl) {
     if ("response" in res) return res.response;
     if (res.data === true) {
       const changedBy = await res.backend.email(res.token) ?? "HQ";
-      for (const to of await res.backend.hqEmails("hq.bank.manage"))
+      for (const to of await res.backend.hqEmails("hq.bank.approve"))
         await mail3(
-          "bank account",
-          (send) => send(to, "bank_account_changed", {
+          "bank account request",
+          (send) => send(to, "bank_account_pending", {
             bankName: v.bankName,
             ibanEnd: v.iban.slice(-4),
             changedBy,
@@ -100138,6 +100161,24 @@ function bankTransferRoutes(backend, sendMail, panelUrl, hqUrl) {
           })
         );
     }
+    return c5.json({ ok: true, pending: res.data === true });
+  });
+  app2.post("/hq/bank-accounts/changes/:id/approve", async (c5) => {
+    const id = c5.req.param("id");
+    if (!UUID2.test(id)) return c5.json({ error: "validation" }, 400);
+    const res = await call(c5, "hq_approve_bank_change", { p_id: id });
+    if ("response" in res) return res.response;
+    const done = res.data;
+    for (const to of await res.backend.hqEmails("hq.bank.manage"))
+      await mail3(
+        "bank account",
+        (send) => send(to, "bank_account_changed", {
+          bankName: done.bank_name,
+          ibanEnd: done.iban_end,
+          changedBy: done.requested_by ?? "HQ",
+          hqUrl: `${hqUrl}/odemeler`
+        })
+      );
     return c5.json({ ok: true });
   });
   return app2;
@@ -100198,6 +100239,15 @@ function createPolar(accessToken, server, fetchFn = fetch) {
       );
     }
     return await res.json();
+  }
+  async function pages(path, done) {
+    const all = [];
+    for (let page3 = 1; page3 <= 50; page3++) {
+      const { items } = await call("GET", `${path}&limit=100&page=${page3}`);
+      all.push(...items);
+      if (items.length < 100 || done && items.some(done)) return all;
+    }
+    throw new Error("too many pages");
   }
   return {
     async createCheckout(c5) {
@@ -100263,6 +100313,47 @@ function createPolar(accessToken, server, fetchFn = fetch) {
         "/v1/orders/?limit=100&sorting=-created_at"
       );
       return list.items.filter((o) => o.status !== "draft" && o.subscription_id).map((o) => ({ ...cardOrder(o), subscriptionId: o.subscription_id }));
+    },
+    async period(from, to) {
+      const window2 = new URLSearchParams({ created_after: from, created_before: to });
+      const sold = await pages(`/v1/orders/?sorting=created_at&${window2}`);
+      const back = await pages(
+        "/v1/refunds/?sorting=-created_at&succeeded=true",
+        (r) => Date.parse(r.created_at) < Date.parse(from)
+      );
+      const inside = (at) => Date.parse(at) >= Date.parse(from) && Date.parse(at) < Date.parse(to);
+      const refunds = back.filter((r) => r.status === "succeeded" && inside(r.created_at));
+      const orders = sold.filter(
+        (o) => inside(o.created_at) && ["paid", "refunded", "partially_refunded"].includes(o.status)
+      );
+      const known = new Set(sold.map((o) => o.id));
+      const earlier = await Promise.all(
+        [...new Set(refunds.map((r) => r.order_id))].filter((id) => !known.has(id)).map((id) => call("GET", `/v1/orders/${id}`))
+      );
+      const row = (o) => ({
+        id: o.id,
+        at: o.created_at,
+        subscriptionId: o.subscription_id,
+        invoice: o.invoice_number ?? null,
+        billingName: o.billing_name ?? null,
+        taxId: o.tax_id?.[0] ?? null,
+        currency: o.currency,
+        net: o.net_amount,
+        tax: o.tax_amount,
+        total: o.total_amount
+      });
+      return {
+        orders: orders.map(row),
+        earlier: earlier.map(row),
+        refunds: refunds.map((r) => ({
+          at: r.created_at,
+          orderId: r.order_id,
+          subscriptionId: r.subscription_id,
+          currency: r.currency,
+          amount: r.amount,
+          tax: r.tax_amount
+        }))
+      };
     },
     async cardBilling(ids, currentId) {
       if (ids.length === 0) return { orders: [], declined: null, leaving: null };
@@ -100827,6 +100918,20 @@ function hqBillingRoutes(backend, billing, polar, can) {
       return c5.json({ orders: await polar.recentOrders() });
     } catch (err) {
       return c5.json(failure2("list", err), 502);
+    }
+  });
+  app2.get("/payments/card/export", async (c5) => {
+    if (!polar || !can) return c5.json({ error: "unavailable" }, 503);
+    if (!await allowed(c5.req.header("authorization"), ["hq.accounting.export", "hq.tenants.view"]))
+      return c5.json({ error: "forbidden" }, 403);
+    const month = c5.req.query("month") ?? "";
+    if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return c5.json({ error: "validation" }, 400);
+    const [y, m2] = month.split("-").map(Number);
+    const next = m2 === 12 ? `${y + 1}-01` : `${y}-${String(m2 + 1).padStart(2, "0")}`;
+    try {
+      return c5.json(await polar.period(`${month}-01T00:00:00+03:00`, `${next}-01T00:00:00+03:00`));
+    } catch (err) {
+      return c5.json(failure2("export", err), 502);
     }
   });
   app2.get("/tenants/:id/card", async (c5) => {
@@ -101891,7 +101996,8 @@ var TURKISH_ONLY = /* @__PURE__ */ new Set([
   // What HQ writes to a firm is Turkish.
   "firm_message",
   "transfer_new_hq",
-  "bank_account_changed"
+  "bank_account_changed",
+  "bank_account_pending"
 ]);
 var MAIL_TEXTS = {
   "Motivera hesab\u0131n\u0131z\u0131 do\u011Frulay\u0131n": [
