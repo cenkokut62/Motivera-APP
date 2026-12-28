@@ -100945,6 +100945,12 @@ var TEXTS2 = {
     "Nouvelle \xE9tape de la campagne d'\xE9valuation",
     "Nueva fase del periodo de evaluaci\xF3n"
   ],
+  "Performans d\xF6neminde sizi bekleyen i\u015F var": [
+    "Something in the performance period is waiting for you",
+    "Im Beurteilungszeitraum wartet etwas auf Sie",
+    "Une action vous attend dans la campagne d'\xE9valuation",
+    "Tiene algo pendiente en el periodo de evaluaci\xF3n"
+  ],
   "Anket yan\u0131t\u0131n\u0131z\u0131 bekliyor": [
     "A survey is waiting for your answer",
     "Eine Umfrage wartet auf Ihre Antwort",
@@ -101175,6 +101181,7 @@ var TEXT = {
   ],
   advance_payment: (_f, _d, s) => [s("Avans \xF6demesi bekliyor"), s("Ayr\u0131nt\u0131 panelde")],
   performance_stage: (t, _d, s) => [s("Performans d\xF6neminde yeni a\u015Fama"), t],
+  performance_reminder: (t, _d, s) => [s("Performans d\xF6neminde sizi bekleyen i\u015F var"), t],
   survey_open: (t, _d, s) => [s("Yan\u0131t\u0131n\u0131z\u0131 bekleyen bir anket var"), t],
   survey_reminder: (t, _d, s) => [s("Anket yan\u0131t\u0131n\u0131z\u0131 bekliyor"), t],
   training_expiring: (t, _d, s) => [s("Sertifika s\xFCresini kontrol edin"), t],
