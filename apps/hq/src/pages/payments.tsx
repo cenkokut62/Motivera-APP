@@ -278,7 +278,7 @@ function Notices() {
       ) : !notice ? (
         <EmptyState illustration="clear" title="Bu listede bildirim yok" />
       ) : (
-        <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
+        <div className="grid gap-8 lg:grid-cols-[24rem_minmax(0,1fr)]">
           <ul className="flex flex-col gap-1">
             {items.map((x) => (
               <li key={x.id}>
@@ -390,7 +390,7 @@ function Detail({ n, reload }: { n: Notice; reload: () => Promise<void> }) {
         </Badge>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
         {(
           [
             ["Beklenen", formatKurus(n.expected), CreditCard, "accent"],
@@ -409,7 +409,7 @@ function Detail({ n, reload }: { n: Notice; reload: () => Promise<void> }) {
               <p className="text-sm text-foreground-muted">{label}</p>
               <p
                 className={cn(
-                  "font-heading text-xl font-semibold tabular-nums [overflow-wrap:anywhere]",
+                  "font-heading text-xl font-semibold whitespace-nowrap tabular-nums",
                   tone === "danger" && "text-danger",
                 )}
               >
