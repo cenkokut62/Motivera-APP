@@ -6954,4 +6954,45 @@ export default {
   "O gün, resmi tatil ve haftalık düzene göre sayılır.":
     "Der Tag zählt dann nach Feiertagen und Wochenplan.",
   "Yarın tatil": "Morgen ist Feiertag",
+  "Savunma istenecek": "Stellungnahme anzufordern",
+  Tebliğ: "Zustellung",
+  "Dosya durumu": "Status des Vorgangs",
+  "Bu süzgeçte dosya yok.": "Keine Vorgänge in diesem Filter.",
+  "Aslı teslim alındı olarak işaretlendi": "Als Original erhalten markiert",
+  "Olay günü {date}": "Datum des Vorfalls {date}",
+  "Savunma süresi doldu": "Die Frist zur Stellungnahme ist abgelaufen",
+  "Savunma için son gün bugün": "Heute ist der letzte Tag für die Stellungnahme",
+  "Savunma için {n} gün kaldı": "Noch {n} Tage für die Stellungnahme",
+  "Islak imzalı savunmanın aslı henüz teslim alınmadı.":
+    "Das unterschriebene Original der Stellungnahme liegt noch nicht vor.",
+  "Aslı teslim alındı": "Original erhalten",
+  "Savunmanın aslı {date} tarihinde teslim alındı.":
+    "Das Original der Stellungnahme wurde am {date} entgegengenommen.",
+  "İmzalı savunma ekle": "Unterschriebene Stellungnahme hinzufügen",
+  "Dosya metinleri ve ekleri": "Texte und Anhänge des Vorgangs",
+  "Dosyayı göster": "Vorgang anzeigen",
+  "Her açılış kayda geçer. Dosyaları yalnızca disiplin yetkisi olanlar ve ilgili kişi görür.":
+    "Jedes Öffnen wird protokolliert. Die Dateien sehen nur Personen mit Disziplinarberechtigung und die betroffene Person.",
+  "Tutanak ve savunma istemi": "Protokoll und Aufforderung zur Stellungnahme",
+  "İmzalı savunma {n}": "Unterschriebene Stellungnahme {n}",
+  "Firmanızın belge tasarımıyla hazırlanır.": "Wird im Dokumentdesign Ihrer Firma erstellt.",
+  "Karar yazısı": "Entscheidungsschreiben",
+  "Tebliğ tutanağı": "Zustellungsprotokoll",
+  "Bu kişinin geçmiş kayıtları": "Frühere Einträge dieser Person",
+  "Geçmiş kayıt yok.": "Keine früheren Einträge.",
+  "Savunma istediğinizde bu metin kişiye de gider. Her açılışı kaydedilir.":
+    "Wenn Sie eine Stellungnahme anfordern, erhält auch die Person diesen Text. Jedes Öffnen wird protokolliert.",
+  "İmzalı savunmanın dosyasını seçin.": "Wählen Sie die Datei der unterschriebenen Stellungnahme.",
+  "Dosya PDF, JPEG, PNG ya da WebP ve en çok 10 MB olmalı.":
+    "Die Datei muss PDF, JPEG, PNG oder WebP und höchstens 10 MB groß sein.",
+  "Savunma için bugün ya da sonrası bir son gün seçin.":
+    "Wählen Sie als Frist heute oder einen späteren Tag.",
+  "Kişiye bildirim gider; tutanak ve savunma formu firmanızın belge tasarımıyla hazırlanır.":
+    "Die Person wird benachrichtigt; Protokoll und Formular werden im Dokumentdesign Ihrer Firma erstellt.",
+  "Bu kişinin mobil hesabı yok, bildirim gitmez. Belgeyi indirip elden verin.":
+    "Diese Person hat kein Mobilkonto und wird nicht benachrichtigt. Laden Sie das Dokument herunter und übergeben Sie es persönlich.",
+  "İmzalı savunma": "Unterschriebene Stellungnahme",
+  "Fotoğraf ya da PDF, birden fazla sayfa seçilebilir": "Foto oder PDF, mehrere Seiten auswählbar",
+  "Yazılı yanıtınız bekleniyor. Mobil uygulamadan yükleyin":
+    "Ihre schriftliche Antwort wird erwartet. Laden Sie sie in der App hoch",
 } satisfies Catalog;
