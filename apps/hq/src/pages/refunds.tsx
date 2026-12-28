@@ -284,6 +284,8 @@ export function RefundDialog({
     amount: number;
     expected: number;
     rejected: boolean;
+    /** What a statement line says is owed back. */
+    owed?: { amount: number; reason: RefundReason };
   };
   onClose: () => void;
   onDone?: () => Promise<void>;
@@ -291,9 +293,13 @@ export function RefundDialog({
   const [tenants, setTenants] = useState<{ value: string; label: string }[]>([]);
   const [tenantId, setTenantId] = useState(notice?.tenantId ?? "");
   // A rejected report goes back whole; an approved one only what was paid too much.
-  const owed = !notice ? 0 : notice.rejected ? notice.amount : notice.amount - notice.expected;
+  const owed = !notice
+    ? 0
+    : (notice.owed?.amount ?? (notice.rejected ? notice.amount : notice.amount - notice.expected));
   const [amount, setAmount] = useState(owed > 0 ? String(owed / 100) : "");
-  const [reason, setReason] = useState<RefundReason>(notice?.rejected ? "rejected" : "excess");
+  const [reason, setReason] = useState<RefundReason>(
+    notice?.owed?.reason ?? (notice?.rejected ? "rejected" : "excess"),
+  );
   const [requestedOn, setRequestedOn] = useState(today);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);

@@ -90,7 +90,13 @@ const NAV: {
     to: "/odemeler",
     label: "Ödemeler",
     icon: <Landmark />,
-    permission: ["hq.billing.manage", "hq.bank.manage", "hq.refunds.open", "hq.refunds.approve"],
+    permission: [
+      "hq.billing.manage",
+      "hq.bank.manage",
+      "hq.bank.statements",
+      "hq.refunds.open",
+      "hq.refunds.approve",
+    ],
     group: "Gelir",
   },
   {
