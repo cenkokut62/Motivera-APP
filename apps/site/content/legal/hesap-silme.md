@@ -1,7 +1,7 @@
 ---
 title: Hesap Silme
-version: 2.2
-updated: 25 Aralık 2026
+version: 2.3
+updated: 28 Aralık 2026
 ---
 
 Motivera mobil uygulamasını veya panelini kullanıyorsanız giriş hesabınızı kendiniz silebilirsiniz. Hizmeti Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") sunar.
@@ -26,7 +26,7 @@ Birden çok firmada çalışıyorsanız hesap hepsi için silinir. Silinen veril
 
 ## 3. Ne kalır?
 
-Personel kartınız, talepleriniz, belgeleriniz ve onay kayıtlarınız çalıştığınız firmada kalır. Bu verilerin sorumlusu firmadır ve saklama süresini firma belirler. Silinmelerini istiyorsanız firmanıza başvurun.
+Personel kartınız, talepleriniz, belgeleriniz, onay kayıtlarınız, sohbette yazdığınız mesajlar ve değerlendirme kayıtlarınız çalıştığınız firmada kalır. Bu verilerin sorumlusu firmadır ve saklama süresini firma belirler. Silinmelerini istiyorsanız firmanıza başvurun.
 
 ## 4. Kimler silemez?
 

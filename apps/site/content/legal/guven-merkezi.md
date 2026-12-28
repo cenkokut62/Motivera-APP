@@ -1,7 +1,7 @@
 ---
 title: Güven Merkezi
-version: 2.2
-updated: 25 Aralık 2026
+version: 2.3
+updated: 28 Aralık 2026
 ---
 
 Bu sayfa, Motivera'nın verileri nasıl koruduğunu ve henüz tamamlamadığı işleri açıkça gösterir. Buradaki bilgiler 22 Aralık 2026 itibarıyla ürünün gerçek durumudur; planlanan işler ayrıca işaretlenir.
@@ -38,6 +38,7 @@ Veritabanı ve dosyalar Almanya'da (Frankfurt) tutulur. Kullanılan tüm sağlay
 - [Cloudflare](https://www.cloudflare.com/trust-hub/)
 - [Polar](https://polar.sh/legal/privacy)
 - [Expo](https://expo.dev/privacy)
+- [Spechy](https://spechy.com/tr/legal/kvkk)
 - [Sentry](https://sentry.io/trust/)
 
 ## 4. Henüz olmayanlar

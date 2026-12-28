@@ -1,7 +1,7 @@
 ---
 title: Veri İşleme Sözleşmesi
-version: 2.2
-updated: 25 Aralık 2026
+version: 2.3
+updated: 28 Aralık 2026
 ---
 
 Bu sözleşme, Motivera hizmetini kullanan firma ("Firma") ile Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") arasında, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında Firma adına yapılan kişisel veri işleme faaliyetlerini düzenler. [Kullanım Koşulları](/kullanim-kosullari)'nın ayrılmaz parçasıdır ve Firma'nın kayıt sırasında Kullanım Koşulları'nı kabul etmesiyle yürürlüğe girer.
@@ -26,7 +26,7 @@ Bu sözleşme, Motivera hizmetini kullanan firma ("Firma") ile Cera Bilgi ve İl
 
 3.1. **İlgili kişiler:** Firma personeli (çalışanlar, ayrılanlar) ve Firma yetkilileri; acil durum kişisi olarak girilen yakınlar.
 
-3.2. **Veri kategorileri:** Kimlik, iletişim, özlük ve istihdam, disiplin, eğitim ve yetkinlik, izin, avans, masraf ve talep kayıtları (yüklenen dosyalar dahil), zimmet ve belge kayıtları, duyuru ve evrak okundu kayıtları, mobil cihaz bildirim kimliği, işlem güvenliği (giriş kayıtları, IP adresi); Firma'nın etkinleştirmesi halinde TCKN, IBAN ve maaş bilgileri ile özel nitelikli veriler (engellilik, kan grubu, sağlık muayenesi tarihi).
+3.2. **Veri kategorileri:** Kimlik, iletişim, özlük ve istihdam, disiplin, eğitim ve yetkinlik, izin, avans, masraf ve talep kayıtları (yüklenen dosyalar dahil), zimmet ve belge kayıtları, duyuru ve evrak okundu kayıtları, ekip içi sohbet mesajları ve dosyaları (okunma ve son görülme zamanı dahil), anket yanıtları ve oylar, performans değerlendirmeleri, disiplin savunma belgeleri (ıslak imzalı tarama dahil), kutlama tebrikleri, mobil cihaz bildirim kimliği, işlem güvenliği (giriş kayıtları, IP adresi); Firma'nın etkinleştirmesi halinde TCKN, IBAN ve maaş bilgileri ile özel nitelikli veriler (engellilik, kan grubu, sağlık muayenesi tarihi).
 
 3.3. Firma, Hizmet'e yalnızca işleme amacı ve hukuki sebebi bulunan verileri girer. Veri girişinin hukuka uygunluğu, aydınlatma yükümlülüğü ve gerekli açık rızalar Firma'nın sorumluluğundadır.
 

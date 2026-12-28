@@ -1,7 +1,7 @@
 ---
 title: Güvenlik Açığı Bildirimi
-version: 2.2
-updated: 25 Aralık 2026
+version: 2.3
+updated: 28 Aralık 2026
 ---
 
 Motivera'da bir güvenlik açığı bulduysanız bize haber vermenizi isteriz. Bu sayfa neyi, nasıl bildirebileceğinizi ve hangi sınırlar içinde test yapabileceğinizi anlatır. Aldığımız önlemler [Güven Merkezi](/guven-merkezi)'ndedir.
@@ -20,7 +20,7 @@ Motivera'da bir güvenlik açığı bulduysanız bize haber vermenizi isteriz. B
 
 ## 2. Kapsam dışı
 
-- Supabase, Hostinger, Cloudflare, Polar, Resend, Expo, Sentry gibi sağlayıcıların kendi sistemleri; bunları ilgili sağlayıcıya bildirin
+- Supabase, Hostinger, Cloudflare, Polar, Resend, Expo, Sentry, Spechy gibi sağlayıcıların kendi sistemleri; bunları ilgili sağlayıcıya bildirin
 - Hizmet dışı bırakma, yük testi ve toplu istek gönderme
 - Oltalama ve sosyal mühendislik, fiziksel erişim denemeleri
 - Etkisi gösterilmeyen otomatik tarama çıktıları ve yalnızca sürüm bilgisi veren bulgular
