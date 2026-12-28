@@ -1,6 +1,6 @@
 ---
 title: Çerez Politikası
-version: 2.1
+version: 2.2
 updated: 26 Aralık 2026
 ---
 

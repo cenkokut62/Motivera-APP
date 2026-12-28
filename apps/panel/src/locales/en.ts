@@ -2616,14 +2616,14 @@ export default {
   Akış: "Flow",
   "En az çalışan": "Minimum employees",
   "Abonelik ne zaman başlar?": "When does the subscription start?",
-  "Ödediğiniz gün. Ödeme onaylandıktan sonra birkaç dakika içinde firma hesabınıza tanımlanır, kurduğunuz hiçbir şey değişmez.":
-    "The day you pay. A few minutes after the payment is confirmed it applies to your company account; nothing you set up changes.",
+  "Kartla ödemede ödediğiniz gün, ödeme onaylandıktan sonra birkaç dakika içinde. Havaleyle ödemede Motivera ödemeyi onayladığında. Kurduğunuz hiçbir şey değişmez.":
+    "With card payment, the day you pay, within a few minutes of approval. With bank transfer, when Motivera approves the payment. Nothing you have set up changes.",
   "Yeni personel alırsam ne olur?": "What if I hire new employees?",
-  "Abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır.":
-    "The subscription grows automatically. With monthly payment the difference for the remaining days is added to your next invoice; with yearly it is charged to your card.",
+  "Kartla ödenen abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır. Havaleyle ödenen abonelikte sayı dönem içinde değişmez.":
+    "A card-paid subscription grows automatically. With monthly payment the difference for the remaining days is added to your next invoice; with yearly payment it is charged to your card. In a subscription paid by bank transfer the number does not change during the period.",
   "Personel sayım azalırsa?": "What if my headcount drops?",
-  "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.":
-    "You reduce the number on this page; it applies from the next renewal. There is no refund for the current period.",
+  "Kartla ödenen abonelikte kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. Havaleyle ödemede yeni dönemin siparişinde daha az sayı seçersiniz. İki durumda da içinde bulunduğunuz dönem için iade yapılmaz.":
+    "In a card-paid subscription you reduce the number on this page; it applies from the next renewal. With bank transfer you choose a smaller number in the order for the new period. In both cases there is no refund for the current period.",
   "İptal edebilir miyim?": "Can I cancel?",
   "Evet, dilediğiniz zaman. Ödediğiniz dönemin sonuna kadar kullanmaya devam edersiniz, yeni dönem için ücret alınmaz. Ödenmiş dönemin ücreti kural olarak iade edilmez.":
     "Yes, any time. You keep using it until the end of the paid period and are not charged for a new one. Paid periods are generally not refunded.",
