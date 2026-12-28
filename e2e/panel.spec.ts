@@ -2923,3 +2923,26 @@ test("advances: postpone, confirm deductions and close a travel advance", async 
     .poll(() => calls.settle_advance_many)
     .toEqual([{ p_advance_id: "a2", p_run_ids: ["r1"], p_cash: 180, p_note: null }]);
 });
+
+test("an hour changed on the work calendar's bars is saved as the week", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: { my_permissions: ["panel.access", "calendars.manage"], my_features: ["leave"] },
+    tables: {
+      work_calendars: [
+        {
+          id: "c1",
+          name: "Merkez ofis",
+          is_default: true,
+          week: { "1": [["09:00", "18:00"]] },
+        },
+      ],
+    },
+  });
+  const sent = await writes(page);
+  await signIn(page);
+  await page.goto("/ornek-tekstil/takvim");
+  await page.getByRole("tab", { name: "Haftalık düzen" }).click();
+  await page.getByLabel("Pazartesi bitiş").fill("17:00");
+  await page.getByRole("button", { name: "Kaydet" }).click();
+  await expect.poll(() => sent.work_calendars).toEqual([{ week: { "1": [["09:00", "17:00"]] } }]);
+});

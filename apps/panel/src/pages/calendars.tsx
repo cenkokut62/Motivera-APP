@@ -1,14 +1,13 @@
 import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Alert,
-  Badge,
-  Block,
+  AvatarStack,
   Button,
   ConfirmDialog,
   Dialog,
   DialogContent,
-  EmptyState,
   Field,
+  Illustration,
   Input,
   Page,
   Select,
@@ -21,51 +20,73 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  cn,
   toast,
-  Rows,
 } from "@motivera/ui";
-import { CalendarClock, CalendarDays, PartyPopper, Pencil, Plus, Trash2 } from "@motivera/ui/icons";
+import { CalendarDays, Clock, PartyPopper, Pencil, Plus, Trash2, Users } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
-import { usePanel } from "../lib/panel";
+import { every } from "../lib/every";
+import { usePanel, type PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { formToWeek, summarize, weekError, weekToForm, type Week } from "./calendar-week";
+import {
+  dayHours,
+  exceptionFor,
+  formToWeek,
+  weekError,
+  weekToForm,
+  workHours,
+  type Week,
+} from "./calendar-week";
+import { DayList, Members, WeekEditor, YearMap, type Member } from "./calendar-views";
 import { own } from "./payroll-section";
 
-interface Calendar {
+export interface Calendar {
   id: string;
   name: string;
   is_default: boolean;
   week: Week;
 }
-interface Exception {
+export interface Exception {
   id: string;
   calendar_id: string | null;
   day: string;
   name: string;
   hours: [string, string][] | null;
 }
-interface Holiday {
+export interface Holiday {
   day: string;
   name: string;
   half_day: boolean;
 }
-interface CalendarData {
+export interface CalendarData {
   calendars: Calendar[];
   exceptions: Exception[];
   holidays: Holiday[];
+  /** Cards the viewer may see, without people who left. */
+  members: Member[];
 }
 
-const dayFmt = new Intl.DateTimeFormat(dateLocale(), {
+const fullFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
   weekday: "long",
 });
-const fullFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 const at = (iso: string) => new Date(`${iso}T12:00:00`);
+const isoOf = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-async function load(tenantId: string): Promise<CalendarData> {
+/** The week that applies while the firm has no calendar (private.calendar_day_hours). */
+const BUILT_IN: Calendar = {
+  id: "",
+  name: "",
+  is_default: true,
+  week: Object.fromEntries(["1", "2", "3", "4", "5"].map((d) => [d, [["09:00", "18:00"]]])) as Week,
+};
+
+async function load(panel: PanelState): Promise<CalendarData> {
+  const tenantId = panel.tenantId;
   const year = `${new Date().getFullYear()}-01-01`;
-  const [calendars, exceptions, holidays] = await Promise.all([
+  const [calendars, exceptions, holidays, members] = await Promise.all([
     supabase
       .from("work_calendars")
       .select("id, name, is_default, week")
@@ -78,6 +99,18 @@ async function load(tenantId: string): Promise<CalendarData> {
       .gte("day", year)
       .order("day"),
     supabase.from("holidays").select("day, name, half_day").gte("day", year).order("day"),
+    !panel.permissions.has("employees.view")
+      ? []
+      : every<Member>((from, to) =>
+          supabase
+            .from("employees")
+            .select("id, first_name, last_name, title, work_calendar_id")
+            .eq("tenant_id", tenantId)
+            .neq("status", "left")
+            .order("first_name")
+            .order("id")
+            .range(from, to),
+        ),
   ]);
   const failed = [calendars, exceptions, holidays].find((r) => r.error);
   if (failed?.error) throw failed.error;
@@ -85,6 +118,7 @@ async function load(tenantId: string): Promise<CalendarData> {
     calendars: calendars.data as unknown as Calendar[],
     exceptions: exceptions.data as unknown as Exception[],
     holidays: holidays.data ?? [],
+    members,
   };
 }
 
@@ -97,71 +131,72 @@ function saveError(code?: string) {
 /** /:slug/takvim — working calendars, own days off and Türkiye's public holidays (doc §2.4, PR F2.3b). */
 export function CalendarsPage() {
   const panel = usePanel();
-  const canManage = panel.permissions.has("calendars.manage");
   const [data, setData] = useState<CalendarData | null>();
   const reload = useCallback(() => {
-    load(panel.tenantId).then(setData, () => setData(null));
-  }, [panel.tenantId]);
+    load(panel).then(setData, () => setData(null));
+    // revision grows on every access change in the tenant
+  }, [panel.tenantId, panel.revision]);
   useEffect(reload, [reload]);
-
-  return (
-    <Page
-      title={t("Çalışma takvimi")}
-      description={t(
-        "Onay sürelerinin iş saati olarak sayılması için firmanızın çalışma düzenini ve tatil günlerini buradan belirlersiniz.",
-      )}
-    >
-      {data === null && (
-        <Alert title={t("Takvim yüklenemedi")}>
-          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
-        </Alert>
-      )}
-      {data === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
-      {data && (
-        <Tabs defaultValue="calendars" className="flex flex-col gap-4">
-          <TabsList>
-            <TabsTrigger value="calendars">{t("Çalışma düzeni")}</TabsTrigger>
-            <TabsTrigger value="exceptions">{t("Özel günler")}</TabsTrigger>
-            <TabsTrigger value="holidays">{t("Resmi tatiller")}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="calendars">
-            <Calendars
-              data={data}
-              canManage={canManage}
-              tenantId={panel.tenantId}
-              onChanged={reload}
-            />
-          </TabsContent>
-          <TabsContent value="exceptions">
-            <Exceptions
-              data={data}
-              canManage={canManage}
-              tenantId={panel.tenantId}
-              onChanged={reload}
-            />
-          </TabsContent>
-          <TabsContent value="holidays">
-            <Holidays holidays={data.holidays} />
-          </TabsContent>
-        </Tabs>
-      )}
-    </Page>
-  );
+  return <CalendarsView panel={panel} data={data} onChanged={reload} />;
 }
 
-interface Section {
-  data: CalendarData;
-  canManage: boolean;
-  tenantId: string;
+export function CalendarsView({
+  panel,
+  data,
+  onChanged,
+}: {
+  panel: PanelState;
+  data: CalendarData | null | undefined;
   onChanged: () => void;
-}
-
-function Calendars({ data, canManage, tenantId, onChanged }: Section) {
+}) {
+  const canManage = panel.permissions.has("calendars.manage");
+  const showMembers = panel.permissions.has("employees.view");
+  const today = isoOf(new Date());
+  const thisYear = new Date().getFullYear();
+  // Late in December the coming year is the one being planned.
+  const [year, setYear] = useState(() => new Date(Date.now() + 30 * 864e5).getFullYear());
+  const [openId, setOpenId] = useState<string>();
+  const [selected, setSelected] = useState(() => (year === thisYear ? today : `${year}-01-01`));
   const [editing, setEditing] = useState<Calendar | "new">();
+  const [adding, setAdding] = useState<string>();
   const [deleting, setDeleting] = useState<Calendar>();
+  const [removing, setRemoving] = useState<Exception>();
   const [busy, setBusy] = useState(false);
 
-  async function remove() {
+  const calendars = data?.calendars ?? [];
+  const cal =
+    calendars.find((c) => c.id === openId) ??
+    calendars.find((c) => c.is_default) ??
+    calendars[0] ??
+    BUILT_IN;
+  const holidays = new Map((data?.holidays ?? []).map((h) => [h.day, h]));
+  const exceptions = data?.exceptions ?? [];
+  const hoursOn = (day: string) =>
+    dayHours(cal.week, exceptionFor(exceptions, cal.id, day), holidays.get(day), day);
+  const membersOf = (c: Calendar) =>
+    (data?.members ?? []).filter((m) =>
+      c.is_default
+        ? m.work_calendar_id === c.id || !m.work_calendar_id
+        : m.work_calendar_id === c.id,
+    );
+
+  let workDays = 0;
+  let total = 0;
+  for (const d = new Date(year, 0, 1, 12); d.getFullYear() === year; d.setDate(d.getDate() + 1)) {
+    const hours = workHours(hoursOn(isoOf(d)));
+    if (hours) workDays++;
+    total += hours;
+  }
+  const yearHolidays = (data?.holidays ?? []).filter((h) => h.day.startsWith(`${year}-`));
+  const next = (data?.holidays ?? []).find((h) => h.day >= today);
+  const wait = next && Math.round((at(next.day).getTime() - at(today).getTime()) / 864e5);
+  // The add dialog takes any date, so every year that holds a special day stays reachable.
+  const years = [
+    ...new Set([thisYear, thisYear + 1, ...exceptions.map((x) => Number(x.day.slice(0, 4)))]),
+  ].sort();
+  const applying = (day: string) => exceptionFor(exceptions, cal.id, day);
+
+  async function removeCalendar() {
     if (!deleting) return;
     setBusy(true);
     const { error } = await supabase.from("work_calendars").delete().eq("id", deleting.id);
@@ -172,79 +207,344 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
     onChanged();
   }
 
+  async function removeDay() {
+    if (!removing) return;
+    setBusy(true);
+    const { error } = await supabase.from("calendar_exceptions").delete().eq("id", removing.id);
+    setBusy(false);
+    if (error) return toast.error(t("Gün silinemedi"), { description: saveError(error.code) });
+    toast.success(t("Özel gün silindi"), { description: removing.name });
+    setRemoving(undefined);
+    onChanged();
+  }
+
+  async function saveWeek(week: Week) {
+    const { error } = await supabase.from("work_calendars").update({ week }).eq("id", cal.id);
+    if (error) return void toast.error(t("Kaydedilemedi"), { description: saveError(error.code) });
+    toast.success(t("Takvim güncellendi"), { description: cal.name });
+    onChanged();
+  }
+
+  const selectedRule = applying(selected);
+
   return (
-    <Block
-      title={t("Çalışma düzeni")}
-      icon={CalendarDays}
-      note={t(
-        "Personel kartında takvim seçilmediyse varsayılan takvim geçerlidir. Hiç takvim yoksa hafta içi 09:00–18:00 kabul edilir.",
+    <Page
+      title={t("Çalışma takvimi")}
+      description={t(
+        "Onay sürelerinin iş saati olarak sayılması için firmanızın çalışma düzenini ve tatil günlerini buradan belirlersiniz.",
       )}
-      action={
+      actions={
         canManage &&
-        data.calendars.length > 0 && (
-          <Button variant="secondary" onClick={() => setEditing("new")}>
-            <Plus />
-            {t("Takvim ekle")}
-          </Button>
+        data && (
+          <>
+            <Button variant="secondary" onClick={() => setAdding("")}>
+              <PartyPopper />
+              {t("Özel gün ekle")}
+            </Button>
+            <Button onClick={() => setEditing("new")}>
+              <Plus />
+              {t("Takvim ekle")}
+            </Button>
+          </>
         )
       }
     >
-      {data.calendars.length === 0 && (
-        <EmptyState
-          illustration="inbox"
-          title={t("Henüz çalışma takvimi yok")}
-          description={t(
-            "Çalışma günlerinizi ve saatlerinizi ekleyin; yoksa hafta içi 09:00–18:00 varsayılır.",
-          )}
-          action={
-            canManage ? (
-              <Button onClick={() => setEditing("new")}>
-                <Plus />
-                {t("Takvim ekle")}
-              </Button>
-            ) : undefined
-          }
-        />
+      {data === null && (
+        <Alert title={t("Takvim yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+        </Alert>
       )}
-      {data.calendars.length > 0 && (
-        <Rows>
-          {data.calendars.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2.5 py-2.5">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="flex flex-wrap items-center gap-2 font-medium">
-                  {c.name}
-                  {c.is_default && <Badge tone="accent">{t("Varsayılan")}</Badge>}
-                </span>
-                <span className="text-sm text-foreground-muted">{summarize(c.week)}</span>
+      {data === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
+      {data && (
+        <>
+          <div className="flex flex-wrap items-center gap-x-12 gap-y-4 border-b border-border pb-6">
+            <div className="flex items-center gap-4">
+              <Illustration name="clear" className="h-20 w-auto" />
+              <div>
+                <p className="text-sm text-foreground-muted">
+                  {!next
+                    ? t("Sıradaki tatil")
+                    : wait === 0
+                      ? t("Bugün tatil")
+                      : wait === 1
+                        ? t("Yarın tatil")
+                        : t("Sıradaki tatil, {count} gün sonra", { count: wait ?? 0 })}
+                </p>
+                <p className="text-xl font-semibold">
+                  {next
+                    ? `${next.name}, ${fullFmt.format(at(next.day))}`
+                    : t("Kayıtlı resmi tatil yok")}
+                </p>
               </div>
-              {canManage && (
-                <div className="flex gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => setEditing(c)}>
+            </div>
+            {[
+              [CalendarDays, workDays, t("iş günü ({year})", { year: String(year) })],
+              [Clock, Math.round(total).toLocaleString(dateLocale()), t("çalışma saati")],
+              [PartyPopper, yearHolidays.length, t("resmi tatil günü")],
+            ].map(([Icon, value, label]) => {
+              const I = Icon as typeof Clock;
+              return (
+                <div key={label as string} className="flex items-center gap-3">
+                  <I className="size-5 text-primary" aria-hidden />
+                  <p>
+                    <span className="block text-xl font-semibold tabular-nums">
+                      {value as number}
+                    </span>
+                    <span className="text-sm text-foreground-muted">{label as string}</span>
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <nav aria-label={t("Takvimler")} className="lg:border-r lg:border-border lg:pr-4">
+              {calendars.length === 0 ? (
+                <p className="text-sm text-foreground-muted">
+                  {t(
+                    "Çalışma günlerinizi ve saatlerinizi ekleyin; yoksa hafta içi 09:00–18:00 varsayılır.",
+                  )}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-1">
+                  {calendars.map((c) => {
+                    const people = membersOf(c);
+                    return (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          aria-current={c.id === cal.id}
+                          onClick={() => setOpenId(c.id)}
+                          className={cn(
+                            "flex w-full flex-col gap-2 rounded-lg px-3 py-2.5 text-left hover:bg-surface-muted",
+                            c.id === cal.id && "bg-primary/10",
+                          )}
+                        >
+                          <span className="font-medium">
+                            {c.name}
+                            {c.is_default && (
+                              <span className="ml-2 text-xs text-foreground-muted">
+                                {t("Varsayılan")}
+                              </span>
+                            )}
+                          </span>
+                          <span className="flex h-7 items-end gap-1" aria-hidden>
+                            {weekToForm(c.week).days.map((d) => {
+                              const hours = workHours(c.week[d.d] ?? []);
+                              return (
+                                <span
+                                  key={d.d}
+                                  className={cn(
+                                    "w-3 rounded-sm",
+                                    hours ? "bg-primary/70" : "bg-border",
+                                  )}
+                                  style={{ height: hours ? Math.min(28, hours * 2.8) : 3 }}
+                                />
+                              );
+                            })}
+                          </span>
+                          {showMembers && (
+                            <span className="flex items-center gap-2 text-xs text-foreground-muted">
+                              <AvatarStack
+                                people={people.map((m) => ({
+                                  id: m.id,
+                                  name: `${m.first_name} ${m.last_name}`,
+                                }))}
+                                max={3}
+                              />
+                              {t("{count} kişi", { count: people.length })}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </nav>
+
+            <div className="flex min-w-0 flex-col gap-4">
+              {canManage && cal.id && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="min-w-0 flex-1 text-lg font-semibold">{cal.name}</h2>
+                  <Button variant="ghost" size="sm" onClick={() => setEditing(cal)}>
                     <Pencil />
                     {t("Düzenle")}
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={t("{name} takvimini sil", { name: c.name })}
-                    onClick={() => setDeleting(c)}
+                    aria-label={t("{name} takvimini sil", { name: cal.name })}
+                    onClick={() => setDeleting(cal)}
                   >
                     <Trash2 />
                   </Button>
                 </div>
               )}
-            </li>
-          ))}
-        </Rows>
+              <div className="flex gap-1" role="group" aria-label={t("Yıl", undefined, "calendar")}>
+                {years.map((y) => (
+                  <Button
+                    key={y}
+                    size="sm"
+                    variant={y === year ? "secondary" : "ghost"}
+                    aria-pressed={y === year}
+                    onClick={() => {
+                      setYear(y);
+                      setSelected(y === thisYear ? today : `${y}-01-01`);
+                    }}
+                  >
+                    {y}
+                  </Button>
+                ))}
+              </div>
+              <Tabs defaultValue="year" className="flex min-w-0 flex-col gap-5">
+                <TabsList>
+                  <TabsTrigger value="year">
+                    <CalendarDays />
+                    {t("Yıl görünümü")}
+                  </TabsTrigger>
+                  <TabsTrigger value="week">
+                    <Clock />
+                    {t("Haftalık düzen")}
+                  </TabsTrigger>
+                  <TabsTrigger value="days">
+                    <PartyPopper />
+                    {t("Tatil ve özel günler")}
+                  </TabsTrigger>
+                  {showMembers && (
+                    <TabsTrigger value="members">
+                      <Users />
+                      {t("Bağlı çalışanlar")}
+                    </TabsTrigger>
+                  )}
+                </TabsList>
+
+                <TabsContent value="year" className="flex flex-col gap-5">
+                  <div className="flex flex-wrap items-center gap-3 rounded-lg bg-surface-muted px-4 py-3">
+                    <p className="min-w-52 flex-1">
+                      <span className="block font-medium">{fullFmt.format(at(selected))}</span>
+                      <span className="text-sm text-foreground-muted">
+                        {selectedRule?.name ??
+                          holidays.get(selected)?.name ??
+                          (hoursOn(selected)
+                            .map(([a, b]) => `${a}–${b}`)
+                            .join(", ") ||
+                            t("Çalışılmıyor"))}
+                      </span>
+                    </p>
+                    {canManage &&
+                      (selectedRule ? (
+                        <Button variant="ghost" onClick={() => setRemoving(selectedRule)}>
+                          <Trash2 />
+                          {t("Özel günü sil")}
+                        </Button>
+                      ) : (
+                        <Button variant="secondary" onClick={() => setAdding(selected)}>
+                          <Plus />
+                          {t("Bu güne özel gün ekle")}
+                        </Button>
+                      ))}
+                  </div>
+                  <YearMap
+                    year={year}
+                    selected={selected}
+                    onSelect={setSelected}
+                    day={(d) => {
+                      const rule = applying(d);
+                      const holiday = holidays.get(d);
+                      const off = hoursOn(d).length === 0;
+                      return {
+                        off,
+                        special: !!rule,
+                        holiday:
+                          !rule && holiday ? (holiday.half_day ? "half" : "full") : undefined,
+                        label:
+                          rule?.name ?? holiday?.name ?? (off ? t("Çalışılmıyor") : t("İş günü")),
+                      };
+                    }}
+                  />
+                </TabsContent>
+
+                <TabsContent value="week">
+                  {cal.id ? (
+                    <WeekEditor
+                      key={`${cal.id}${JSON.stringify(cal.week)}`}
+                      week={cal.week}
+                      canManage={canManage}
+                      onSave={saveWeek}
+                    />
+                  ) : (
+                    <p className="text-sm text-foreground-muted">
+                      {t("Henüz çalışma takvimi yok")}
+                    </p>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="days">
+                  <DayList
+                    days={[
+                      ...yearHolidays.map((h) => ({
+                        key: `h${h.day}`,
+                        day: h.day,
+                        name: h.name,
+                        detail: h.half_day
+                          ? `${t("Resmi tatil")} · ${t("Yarım gün")}`
+                          : t("Resmi tatil"),
+                      })),
+                      ...exceptions
+                        .filter(
+                          (x) =>
+                            x.day.startsWith(`${year}-`) &&
+                            (x.calendar_id === null || x.calendar_id === cal.id),
+                        )
+                        .map((x) => ({
+                          key: x.id,
+                          day: x.day,
+                          name: x.name,
+                          detail: `${x.calendar_id ? cal.name : t("Tüm takvimler")} · ${
+                            x.hours
+                              ? x.hours.map(([a, b]) => `${a}–${b}`).join(", ")
+                              : t("Kapalı", undefined, "day")
+                          }`,
+                          onRemove: canManage ? () => setRemoving(x) : undefined,
+                        })),
+                    ].sort((a, b) => a.day.localeCompare(b.day))}
+                  />
+                </TabsContent>
+
+                {showMembers && (
+                  <TabsContent value="members">
+                    <Members key={cal.id} slug={panel.slug} members={membersOf(cal)} />
+                  </TabsContent>
+                )}
+              </Tabs>
+            </div>
+          </div>
+        </>
       )}
+
       {editing && (
         <CalendarDialog
           calendar={editing === "new" ? undefined : editing}
-          first={data.calendars.length === 0}
-          tenantId={tenantId}
+          first={calendars.length === 0}
+          tenantId={panel.tenantId}
           onClose={() => setEditing(undefined)}
           onSaved={() => {
             setEditing(undefined);
+            onChanged();
+          }}
+        />
+      )}
+      {adding !== undefined && (
+        <ExceptionDialog
+          calendars={calendars}
+          tenantId={panel.tenantId}
+          initialDay={adding}
+          onClose={() => setAdding(undefined)}
+          onSaved={(day) => {
+            setYear(Number(day.slice(0, 4)));
+            setSelected(day);
+            setAdding(undefined);
             onChanged();
           }}
         />
@@ -260,9 +560,23 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
         ]}
         confirmLabel={t("Takvimi sil")}
         busy={busy}
-        onConfirm={remove}
+        onConfirm={removeCalendar}
       />
-    </Block>
+      <ConfirmDialog
+        icon={<Trash2 />}
+        open={!!removing}
+        onOpenChange={(o) => !o && setRemoving(undefined)}
+        title={t("Özel gün silinsin mi?")}
+        points={[
+          removing ? `${removing.name}, ${fullFmt.format(at(removing.day))}` : "",
+          ...(removing && !removing.calendar_id ? [t("Bu gün tüm takvimlerden silinir.")] : []),
+          t("O gün, resmi tatil ve haftalık düzene göre sayılır."),
+        ]}
+        confirmLabel={t("Günü sil")}
+        busy={busy}
+        onConfirm={removeDay}
+      />
+    </Page>
   );
 }
 
@@ -436,114 +750,20 @@ function CalendarDialog({
   );
 }
 
-function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
-  const [adding, setAdding] = useState(false);
-  const [deleting, setDeleting] = useState<Exception>();
-  const [busy, setBusy] = useState(false);
-  const names = new Map(data.calendars.map((c) => [c.id, c.name]));
-
-  async function remove() {
-    if (!deleting) return;
-    setBusy(true);
-    const { error } = await supabase.from("calendar_exceptions").delete().eq("id", deleting.id);
-    setBusy(false);
-    if (error) return toast.error(t("Gün silinemedi"), { description: saveError(error.code) });
-    toast.success(t("Özel gün silindi"), { description: deleting.name });
-    setDeleting(undefined);
-    onChanged();
-  }
-
-  return (
-    <Block
-      title={t("Özel günler")}
-      icon={CalendarClock}
-      note={t(
-        "Resmi tatile eklemek istediğiniz köprü günü, şirket yıl dönümü ya da tatil gününde çalışma gibi farklı günleri burada belirtin. Takvime özel kayıt, tüm takvimlere yazılanı geçersiz kılar.",
-      )}
-      action={
-        canManage && (
-          <Button variant="secondary" onClick={() => setAdding(true)}>
-            <Plus />
-            {t("Özel gün ekle")}
-          </Button>
-        )
-      }
-    >
-      {data.exceptions.length === 0 ? (
-        <EmptyState
-          illustration="inbox"
-          title={t("Özel gün yok")}
-          description={t(
-            "Resmi tatiller kendiliğinden geçerlidir; yalnızca farklı bir günü eklemeniz yeterli.",
-          )}
-        />
-      ) : (
-        <Rows>
-          {data.exceptions.map((x) => (
-            <li key={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2.5 py-2.5">
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="font-medium">{x.name}</span>
-                <span className="text-sm text-foreground-muted">
-                  {dayFmt.format(at(x.day))} ·{" "}
-                  {x.calendar_id ? names.get(x.calendar_id) : t("Tüm takvimler")}
-                </span>
-              </div>
-              <Badge tone={x.hours ? "accent" : "neutral"}>
-                {x.hours
-                  ? x.hours.map(([a, b]) => `${a}–${b}`).join(", ")
-                  : t("Kapalı", undefined, "day")}
-              </Badge>
-              {canManage && (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("{name} gününü sil", { name: x.name })}
-                  onClick={() => setDeleting(x)}
-                >
-                  <Trash2 />
-                </Button>
-              )}
-            </li>
-          ))}
-        </Rows>
-      )}
-      {adding && (
-        <ExceptionDialog
-          calendars={data.calendars}
-          tenantId={tenantId}
-          onClose={() => setAdding(false)}
-          onSaved={() => {
-            setAdding(false);
-            onChanged();
-          }}
-        />
-      )}
-      <ConfirmDialog
-        icon={<Trash2 />}
-        open={!!deleting}
-        onOpenChange={(o) => !o && setDeleting(undefined)}
-        title={t("Özel gün silinsin mi?")}
-        points={[t("O gün için çalışma düzeni, takvimin haftalık düzenine döner.")]}
-        confirmLabel={t("Günü sil")}
-        busy={busy}
-        onConfirm={remove}
-      />
-    </Block>
-  );
-}
-
 function ExceptionDialog({
   calendars,
   tenantId,
+  initialDay,
   onClose,
   onSaved,
 }: {
   calendars: Calendar[];
   tenantId: string;
+  initialDay: string;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (day: string) => void;
 }) {
-  const [day, setDay] = useState("");
+  const [day, setDay] = useState(initialDay);
   const [name, setName] = useState("");
   const [scope, setScope] = useState("all");
   const [closed, setClosed] = useState(true);
@@ -569,7 +789,7 @@ function ExceptionDialog({
     setBusy(false);
     if (error) return setErrors({ form: saveError(error.code) });
     toast.success(t("Özel gün eklendi"), { description: name.trim() });
-    onSaved();
+    onSaved(day);
   }
 
   return (
@@ -656,31 +876,5 @@ function ExceptionDialog({
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Holidays({ holidays }: { holidays: Holiday[] }) {
-  return (
-    <Block
-      title={t("Resmi tatiller")}
-      icon={PartyPopper}
-      note={t(
-        "Türkiye resmi tatillerini Motivera tutar; tüm firmalar için kendiliğinden geçerlidir. Arife günlerinde çalışma 13:00'te biter.",
-      )}
-    >
-      {holidays.length === 0 ? (
-        <EmptyState illustration="inbox" title={t("Kayıtlı resmi tatil yok")} description="" />
-      ) : (
-        <Rows>
-          {holidays.map((h) => (
-            <li key={h.day} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2.5 py-2.5">
-              <span className="min-w-0 flex-1 font-medium">{h.name}</span>
-              <span className="text-sm text-foreground-muted">{fullFmt.format(at(h.day))}</span>
-              {h.half_day && <Badge tone="warning">{t("Yarım gün")}</Badge>}
-            </li>
-          ))}
-        </Rows>
-      )}
-    </Block>
   );
 }

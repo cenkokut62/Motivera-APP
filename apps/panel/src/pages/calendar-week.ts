@@ -92,3 +92,40 @@ export function summarize(week: Week): string {
     ? groups.map((g) => `${g.from === g.to ? g.from : `${g.from}–${g.to}`} ${g.hours}`).join(" · ")
     : t("Çalışma günü yok");
 }
+
+export interface DayRule {
+  calendar_id: string | null;
+  day: string;
+  hours: Interval[] | null;
+}
+export interface PublicHoliday {
+  day: string;
+  half_day: boolean;
+}
+
+/** The exception that applies to a calendar on a day: its own, else the firm-wide one. */
+export function exceptionFor<T extends DayRule>(rules: T[], calendarId: string, day: string) {
+  return (
+    rules.find((x) => x.day === day && x.calendar_id === calendarId) ??
+    rules.find((x) => x.day === day && x.calendar_id === null)
+  );
+}
+
+/** Working intervals of one day, as private.calendar_day_hours counts them. */
+export function dayHours(
+  week: Week,
+  rule: DayRule | undefined,
+  holiday: PublicHoliday | undefined,
+  day: string,
+): Interval[] {
+  if (rule) return rule.hours ?? [];
+  const hours = week[String(new Date(`${day}T12:00:00Z`).getUTCDay() || 7)] ?? [];
+  if (!holiday) return hours;
+  if (!holiday.half_day) return [];
+  return hours.filter(([a]) => a < "13:00").map(([a, b]) => [a, b < "13:00" ? b : "13:00"]);
+}
+
+export function workHours(intervals: Interval[]): number {
+  const min = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
+  return intervals.reduce((sum, [a, b]) => sum + min(b) - min(a), 0) / 60;
+}

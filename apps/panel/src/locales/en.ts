@@ -3856,8 +3856,6 @@ export default {
   "Tüm takvimler": "All calendars",
   "{name} gününü sil": "Delete {name}",
   "Özel gün silinsin mi?": "Delete the special day?",
-  "O gün için çalışma düzeni, takvimin haftalık düzenine döner.":
-    "That day goes back to the calendar’s weekly pattern.",
   "Günü sil": "Delete day",
   "Tarih seçin": "Choose a date",
   "Güne bir ad verin": "Give the day a name",
@@ -6792,4 +6790,29 @@ export default {
   "Yalnızca farklı olanlar": "Only differences",
   "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
     "Everyone holding this role loses its permissions.",
+  "Firmaya özel gün": "Company day",
+  "Bir çalışanın takvimi personel kartından seçilir.":
+    "An employee's calendar is chosen on their personnel card.",
+  "Çalışan ara": "Search employees",
+  "Bu takvimde çalışan yok.": "No employees on this calendar.",
+  "Daha fazla göster": "Show more",
+  "Sıradaki tatil": "Next holiday",
+  "Bugün tatil": "Holiday today",
+  "Sıradaki tatil, {count} gün sonra": "Next holiday in {count} days",
+  "iş günü ({year})": "working days ({year})",
+  "çalışma saati": "working hours",
+  "resmi tatil günü": "public holiday days",
+  Takvimler: "Calendars",
+  "Yıl görünümü": "Year view",
+  "Haftalık düzen": "Weekly pattern",
+  "Tatil ve özel günler": "Holidays and special days",
+  "Bağlı çalışanlar": "Employees",
+  "Yıl|calendar": "Year",
+  Çalışılmıyor: "Not worked",
+  "Özel günü sil": "Delete special day",
+  "Bu güne özel gün ekle": "Add a special day here",
+  "Bu gün tüm takvimlerden silinir.": "The day is removed from every calendar.",
+  "O gün, resmi tatil ve haftalık düzene göre sayılır.":
+    "That day is counted by public holidays and the weekly pattern.",
+  "Yarın tatil": "Holiday tomorrow",
 } satisfies Catalog;
