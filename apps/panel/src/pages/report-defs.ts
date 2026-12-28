@@ -397,7 +397,7 @@ export const REPORTS: ReportDef[] = [
         },
       }),
       date("paid_on", t("Ödeme tarihi")),
-      number("remaining", t("Kalan")),
+      number("remaining", t("Kalan"), { money: true }),
     ],
     figures: [
       [t("Avans"), count],
@@ -482,9 +482,9 @@ export const REPORTS: ReportDef[] = [
       col("month")("month", t("Ay")),
       department,
       number("budget", t("Bütçe (TL)"), { money: true }),
-      number("approved", t("Onaylanan")),
-      number("waiting", t("Onay bekleyen")),
-      number("remaining", t("Kalan")),
+      number("approved", t("Onaylanan"), { money: true }),
+      number("waiting", t("Onay bekleyen"), { money: true }),
+      number("remaining", t("Kalan"), { money: true }),
     ],
     figures: [
       [t("Bütçe (TL)"), sum("budget")],

@@ -15,6 +15,7 @@ import {
   rangeFilter,
   cn,
   toast,
+  PhoneText,
 } from "@motivera/ui";
 import { SlidingNumber } from "@animate-ui/react/primitives/texts/sliding-number";
 import { ListPlus, UserPlus } from "lucide-react";
@@ -370,7 +371,7 @@ export function EmployeesView({
             const v = getValue();
             if (v === "") return <span className="text-foreground-muted">—</span>;
             if (f.type === "date") return dateFmt.format(new Date(`${v}T00:00:00`));
-            if (f.spec.kind === "phone") return formatPhone(String(v));
+            if (f.spec.kind === "phone") return <PhoneText value={String(v)} />;
             return String(v);
           },
         },

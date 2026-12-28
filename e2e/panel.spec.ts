@@ -3250,6 +3250,18 @@ test("subscription: a transfer order shows the account and code, then opens the 
   await amount.press("ArrowRight");
   await amount.press("Delete");
   await expect(amount).toHaveValue("1.925,5");
+  // A phone keyboard sends the whole composed text with every key; it is still typing.
+  await amount.fill("");
+  await amount.evaluate((el: HTMLInputElement) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    for (const text of ["1", "12", "125"]) {
+      set.call(el, text);
+      el.dispatchEvent(
+        new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", data: text }),
+      );
+    }
+  });
+  await expect(amount).toHaveValue("125");
   await amount.fill("1192");
   await amount.blur();
   await expect(amount).toHaveValue("1.192,00");

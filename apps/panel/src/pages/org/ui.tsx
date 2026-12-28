@@ -13,6 +13,7 @@ import {
   PopoverTrigger,
   SearchList,
   cn,
+  MoneyInput,
 } from "@motivera/ui";
 import { Plus, Check, ChevronDown, UserRound, X } from "@motivera/ui/icons";
 import { createContext, useContext, useState, type ReactNode } from "react";
@@ -130,6 +131,30 @@ export function Text({
       onFocus={(e) => focus && e.target.select()}
       className={cn("h-9", className)}
       onBlur={(e) => e.target.value !== value && onSave(e.target.value.trim())}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+    />
+  );
+}
+
+/** A lira amount saved when the box is left, like `Text`. */
+export function Money({
+  label,
+  value,
+  onSave,
+}: {
+  label: string;
+  value: string;
+  onSave: (v: string) => void;
+}) {
+  const [v, setV] = useState(value);
+  return (
+    <MoneyInput
+      key={value}
+      aria-label={label}
+      value={v}
+      onChange={setV}
+      className="h-9"
+      onBlur={() => v !== value && onSave(v)}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
     />
   );

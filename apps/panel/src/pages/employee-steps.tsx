@@ -1,5 +1,16 @@
+import type { ReactNode } from "react";
 import { dateLocale, t } from "@motivera/ui/i18n";
-import { Avatar, Badge, Block, COUNTRIES, IconTile, Button, cn, formatPhone } from "@motivera/ui";
+import {
+  Avatar,
+  Badge,
+  Block,
+  COUNTRIES,
+  IconTile,
+  Button,
+  cn,
+  formatPhone,
+  PhoneText,
+} from "@motivera/ui";
 import type { AnimatedIcon } from "@motivera/ui";
 import { Check, CircleCheck, Pencil } from "@motivera/ui/icons";
 import type { CardGroup, Ctx, Spec } from "./employee-form";
@@ -107,12 +118,18 @@ export function StepList({
   );
 }
 
+/** `displayValue` on screen: a phone number also gets its flag. */
+const onScreen = (x: Spec, c: Ctx) => {
+  const v = displayValue(x, c);
+  return x.kind === "phone" && v ? <PhoneText value={(c.form[x.key] ?? "").trim()} /> : v;
+};
+
 /** The fields of a saved section as text; empty ones stay in sight, so what is missing shows. */
 export function FieldValues({ fields, ctx }: { fields: Spec[]; ctx: Ctx }) {
   return (
     <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
       {fields.map((x) => {
-        const v = displayValue(x, ctx);
+        const v = onScreen(x, ctx);
         return (
           <div key={x.key} className={cn("min-w-0", x.wide && "sm:col-span-2")}>
             <dt className="text-[0.8125rem] text-foreground-muted">{x.label}</dt>
@@ -160,7 +177,7 @@ export function ReviewStep({
       <div className="grid items-start gap-4 xl:grid-cols-2">
         {groups.map((g, i) => {
           const values = g.fields
-            .map((x): [string, string] => [x.label, displayValue(x, ctx)])
+            .map((x): [string, ReactNode] => [x.label, onScreen(x, ctx)])
             .filter(([, v]) => v);
           const rows = i === 0 && extra ? [...extra, ...values] : values;
           const empty = g.fields.length - values.length;

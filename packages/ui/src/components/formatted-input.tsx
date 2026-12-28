@@ -76,10 +76,15 @@ export function MoneyInput({
   function change(e: ChangeEvent<HTMLInputElement>) {
     const event = e.nativeEvent as InputEvent;
     let shown: string;
-    // One key, or a deletion: dots are ours. Anything longer was pasted or filled.
-    if (event.data?.length === 1 || event.inputType?.startsWith("delete")) {
+    // Typing or deleting: dots are ours. Phone keyboards compose, so their data is the
+    // whole word; anything else longer than a key was pasted or filled.
+    if (
+      event.data?.length === 1 ||
+      event.inputType === "insertCompositionText" ||
+      event.inputType?.startsWith("delete")
+    ) {
       // The dot on a keyboard means the comma.
-      if (event.data === ".") {
+      if (event.data?.endsWith(".")) {
         const at = (e.target.selectionStart ?? 1) - 1;
         e.target.value = `${e.target.value.slice(0, at)},${e.target.value.slice(at + 1)}`;
         e.target.setSelectionRange(at + 1, at + 1);
