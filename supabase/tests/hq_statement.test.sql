@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-000000008aa0', 'st-owner@example.invalid'),
@@ -83,6 +83,13 @@ select pg_temp.save('[{"code":"ST-TEST-2","paid_on":"2026-12-20","amount":1008,"
 select is(pg_temp.states('ST-TEST-2'), 'over', 'an approved overpayment is over, not a duplicate');
 select is((select x ->> 'owed' from jsonb_array_elements(public.hq_statement() -> 'lines') x
   where x ->> 'code' = 'ST-TEST-2'), '8', 'and only the excess is owed');
+reset role;
+insert into private.refunds (tenant_id, notice_id, amount, reason, requested_on)
+select o.tenant_id, n.id, 8, 'excess', '2026-12-28' from private.transfer_notices n
+join private.transfer_orders o on o.id = n.order_id where o.code = 'ST-TEST-2' limit 1;
+set local role authenticated;
+select is((select x ->> 'owed' from jsonb_array_elements(public.hq_statement() -> 'lines') x
+  where x ->> 'code' = 'ST-TEST-2'), '0', 'an excess already under a refund is not owed again');
 reset role;
 delete from private.bank_statement_lines where order_id = '30000000-0000-4000-a000-000000008a12';
 set local role authenticated;
