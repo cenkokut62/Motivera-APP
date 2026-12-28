@@ -895,7 +895,7 @@ const QUESTIONS = [
   {
     q: t("Personel sayım azalırsa?"),
     a: t(
-      "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.",
+      "Kartla ödenen abonelikte kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. Havaleyle ödemede yeni dönemin siparişinde daha az sayı seçersiniz. İki durumda da içinde bulunduğunuz dönem için iade yapılmaz.",
     ),
   },
   {

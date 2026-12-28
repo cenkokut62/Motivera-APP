@@ -2622,8 +2622,8 @@ export default {
   "Kartla ödenen abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır. Havaleyle ödenen abonelikte sayı dönem içinde değişmez.":
     "A card-paid subscription grows automatically. With monthly payment the difference for the remaining days is added to your next invoice; with yearly payment it is charged to your card. In a subscription paid by bank transfer the number does not change during the period.",
   "Personel sayım azalırsa?": "What if my headcount drops?",
-  "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.":
-    "You reduce the number on this page; it applies from the next renewal. There is no refund for the current period.",
+  "Kartla ödenen abonelikte kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. Havaleyle ödemede yeni dönemin siparişinde daha az sayı seçersiniz. İki durumda da içinde bulunduğunuz dönem için iade yapılmaz.":
+    "In a card-paid subscription you reduce the number on this page; it applies from the next renewal. With bank transfer you choose a smaller number in the order for the new period. In both cases there is no refund for the current period.",
   "İptal edebilir miyim?": "Can I cancel?",
   "Evet, dilediğiniz zaman. Ödediğiniz dönemin sonuna kadar kullanmaya devam edersiniz, yeni dönem için ücret alınmaz. Ödenmiş dönemin ücreti kural olarak iade edilmez.":
     "Yes, any time. You keep using it until the end of the paid period and are not charged for a new one. Paid periods are generally not refunded.",

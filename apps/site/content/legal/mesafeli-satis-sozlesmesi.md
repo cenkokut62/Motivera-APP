@@ -74,7 +74,7 @@ Motivera; izin, avans, masraf, talep, duyuru, evrak, zimmet, organizasyon şemas
 
 Kartla ödenen aboneliği dilediğiniz zaman panelin Abonelik sayfasındaki yönetim bağlantısından iptal edebilirsiniz. İptal, ödenmiş dönemin sonunda geçerli olur; o güne kadar hizmeti kullanmaya devam edersiniz ve yeni dönem için ücret alınmaz.
 
-Havaleyle ödenen abonelik kendiliğinden yenilenmez ve sizden tahsilat yapılmaz; iptal işlemi gerekmez. Dönem bitmeden 14, 7 ve 1 gün kala e-posta gönderilir. Dönem bittikten sonra hesap 7 gün daha çalışır; bu sürede ödeme gelmezse kilitlenir. Kartla ödemeye dönemin son 14 gününde veya bu ek sürede geçebilirsiniz; havaleyle ödediğiniz dönemden kalan günler karta aktarılmaz.
+Havaleyle ödenen abonelik kendiliğinden yenilenmez ve sizden tahsilat yapılmaz; iptal işlemi gerekmez. Dönem bitmeden 14, 7 ve 1 gün kala e-posta gönderilir. Dönem bittikten sonra hesap 7 gün daha çalışır; bu sürede ödeme gelmezse kilitlenir. Kartla ödemeye dönemin son 14 gününde veya bu ek sürede geçebilirsiniz; havaleyle ödediğiniz dönemden kalan günler karta aktarılmaz. Aboneliğin dönem sonunda bitirilmesi kararlaştırılmışsa hatırlatma gönderilmez ve ek süre uygulanmaz.
 
 ## 7. Cayma hakkı
 

@@ -50,8 +50,8 @@ Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmala
 
 Verileriniz, yukarıdaki amaçlarla sınırlı olarak şu alıcı gruplarına aktarılabilir:
 
+- **Hizmet sağlayıcılarımız:** Barındırma ve veritabanı (Supabase, Hostinger), e-posta (Resend), SMS (İleti Merkezi), mobil bildirim (Expo; Apple ve Google servisleri), bot koruması (Cloudflare), hata izleme (Sentry). Sağlayıcıların amacı, işlediği veriler ve konumu [Kullanım Koşulları](/kullanim-kosullari) 5.4'teki güncel listededir.
 - **Polar Software, Inc. (ABD):** Aboneliği kartla satın aldığınızda ödeme, vergi hesabı ve fatura için. Polar, satıcı olarak kendi yükümlülükleri bakımından [kendi gizlilik politikasını](https://polar.sh/legal/privacy) uygular.
-- **Polar Software, Inc. (ABD):** Aboneliği satın aldığınızda ödeme, vergi hesabı ve fatura için. Polar, satıcı olarak kendi yükümlülükleri bakımından [kendi gizlilik politikasını](https://polar.sh/legal/privacy) uygular.
 - **Yetkili kamu kurum ve kuruluşları, yargı mercileri:** mevzuattan doğan yükümlülükler çerçevesinde.
 - **Profesyonel danışmanlar:** hukuk, mali müşavirlik, denetim gibi hizmet alınan kişiler; gizlilik yükümlülüğü altında.
 

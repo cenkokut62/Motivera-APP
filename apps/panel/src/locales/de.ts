@@ -2685,8 +2685,8 @@ export default {
   "Kartla ödenen abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır. Havaleyle ödenen abonelikte sayı dönem içinde değişmez.":
     "Ein per Karte bezahltes Abonnement wächst automatisch. Bei monatlicher Zahlung kommt die Differenz für die restlichen Tage auf die nächste Rechnung, bei jährlicher Zahlung wird sie von Ihrer Karte eingezogen. Bei einem per Überweisung bezahlten Abonnement ändert sich die Zahl während des Zeitraums nicht.",
   "Personel sayım azalırsa?": "Und wenn die Belegschaft sinkt?",
-  "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.":
-    "Sie verringern die Zahl auf dieser Seite; sie gilt ab der nächsten Verlängerung. Für den laufenden Zeitraum gibt es keine Erstattung.",
+  "Kartla ödenen abonelikte kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. Havaleyle ödemede yeni dönemin siparişinde daha az sayı seçersiniz. İki durumda da içinde bulunduğunuz dönem için iade yapılmaz.":
+    "Bei einem per Karte bezahlten Abonnement verringern Sie die Zahl auf dieser Seite; sie gilt ab der nächsten Verlängerung. Bei Überweisung wählen Sie in der Bestellung für den neuen Zeitraum eine kleinere Zahl. In beiden Fällen gibt es für den laufenden Zeitraum keine Erstattung.",
   "İptal edebilir miyim?": "Kann ich kündigen?",
   "Evet, dilediğiniz zaman. Ödediğiniz dönemin sonuna kadar kullanmaya devam edersiniz, yeni dönem için ücret alınmaz. Ödenmiş dönemin ücreti kural olarak iade edilmez.":
     "Ja, jederzeit. Sie nutzen es bis zum Ende des bezahlten Zeitraums; danach fällt nichts an. Bezahlte Zeiträume werden in der Regel nicht erstattet.",

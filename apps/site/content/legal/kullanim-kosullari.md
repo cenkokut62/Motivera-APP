@@ -98,7 +98,7 @@ Polar, satıcı sıfatıyla yürüttüğü satış ve fatura işlemlerinde kendi
 
 6.5. Ücret, abonelikteki çalışan sayısına göre hesaplanır. Bu sayı, aktif çalışan sayısından ve paketin en az çalışan sayısından az olamaz; Firma dilerse daha fazlasını seçebilir. Aktif çalışan, Firma'nın hesabında kayıtlı olan ve çıkışı yapılmamış her personeldir. Kartla ödenen abonelikte aktif çalışan sayısı abonelikteki sayıyı aşarsa abonelikteki sayı kendiliğinden artar ve artış, dönemin kalan süresi oranında ücretlendirilir. Aylık abonelikte bu tutar bir sonraki ödemeye eklenir, yıllık abonelikte kayıtlı ödeme yönteminden dönem içinde tahsil edilir. Aktif çalışan sayısı azaldığında abonelikteki sayı kendiliğinden düşmez. Firma Sahibi bu sayıyı paneldeki Abonelik sayfasından azaltabilir; azaltma bir sonraki yenilemede geçerli olur ve içinde bulunulan dönem için iade veya alacak doğurmaz. Havaleyle ödenen abonelikte sayı dönem içinde kendiliğinden değişmez.
 
-6.6. Kartla ödemede ödeme alınamazsa Polar tahsilatı yeniden deneyebilir; ödeme sonunda alınamaz ve abonelik kapanırsa 5.5'teki kilitli dönem başlar. Havaleyle ödenen dönem bittikten sonra 7 gün içinde yeni ödeme gelmezse aynı kilitli dönem başlar.
+6.6. Kartla ödemede ödeme alınamazsa Polar tahsilatı yeniden deneyebilir; ödeme sonunda alınamaz ve abonelik kapanırsa 5.5'teki kilitli dönem başlar. Havaleyle ödenen dönem bittikten sonra 7 gün içinde yeni ödeme gelmezse aynı kilitli dönem başlar. Aboneliğin dönem sonunda bitirilmesi kararlaştırılmışsa hatırlatma gönderilmez ve ek süre uygulanmaz.
 
 ## 7. Hizmet düzeyi
 
