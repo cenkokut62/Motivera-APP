@@ -734,6 +734,31 @@ export const MAIL_TEXTS: Record<string, [string, string, string, string]> = {
     "Cotejaremos el pago con nuestro extracto bancario y le enviaremos el resultado por correo.",
   ],
   "Bildirimi görüntüle": ["View the notice", "Meldung ansehen", "Voir l'avis", "Ver el aviso"],
+  "{{tenantName}}: iadeniz gönderildi": [
+    "{{tenantName}}: your refund has been sent",
+    "{{tenantName}}: Ihre Rückerstattung wurde gesendet",
+    "{{tenantName}} : votre remboursement a été envoyé",
+    "{{tenantName}}: su reembolso ha sido enviado",
+  ],
+  "İadeniz gönderildi": [
+    "Your refund has been sent",
+    "Ihre Rückerstattung wurde gesendet",
+    "Votre remboursement a été envoyé",
+    "Su reembolso ha sido enviado",
+  ],
+  "{{tenantName}} için {{amount}} tutarındaki iade {{sentDate}} tarihinde banka havalesiyle gönderildi.":
+    [
+      "The refund of {{amount}} for {{tenantName}} was sent by bank transfer on {{sentDate}}.",
+      "Die Rückerstattung von {{amount}} für {{tenantName}} wurde am {{sentDate}} per Banküberweisung gesendet.",
+      "Le remboursement de {{amount}} pour {{tenantName}} a été envoyé par virement bancaire le {{sentDate}}.",
+      "El reembolso de {{amount}} para {{tenantName}} se envió por transferencia bancaria el {{sentDate}}.",
+    ],
+  "Tutarın hesabınıza yansıma süresi bankanıza bağlıdır.": [
+    "When the amount reaches your account depends on your bank.",
+    "Wann der Betrag auf Ihrem Konto eingeht, hängt von Ihrer Bank ab.",
+    "Le délai d'arrivée sur votre compte dépend de votre banque.",
+    "El plazo en que el importe llega a su cuenta depende de su banco.",
+  ],
   "{{tenantName}}: ödemeniz onaylandı": [
     "{{tenantName}}: your payment is approved",
     "{{tenantName}}: Ihre Zahlung ist bestätigt",
