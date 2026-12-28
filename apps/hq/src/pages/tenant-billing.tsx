@@ -164,7 +164,10 @@ function Current({
     >
       {s ? (
         <>
-          <dl className="grid gap-px overflow-hidden rounded-card border border-border bg-border/70 sm:grid-cols-2">
+          <dl
+            data-slot="facts"
+            className="grid gap-px overflow-hidden rounded-card border border-border bg-border/70 sm:grid-cols-2"
+          >
             <Fact
               icon={Layers}
               label="Paket"
