@@ -1,6 +1,6 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 2.2
+version: 2.3
 updated: 28 Aralık 2026
 ---
 
@@ -26,12 +26,13 @@ Firmaların personeline ait veriler (izin, avans, masraf, talep, belge, zimmet, 
 | Kimlik | Ad, soyad | Hesap oluşturma, hizmetin sunulması | Sözleşmenin kurulması ve ifası (m.5/2-c) |
 | İletişim | E-posta, telefon | Hesap doğrulama, şifre sıfırlama, hizmet ve güvenlik bildirimleri, destek | Sözleşmenin kurulması ve ifası (m.5/2-c) |
 | Firma bilgisi | Firma adı, sektör, ünvan/pozisyon | Hesap ve firma alanının oluşturulması | Sözleşmenin kurulması ve ifası (m.5/2-c) |
-| Müşteri işlemi | Abonelik kimliği, paket, dönem, çalışan sayısı, ödeme durumu, fatura e-postası; havaleyle ödemede gönderen adı veya unvanı, gönderen banka, işlem günü ve saati, tutar, dekont, not, fatura bilgileri (unvan, vergi dairesi ve numarası, adres, şahıs firmasında yazılırsa TCKN) ve fatura | Aboneliğin yürütülmesi, ücretlendirme, muhasebe | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç) |
+| Müşteri işlemi | Abonelik kimliği, paket, dönem, çalışan sayısı, ödeme durumu, fatura e-postası; havaleyle ödemede gönderen adı veya unvanı, gönderen banka, işlem günü ve saati, tutar, dekont, not, fatura bilgileri (unvan, vergi dairesi ve numarası, adres, şahıs firmasında yazılırsa TCKN) ve fatura; havale iadesinde iade tutarı, nedeni, notu ve tarihleri | Aboneliğin yürütülmesi, ücretlendirme, muhasebe | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç) |
 | İşlem güvenliği | IP adresi, cihaz ve tarayıcı bilgisi, giriş kayıtları, hatalı deneme sayısı, bot koruma (Turnstile) sonucu, geçici kodların özeti, yazılım hatası kayıtları (teknik ayrıntı) | Hesap ve sistem güvenliği, hataların giderilmesi, kötüye kullanımın önlenmesi, mevzuatın gerektirdiği hallerde kayıt tutulması | Meşru menfaat (m.5/2-f), kanuni yükümlülük (m.5/2-ç) |
 | Hukuki işlem | Kabul edilen kullanım koşulları ve satış sözleşmesi sürümü, kabul tarihi | Kabulün ispatı | Meşru menfaat (m.5/2-f) |
 | Pazarlama (isteğe bağlı) | "Bizi nereden duydunuz" yanıtı | Tanıtım kanallarının etkinliğinin ölçülmesi | Meşru menfaat (m.5/2-f); yanıt vermek zorunlu değildir. |
 | Ticari elektronik ileti (isteğe bağlı) | E-posta adresi, izin verdiğiniz tarih | Ürün, kampanya ve duyuru iletileri | 6563 sayılı Kanun kapsamında onayınız; istediğiniz zaman geri alabilirsiniz |
-| Yazışma | Destek, KVKK başvurusu, güvenlik bildirimi ve iade taleplerinizdeki bilgiler | Talebin yanıtlanması ve kaydı | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç), meşru menfaat (m.5/2-f) |
+| Yazışma | Destek, KVKK başvurusu, güvenlik bildirimi ve iade taleplerinizdeki bilgiler (havale iadesinde IBAN ve hesap sahibinin adı dahil) | Talebin yanıtlanması ve kaydı | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç), meşru menfaat (m.5/2-f) |
+| Telefon görüşmesi | Telefon numarası, aramanın tarihi, saati ve süresi, görüşmede paylaştığınız bilgiler | Destek çağrılarının yanıtlanması, hizmetle ilgili aramalar | Sözleşmenin ifası (m.5/2-c), meşru menfaat (m.5/2-f) |
 | Destek erişimi | Firmanız izin verdiğinde destek ekibinin panelde açtığı sayfalar ve yaptığı işlemler; bu sırada paneldeki kullanıcı ve organizasyon bilgileri | Destek talebinin yerinde çözülmesi, erişimin denetlenmesi | Sözleşmenin ifası (m.5/2-c), meşru menfaat (m.5/2-f) |
 | Firma daveti | Motivera ekibinin davet ettiği firma sahibinin adı, soyadı, e-posta adresi ve firma adı | Davetin gönderilmesi ve kabul edilince hesabın açılması | Sözleşmenin kurulması (m.5/2-c), meşru menfaat (m.5/2-f) |
 | Kayıt kontrolü | Telefon numarası, e-posta alan adı, form cevapları | Aynı firmanın ikinci kez deneme açmasının önlenmesi | Meşru menfaat (m.5/2-f) |
@@ -44,13 +45,13 @@ Bu metin yalnızca bilgilendirme amaçlıdır; bir onay veya rıza beyanı deği
 
 ## 4. Verilerin toplanma yöntemi
 
-Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmaları, çerezler ve benzeri teknolojiler yoluyla elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır. Firmanız Motivera ekibince davet edildiyse adınız ve e-posta adresiniz, sizin ya da firmanızın ekibimizle görüşmesinde verdiği bilgilerden alınır. Çerezler ve benzeri teknolojiler için [Çerez Politikamıza](/cerez-politikasi) bakınız.
+Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmaları, telefon görüşmeleri, çerezler ve benzeri teknolojiler yoluyla elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır. Firmanız Motivera ekibince davet edildiyse adınız ve e-posta adresiniz, sizin ya da firmanızın ekibimizle görüşmesinde verdiği bilgilerden alınır. Çerezler ve benzeri teknolojiler için [Çerez Politikamıza](/cerez-politikasi) bakınız.
 
 ## 5. Verilerin aktarılması
 
 Verileriniz, yukarıdaki amaçlarla sınırlı olarak şu alıcı gruplarına aktarılabilir:
 
-- **Hizmet sağlayıcılarımız:** Barındırma ve veritabanı (Supabase, Hostinger), e-posta (Resend), SMS (İleti Merkezi), mobil bildirim (Expo; Apple ve Google servisleri), bot koruması (Cloudflare), hata izleme (Sentry). Sağlayıcıların amacı, işlediği veriler ve konumu [Kullanım Koşulları](/kullanim-kosullari) 5.4'teki güncel listededir.
+- **Hizmet sağlayıcılarımız:** Barındırma ve veritabanı (Supabase, Hostinger), e-posta (Resend), SMS (İleti Merkezi), mobil bildirim (Expo; Apple ve Google servisleri), bot koruması (Cloudflare), hata izleme (Sentry), telefon hizmeti (Spechy). Sağlayıcıların amacı, işlediği veriler ve konumu [Kullanım Koşulları](/kullanim-kosullari) 5.4'teki güncel listededir.
 - **Polar Software, Inc. (ABD):** Aboneliği kartla satın aldığınızda ödeme, vergi hesabı ve fatura için. Polar, satıcı olarak kendi yükümlülükleri bakımından [kendi gizlilik politikasını](https://polar.sh/legal/privacy) uygular.
 - **Yetkili kamu kurum ve kuruluşları, yargı mercileri:** mevzuattan doğan yükümlülükler çerçevesinde.
 - **Profesyonel danışmanlar:** hukuk, mali müşavirlik, denetim gibi hizmet alınan kişiler; gizlilik yükümlülüğü altında.

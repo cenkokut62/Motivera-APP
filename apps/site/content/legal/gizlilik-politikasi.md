@@ -1,6 +1,6 @@
 ---
 title: Gizlilik Politikası
-version: 2.2
+version: 2.3
 updated: 28 Aralık 2026
 ---
 
@@ -31,9 +31,11 @@ Personel verisiyle ilgili bir başvuru bize gelirse ilgili firmaya iletiriz.
 
 **Hata kayıtları:** Panelde bir yazılım hatası oluşursa hatanın teknik ayrıntısı Sentry'ye iletilir. Kayda hesap bilgisi, form değeri veya firma adresi eklenmez, ekran kaydı alınmaz; bağlantı sırasında IP adresiniz Sentry sunucusuna ulaşır.
 
-**Abonelik:** Paket, dönem, çalışan sayısı, abonelik durumu ve fatura e-postası. Kartla ödemede kart ve fatura bilgilerini Polar toplar. Havale, EFT veya FAST ile ödemede Motivera fatura bilgilerini (unvan, vergi dairesi ve numarası, adres; şahıs firmasında TCKN yazılırsa o da), gönderen adı veya unvanını, gönderen bankayı, işlem gününü ve saatini, tutarı, dekontu, notunuzu ve kestiği faturayı saklar.
+**Abonelik:** Paket, dönem, çalışan sayısı, abonelik durumu ve fatura e-postası. Kartla ödemede kart ve fatura bilgilerini Polar toplar. Havale, EFT veya FAST ile ödemede Motivera fatura bilgilerini (unvan, vergi dairesi ve numarası, adres; şahıs firmasında TCKN yazılırsa o da), gönderen adı veya unvanını, gönderen bankayı, işlem gününü ve saatini, tutarı, dekontu, notunuzu ve kestiği faturayı saklar. Havale iadesinde iade tutarını, nedenini, notunu ve tarihlerini de saklar.
 
-**Firmanın personeli için girdiği veriler:** Kimlik ve iletişim, özlük, izin, avans, masraf ve talepler, belgeler ve yüklenen dosyalar, zimmet, disiplin, acil durum kişisi. Firma ayrıca açarsa TCKN, IBAN ve maaş; firma açar ve çalışan açık rıza verirse engellilik, kan grubu ve sağlık muayenesi tarihi.
+**Telefon:** Bizi aradığınızda veya sizi aradığımızda telefon numaranız, aramanın zamanı ve süresi ile görüşme, telefon hizmeti sağlayıcımız Spechy üzerinden işlenir.
+
+**Firmanın personeli için girdiği veriler:** Kimlik ve iletişim, özlük, izin, avans, masraf ve talepler, belgeler ve yüklenen dosyalar, zimmet, disiplin, acil durum kişisi. Firma ayrıca açarsa TCKN, IBAN ve maaş; firma açar ve çalışan açık rıza verirse engellilik, kan grubu ve sağlık muayenesi tarihi. Firma ilgili bölümleri kullanıyorsa: ekip içi sohbet (mesajlar, dosyalar, tepkiler, okunma ve son görülme zamanı), anket yanıtları ve oylar (bazı anketlerde kişiyle birlikte saklanmaz), performans hedefleri, puanları ve yorumları, disiplin sürecindeki yazılı savunma ve imzalı taraması, kutlama tebrikleri.
 
 ## 4. Mobil uygulama
 

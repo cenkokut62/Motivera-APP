@@ -20,10 +20,11 @@ KVKK başvuruları için iletişim: [KVKK başvuruları için e-posta adresi]
 
 2. İşlenen kişisel veriler
 Kimlik (ad, soyad, T.C. kimlik numarası, doğum tarihi), iletişim (telefon, e-posta, adres), özlük ve istihdam (sicil numarası, pozisyon, departman, işe giriş tarihi, sözleşme türü), eğitim ve yetkinlik (öğrenim, yabancı dil, sertifika), finans (ücret, banka hesap bilgisi; yalnızca bordro ve ödeme işlemleri için), acil durumda aranacak kişi bilgileri, izin, avans, talep, zimmet ve belge kayıtları, mobil uygulama ve panel kullanım kayıtları (giriş zamanı, IP adresi).
+Şirket ilgili özellikleri kullanıyorsa ayrıca: duyuru ve evrak okundu kayıtları, ekip içi sohbet (mesajlar, dosyalar, tepkiler, okunma ve son görülme zamanı), anket yanıtları ve oylar, performans hedefleri, puanları ve yorumları, disiplin kayıtları ile yazılı savunmanız ve imzalı taraması, kutlama tebrikleri.
 Şirket'in bu özellikleri etkinleştirmesi halinde özel nitelikli kişisel verileriniz de (engellilik durumu, kan grubu, sağlık muayenesi tarihi) işlenebilir; bunlar 5. bölümde ayrıca açıklanmıştır.
 
 3. İşleme amaçları
-İş sözleşmesinin kurulması ve ifası; ücret, izin, avans ve diğer özlük işlemlerinin yürütülmesi; iş sağlığı ve güvenliği, SGK ve vergi mevzuatından doğan yükümlülüklerin yerine getirilmesi; şirket içi onay, talep ve iletişim süreçlerinin yürütülmesi; zimmet ve belge yönetimi; bilgi güvenliğinin sağlanması; yetkili kurumların taleplerinin karşılanması.
+İş sözleşmesinin kurulması ve ifası; ücret, izin, avans ve diğer özlük işlemlerinin yürütülmesi; iş sağlığı ve güvenliği, SGK ve vergi mevzuatından doğan yükümlülüklerin yerine getirilmesi; şirket içi onay, talep ve iletişim süreçlerinin yürütülmesi; zimmet ve belge yönetimi; performans değerlendirme ve disiplin süreçlerinin yürütülmesi; çalışan iletişimi ve bağlılığının desteklenmesi; bilgi güvenliğinin sağlanması; yetkili kurumların taleplerinin karşılanması.
 
 4. Hukuki sebepler
 Kişisel verileriniz KVKK m.5/2 kapsamında; kanunlarda açıkça öngörülmesi (a), iş sözleşmesinin kurulması veya ifasıyla doğrudan ilgili olması (c), Şirket'in hukuki yükümlülüğünü yerine getirmesi (ç), bir hakkın tesisi, kullanılması veya korunması (e) ve ilgili kişinin temel hak ve özgürlüklerine zarar vermemek kaydıyla Şirket'in meşru menfaati (f) sebeplerine dayanılarak işlenir.
