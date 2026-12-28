@@ -46338,7 +46338,7 @@ var require_UPNG = __commonJS({
           }
         }
       } else if (ctype == 3) {
-        var p2 = out.tabs["PLTE"], ap = out.tabs["tRNS"], tl = ap ? ap.length : 0;
+        var p2 = out.tabs["PLTE"], ap = out.tabs["tRNS"], tl2 = ap ? ap.length : 0;
         if (depth == 1) for (var y = 0; y < h; y++) {
           var s0 = y * bpl, t0 = y * w;
           for (var i = 0; i < w; i++) {
@@ -46346,7 +46346,7 @@ var require_UPNG = __commonJS({
             bf[qi] = p2[cj];
             bf[qi + 1] = p2[cj + 1];
             bf[qi + 2] = p2[cj + 2];
-            bf[qi + 3] = j < tl ? ap[j] : 255;
+            bf[qi + 3] = j < tl2 ? ap[j] : 255;
           }
         }
         if (depth == 2) for (var y = 0; y < h; y++) {
@@ -46356,7 +46356,7 @@ var require_UPNG = __commonJS({
             bf[qi] = p2[cj];
             bf[qi + 1] = p2[cj + 1];
             bf[qi + 2] = p2[cj + 2];
-            bf[qi + 3] = j < tl ? ap[j] : 255;
+            bf[qi + 3] = j < tl2 ? ap[j] : 255;
           }
         }
         if (depth == 4) for (var y = 0; y < h; y++) {
@@ -46366,7 +46366,7 @@ var require_UPNG = __commonJS({
             bf[qi] = p2[cj];
             bf[qi + 1] = p2[cj + 1];
             bf[qi + 2] = p2[cj + 2];
-            bf[qi + 3] = j < tl ? ap[j] : 255;
+            bf[qi + 3] = j < tl2 ? ap[j] : 255;
           }
         }
         if (depth == 8) for (var i = 0; i < area; i++) {
@@ -46374,7 +46374,7 @@ var require_UPNG = __commonJS({
           bf[qi] = p2[cj];
           bf[qi + 1] = p2[cj + 1];
           bf[qi + 2] = p2[cj + 2];
-          bf[qi + 3] = j < tl ? ap[j] : 255;
+          bf[qi + 3] = j < tl2 ? ap[j] : 255;
         }
       } else if (ctype == 4) {
         if (depth == 8) for (var i = 0; i < area; i++) {
@@ -93938,6 +93938,31 @@ ${body}
 </body>
 </html>
 `;
+function mail2(title, lines, cta, foot) {
+  const row = (top, style, body) => `        <tr><td style="padding:${top}px 32px 0;${style}">${body}</td></tr>`;
+  const html = layout(
+    [
+      row(8, "font-size:22px;line-height:1.25;font-weight:600", title),
+      ...lines.map((l2) => row(16, "font-size:16px;line-height:1.5;color:#5B6178", l2)),
+      row(
+        24,
+        "",
+        `<a href="${cta[1]}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">${cta[0]}</a>`
+      ),
+      `        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">${foot}</td></tr>`
+    ].join("\n")
+  );
+  return { html, text: [title, ...lines, `${cta[0]}: ${cta[1]}`, foot].join("\n\n") };
+}
+var OWNER_FOOT = "Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.";
+var PANEL_URL = {
+  label: "Abonelik sayfas\u0131",
+  example: "https://panel.motivera.app/kaya-tekstil/abonelik"
+};
+var HQ_URL = { label: "HQ sayfas\u0131", example: "https://hq.motivera.app/odemeler" };
+var FIRM = { label: "Firma ad\u0131", example: "Kaya Tekstil" };
+var CODE = { label: "Referans kodu", example: "MTR-2026-8492" };
+var AMOUNT = { label: "Tutar", example: "12.500,00 TL" };
 var EMAIL_TEMPLATES = {
   // Sent by Supabase Auth: through the Send Email hook when it is on (routes/email-hook.ts), otherwise by Supabase
   // from supabase/templates. A test keeps the two texts the same.
@@ -94277,6 +94302,112 @@ Bu tarihe kadar \xF6deme i\u015Flenmezse hesap kilitlenir ve ekibiniz giri\u015F
 Aboneli\u011Fi a\xE7: {{billingUrl}}
 
 Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.`
+  },
+  transfer_received: {
+    name: "\xD6deme bildirimi al\u0131nd\u0131",
+    description: "Havale \xF6demesini bildiren firma sahibine hemen gider.",
+    placeholders: { tenantName: FIRM, code: CODE, amount: AMOUNT, billingUrl: PANEL_URL },
+    subject: "{{tenantName}}: \xF6deme bildiriminizi ald\u0131k",
+    ...mail2(
+      "\xD6deme bildiriminizi ald\u0131k",
+      [
+        "{{tenantName}} i\xE7in {{amount}} tutar\u0131nda \xF6deme bildirimi ald\u0131k. Referans kodu: {{code}}",
+        "\xD6demeyi hesap hareketlerimizle e\u015Fle\u015Ftirip sonucu e-postayla bildirece\u011Fiz."
+      ],
+      ["Bildirimi g\xF6r\xFCnt\xFCle", "{{billingUrl}}"],
+      OWNER_FOOT
+    )
+  },
+  transfer_approved: {
+    name: "Havale \xF6demesi onayland\u0131",
+    description: "Motivera ekibi bildirilen \xF6demeyi onaylay\u0131nca firma sahibine gider.",
+    placeholders: {
+      tenantName: FIRM,
+      code: CODE,
+      untilDate: { label: "Aboneli\u011Fin ge\xE7erli oldu\u011Fu son g\xFCn", example: "23 Ocak 2027" },
+      billingUrl: PANEL_URL
+    },
+    subject: "{{tenantName}}: \xF6demeniz onayland\u0131",
+    ...mail2(
+      "\xD6demeniz onayland\u0131",
+      [
+        "{{code}} kodlu \xF6demeniz onayland\u0131. {{tenantName}} aboneli\u011Fi {{untilDate}} tarihine kadar ge\xE7erli.",
+        "Faturan\u0131z belirtti\u011Finiz e-posta adresine ayr\u0131ca iletilir."
+      ],
+      ["Aboneli\u011Fi a\xE7", "{{billingUrl}}"],
+      OWNER_FOOT
+    )
+  },
+  transfer_rejected: {
+    name: "Havale \xF6demesi reddedildi",
+    description: "Motivera ekibi bildirilen \xF6demeyi reddedince firma sahibine gerek\xE7esiyle gider.",
+    placeholders: {
+      tenantName: FIRM,
+      code: CODE,
+      reason: { label: "Ret gerek\xE7esi", example: "\xD6deme hesab\u0131m\u0131za ula\u015Fmad\u0131" },
+      billingUrl: PANEL_URL
+    },
+    subject: "{{tenantName}}: \xF6deme bildiriminiz onaylanmad\u0131",
+    ...mail2(
+      "\xD6deme bildiriminiz onaylanmad\u0131",
+      [
+        "{{tenantName}} i\xE7in {{code}} kodlu \xF6deme bildirimi onaylanmad\u0131.",
+        "Gerek\xE7e: {{reason}}",
+        "Bilgileri kontrol edip abonelik sayfas\u0131ndan yeniden bildirebilirsiniz."
+      ],
+      ["Yeniden bildir", "{{billingUrl}}"],
+      OWNER_FOOT
+    )
+  },
+  transfer_invoice: {
+    name: "Fatura g\xF6nderimi",
+    description: "Onaylanan havale \xF6demesinin faturas\u0131, fatura e-posta adresine PDF ekiyle gider.",
+    placeholders: {
+      tenantName: FIRM,
+      invoiceNo: { label: "Fatura numaras\u0131", example: "MTV2026000000123" },
+      billingUrl: PANEL_URL
+    },
+    subject: "Motivera faturan\u0131z: {{invoiceNo}}",
+    ...mail2(
+      "Faturan\u0131z ektedir",
+      [
+        "{{tenantName}} i\xE7in d\xFCzenlenen {{invoiceNo}} numaral\u0131 faturay\u0131 bu e-postan\u0131n ekinde bulabilirsiniz."
+      ],
+      ["Abonelik sayfas\u0131", "{{billingUrl}}"],
+      "Bu e-postay\u0131 firman\u0131n fatura adresi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n."
+    )
+  },
+  transfer_new_hq: {
+    name: "Yeni \xF6deme bildirimi (ekip)",
+    description: "Bir firma havale bildirince firma aboneli\u011Fini y\xF6netme yetkisi olan HQ ekibine gider.",
+    placeholders: { tenantName: FIRM, code: CODE, amount: AMOUNT, hqUrl: HQ_URL },
+    subject: "Yeni \xF6deme bildirimi: {{tenantName}}, {{amount}}",
+    ...mail2(
+      "Yeni \xF6deme bildirimi",
+      ["{{tenantName}} {{amount}} tutar\u0131nda \xF6deme bildirdi. Referans kodu: {{code}}"],
+      ["Bildirimi incele", "{{hqUrl}}"],
+      "Bu e-postay\u0131 Motivera ekibinde \xF6demeleri y\xF6netti\u011Finiz i\xE7in ald\u0131n\u0131z."
+    )
+  },
+  bank_account_changed: {
+    name: "Banka hesab\u0131 de\u011Fi\u015Fti (ekip)",
+    description: "Havale al\u0131nan bir IBAN eklenince ya da de\u011Fi\u015Fince banka hesab\u0131 yetkisi olan HQ ekibine gider.",
+    placeholders: {
+      bankName: { label: "Banka", example: "Test Bankas\u0131" },
+      ibanEnd: { label: "IBAN'\u0131n son d\xF6rt hanesi", example: "1326" },
+      changedBy: { label: "De\u011Fi\u015Ftiren", example: "Ece Y\u0131lmaz" },
+      hqUrl: HQ_URL
+    },
+    subject: "Havale hesab\u0131 de\u011Fi\u015Fti: {{bankName}}",
+    ...mail2(
+      "Havale al\u0131nan hesap de\u011Fi\u015Fti",
+      [
+        "{{changedBy}}, {{bankName}} hesab\u0131n\u0131n IBAN bilgisini ekledi ya da de\u011Fi\u015Ftirdi. Son d\xF6rt hane: {{ibanEnd}}",
+        "Bu de\u011Fi\u015Fikli\u011Fi beklemiyorsan\u0131z hesab\u0131 hemen kapat\u0131n ve ekibe haber verin."
+      ],
+      ["Hesaplar\u0131 a\xE7", "{{hqUrl}}"],
+      "Bu e-postay\u0131 Motivera ekibinde banka hesaplar\u0131n\u0131 y\xF6netti\u011Finiz i\xE7in ald\u0131n\u0131z."
+    )
   },
   locked_reminder: {
     name: "Kilitli hesap hat\u0131rlatmas\u0131",
@@ -94725,13 +94856,13 @@ function firmHtmlProblems(html) {
 }
 var OK_LINK = "https:\\/\\/|mailto:|tel:|#|\\{\\{panel\\}\\}";
 var BAD_LINK = new RegExp(`(href|src)\\s*=\\s*(["'](?!${OK_LINK})|(?!["'\\s]|${OK_LINK}))`, "i");
-function firmMailHtml(html, mail2) {
+function firmMailHtml(html, mail3) {
   const values = {
-    konu: mail2.subject,
-    metin: mail2.body,
-    ad: mail2.name,
-    firma: mail2.firm,
-    panel: mail2.panelUrl
+    konu: mail3.subject,
+    metin: mail3.body,
+    ad: mail3.name,
+    firma: mail3.firm,
+    panel: mail3.panelUrl
   };
   return html.replace(FIELD, (_, name) => escapeHtml(values[name]));
 }
@@ -95077,6 +95208,65 @@ var couponSchema = external_exports.object({
 }).refine((c5) => c5.duration === "months" === (c5.months !== null), {
   path: ["months"],
   message: "S\xFCre se\xE7in"
+});
+
+// ../../packages/shared/src/payroll.ts
+var normalizeIban = (v) => v.replace(/\s/g, "").toUpperCase();
+function isValidIban(v) {
+  const iban3 = normalizeIban(v);
+  if (!/^TR[0-9]{24}$/.test(iban3)) return false;
+  const digits2 = `${iban3.slice(4)}2927${iban3.slice(2, 4)}`;
+  let rest = 0;
+  for (const c5 of digits2) rest = (rest * 10 + Number(c5)) % 97;
+  return rest === 1;
+}
+
+// ../../packages/shared/src/bank-transfer.ts
+var BANKS = {
+  "00010": { name: "Ziraat Bankas\u0131", short: "ZB" },
+  "00012": { name: "Halkbank", short: "HB" },
+  "00015": { name: "Vak\u0131fBank", short: "VB" },
+  "00046": { name: "Akbank", short: "AK" },
+  "00062": { name: "Garanti BBVA", short: "GB" },
+  "00064": { name: "T\xFCrkiye \u0130\u015F Bankas\u0131", short: "\u0130\u015E" },
+  "00067": { name: "Yap\u0131 Kredi", short: "YK" },
+  "00111": { name: "QNB", short: "QN" },
+  "00134": { name: "DenizBank", short: "DB" },
+  "00205": { name: "Kuveyt T\xFCrk", short: "KT" }
+};
+var ibanBank = (iban3) => BANKS[normalizeIban(iban3).slice(4, 9)];
+var bankAccountSchema = external_exports.object({
+  id: external_exports.uuid().nullable(),
+  iban: external_exports.string().transform(normalizeIban).refine(isValidIban, "IBAN ge\xE7erli de\u011Fil. TR ile ba\u015Flayan 26 karakteri kontrol edin"),
+  bankName: external_exports.string().trim().min(2, "Banka se\xE7in").max(80),
+  branch: external_exports.string().trim().max(80, "En fazla 80 karakter"),
+  holder: external_exports.string().trim().min(2, "Hesap sahibinin unvan\u0131n\u0131 girin").max(200, "En fazla 200 karakter"),
+  active: external_exports.boolean()
+}).refine(
+  (a) => {
+    const bank = ibanBank(a.iban);
+    return !bank || bank.name === a.bankName;
+  },
+  { path: ["bankName"], message: "IBAN ba\u015Fka bir bankaya ait" }
+);
+var transferNoticeSchema = external_exports.object({
+  orderId: external_exports.uuid(),
+  amount: external_exports.number().int().min(1).max(1e11),
+  sender: external_exports.string().trim().min(2).max(200),
+  sendingBank: external_exports.string().trim().min(2).max(80),
+  paidOn: external_exports.iso.date(),
+  paidTime: external_exports.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
+  receiptPath: external_exports.string().max(200),
+  codeWritten: external_exports.boolean(),
+  note: external_exports.string().trim().max(500)
+});
+var transferApproveSchema = external_exports.object({ from: external_exports.iso.date() });
+var transferRejectSchema = external_exports.object({
+  reason: external_exports.string().trim().min(3, "Gerek\xE7e en az 3 karakter olmal\u0131").max(300)
+});
+var transferInvoiceSchema = external_exports.object({
+  number: external_exports.string().trim().min(3, "Fatura numaras\u0131n\u0131 girin").max(40),
+  path: external_exports.string().max(200)
 });
 
 // ../../packages/shared/src/messages.ts
@@ -99224,7 +99414,7 @@ function hqTenantInviteRoutes(backend, can, auth, sendMail, panelUrl, now) {
     if (!limit(me.userId)) return { status: 429, error: "rate_limited" };
     return { actorId: me.userId, backend, sendMail };
   };
-  const send = (mail2, i, token) => mail2(i.ownerEmail, "tenant_invite", {
+  const send = (mail3, i, token) => mail3(i.ownerEmail, "tenant_invite", {
     ownerName: i.ownerName,
     companyName: i.companyName,
     // After "#": the browser sends it to no server, so it is in no access log.
@@ -99732,6 +99922,183 @@ function tenantPublicRoutes(backend, now) {
   return app2;
 }
 
+// src/routes/bank-transfer.ts
+var STATUS = { "42501": 403, "55000": 409, "22023": 400, P0002: 404 };
+var UUID2 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+var tl = (kurus) => `${new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2 }).format(kurus / 100)} TL`;
+var dayText = (day3) => new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(day3));
+function bankTransferRoutes(backend, sendMail, panelUrl, hqUrl) {
+  const app2 = new Hono3();
+  const bearer = (c5) => c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+  async function mail3(what, send) {
+    if (!sendMail) return false;
+    try {
+      await send(sendMail);
+      return true;
+    } catch (err) {
+      console.error(`bank transfer: ${what} mail failed`, err.message);
+      return false;
+    }
+  }
+  async function call(c5, fn, args) {
+    const token = bearer(c5);
+    if (!backend || !token) return { response: c5.json({ error: "forbidden" }, 403) };
+    const res = await backend.rpc(token, fn, args);
+    if ("code" in res) {
+      const status = STATUS[res.code];
+      if (!status) {
+        console.error(`bank transfer: ${fn} failed`, res.code);
+        return { response: c5.json({ error: "server" }, 500) };
+      }
+      return { response: c5.json({ error: res.message }, status) };
+    }
+    return { data: res.data, token, backend };
+  }
+  const panelLink = (n) => `${panelUrl}/${n.slug}/abonelik`;
+  app2.post("/tenants/:slug/billing/transfer-notice", async (c5) => {
+    const slug = tenantSlugSchema.safeParse(c5.req.param("slug"));
+    const body = transferNoticeSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!slug.success || !body.success) return c5.json({ error: "validation" }, 400);
+    const v = body.data;
+    const res = await call(c5, "submit_transfer_notice", {
+      p_order_id: v.orderId,
+      p_amount: v.amount,
+      p_sender: v.sender,
+      p_bank: v.sendingBank,
+      p_paid_on: v.paidOn,
+      p_paid_time: v.paidTime,
+      p_receipt_path: v.receiptPath,
+      p_code_written: v.codeWritten,
+      p_note: v.note
+    });
+    if ("response" in res) return res.response;
+    const n = res.data;
+    const vars = { tenantName: n.tenant, code: n.code, amount: tl(n.amount) };
+    if (n.email)
+      await mail3(
+        "received",
+        (send) => send(
+          n.email,
+          "transfer_received",
+          { ...vars, billingUrl: panelLink(n) },
+          { idempotencyKey: `transfer-received-${n.id}` }
+        )
+      );
+    for (const [i, to] of (await res.backend.hqEmails("hq.billing.manage")).entries())
+      await mail3(
+        "new notice",
+        (send) => send(
+          to,
+          "transfer_new_hq",
+          { ...vars, hqUrl: `${hqUrl}/odemeler` },
+          { idempotencyKey: `transfer-new-${n.id}-${i}` }
+        )
+      );
+    return c5.json({ id: n.id }, 201);
+  });
+  app2.post("/hq/transfers/:id/approve", async (c5) => {
+    const id = c5.req.param("id");
+    const body = transferApproveSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!UUID2.test(id) || !body.success) return c5.json({ error: "validation" }, 400);
+    const res = await call(c5, "hq_approve_transfer", { p_notice_id: id, p_from: body.data.from });
+    if ("response" in res) return res.response;
+    const n = res.data;
+    const mailed = !!n.email && await mail3(
+      "approved",
+      (send) => send(
+        n.email,
+        "transfer_approved",
+        {
+          tenantName: n.tenant,
+          code: n.code,
+          untilDate: dayText(n.until),
+          billingUrl: panelLink(n)
+        },
+        { idempotencyKey: `transfer-approved-${n.id}` }
+      )
+    );
+    return c5.json({ mailed });
+  });
+  app2.post("/hq/transfers/:id/reject", async (c5) => {
+    const id = c5.req.param("id");
+    const body = transferRejectSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!UUID2.test(id) || !body.success) return c5.json({ error: "validation" }, 400);
+    const res = await call(c5, "hq_reject_transfer", {
+      p_notice_id: id,
+      p_reason: body.data.reason
+    });
+    if ("response" in res) return res.response;
+    const n = res.data;
+    const mailed = !!n.email && await mail3(
+      "rejected",
+      (send) => send(
+        n.email,
+        "transfer_rejected",
+        { tenantName: n.tenant, code: n.code, reason: n.reason, billingUrl: panelLink(n) },
+        { idempotencyKey: `transfer-rejected-${n.id}` }
+      )
+    );
+    return c5.json({ mailed });
+  });
+  app2.post("/hq/transfers/:id/invoice", async (c5) => {
+    const id = c5.req.param("id");
+    const body = transferInvoiceSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!UUID2.test(id) || !body.success) return c5.json({ error: "validation" }, 400);
+    const res = await call(c5, "hq_transfer_invoice", {
+      p_notice_id: id,
+      p_number: body.data.number,
+      p_path: body.data.path
+    });
+    if ("response" in res) return res.response;
+    const n = res.data;
+    const pdf = await res.backend.file(n.invoice_path);
+    const mailed = !!pdf && !!n.invoice_email && await mail3(
+      "invoice",
+      (send) => send(
+        n.invoice_email,
+        "transfer_invoice",
+        { tenantName: n.tenant, invoiceNo: n.invoice_no, billingUrl: panelLink(n) },
+        {
+          attachments: [{ filename: "motivera-fatura.pdf", content: pdf }],
+          // A replaced file goes out again.
+          idempotencyKey: `transfer-invoice-${n.invoice_path}`
+        }
+      )
+    );
+    if (mailed) await res.backend.rpc(res.token, "hq_transfer_invoice_sent", { p_notice_id: id });
+    return c5.json({ mailed });
+  });
+  app2.post("/hq/bank-accounts", async (c5) => {
+    const body = bankAccountSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!body.success) return c5.json({ error: "validation" }, 400);
+    const v = body.data;
+    const res = await call(c5, "hq_save_bank_account", {
+      p_id: v.id,
+      p_iban: v.iban,
+      p_bank_name: v.bankName,
+      p_branch: v.branch,
+      p_holder: v.holder,
+      p_active: v.active
+    });
+    if ("response" in res) return res.response;
+    if (res.data === true) {
+      const changedBy = await res.backend.email(res.token) ?? "HQ";
+      for (const to of await res.backend.hqEmails("hq.bank.manage"))
+        await mail3(
+          "bank account",
+          (send) => send(to, "bank_account_changed", {
+            bankName: v.bankName,
+            ibanEnd: v.iban.slice(-4),
+            changedBy,
+            hqUrl: `${hqUrl}/odemeler`
+          })
+        );
+    }
+    return c5.json({ ok: true });
+  });
+  return app2;
+}
+
 // src/polar.ts
 var PolarError = class extends Error {
   constructor(message, status) {
@@ -99960,6 +100327,8 @@ function billingRoutes(backend, polar, panelUrl) {
     if (await backend.isBlocked(owner.tenantId)) return c5.json({ error: "blocked" }, 403);
     if (!await backend.canStartCheckout(owner.tenantId))
       return c5.json({ error: "subscribed" }, 409);
+    const hold = await backend.paymentHold(owner.tenantId);
+    if (hold) return c5.json({ error: hold }, 409);
     const page3 = `${panelUrl}/${owner.slug}/abonelik`;
     const ip = clientIp((n) => c5.req.header(n));
     const discountId = await backend.checkoutCoupon(owner.tenantId, interval);
@@ -100383,7 +100752,7 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
 }
 
 // src/routes/hq-billing.ts
-var UUID2 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+var UUID3 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 function hqBillingRoutes(backend, billing, polar, can) {
   const app2 = new Hono3();
   async function allowed(auth, keys3) {
@@ -100403,7 +100772,7 @@ function hqBillingRoutes(backend, billing, polar, can) {
     if (!await allowed(c5.req.header("authorization"), ["hq.tenants.view"]))
       return c5.json({ error: "forbidden" }, 403);
     const id = c5.req.param("id");
-    if (!UUID2.test(id)) return c5.json({ error: "validation" }, 400);
+    if (!UUID3.test(id)) return c5.json({ error: "validation" }, 400);
     const card = await backend.card(id);
     try {
       return c5.json(await polar.cardBilling(card.ids, card.currentId));
@@ -100421,7 +100790,7 @@ function hqBillingRoutes(backend, billing, polar, can) {
     const id = c5.req.param("id");
     const body = await c5.req.json().catch(() => null);
     const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
-    if (!UUID2.test(id) || typeof body?.end !== "boolean" || reason.length < 3 || reason.length > 300)
+    if (!UUID3.test(id) || typeof body?.end !== "boolean" || reason.length < 3 || reason.length > 300)
       return c5.json({ error: "validation" }, 400);
     const card = await backend.card(id);
     if (!card.currentId || !["active", "trialing"].includes(card.status ?? "") || card.canceling === body.end)
@@ -100469,7 +100838,7 @@ function hqBillingRoutes(backend, billing, polar, can) {
     const body = await c5.req.json().catch(() => null);
     const couponId = body?.couponId;
     const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
-    if (!UUID2.test(id) || !(couponId === null || typeof couponId === "string" && UUID2.test(couponId)) || reason.length < 3 || reason.length > 300)
+    if (!UUID3.test(id) || !(couponId === null || typeof couponId === "string" && UUID3.test(couponId)) || reason.length < 3 || reason.length > 300)
       return c5.json({ error: "validation" }, 400);
     const card = await backend.card(id);
     const live = ["active", "trialing", "past_due"].includes(card.status ?? "");
@@ -100602,7 +100971,7 @@ function hqPlansRoutes(backend, polar) {
 // src/routes/firm-api.ts
 import { createHash as createHash2 } from "node:crypto";
 var FIRM_API_RESOURCES = ["employees", "departments", "leave"];
-var UUID3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function firmApiRoutes(backend, now) {
   const app2 = new Hono3();
   const perKey = createRateLimiter(120, 6e4, now);
@@ -100619,7 +100988,7 @@ function firmApiRoutes(backend, now) {
     const hash2 = createHash2("sha256").update(key).digest("hex");
     if (!perKey(hash2)) return c5.json({ error: "rate_limited" }, 429);
     const after = c5.req.query("after") ?? null;
-    if (after && !UUID3.test(after)) return c5.json({ error: "invalid_after" }, 400);
+    if (after && !UUID4.test(after)) return c5.json({ error: "invalid_after" }, 400);
     try {
       const out = await backend.read(hash2, resource, after, Number(c5.req.query("limit")) || 100);
       if (out === "scope") return c5.json({ error: "forbidden" }, 403);
@@ -101458,7 +101827,9 @@ var TURKISH_ONLY = /* @__PURE__ */ new Set([
   "tenant_assigned",
   "automation_alert",
   // What HQ writes to a firm is Turkish.
-  "firm_message"
+  "firm_message",
+  "transfer_new_hq",
+  "bank_account_changed"
 ]);
 var MAIL_TEXTS = {
   "Motivera hesab\u0131n\u0131z\u0131 do\u011Frulay\u0131n": [
@@ -102119,6 +102490,134 @@ var MAIL_TEXTS = {
     "Wenn Ihnen diese \xC4nderung nicht bekannt ist, schreiben Sie an hello@motivera.app.",
     "Si vous n'\xE9tiez pas inform\xE9 de ce changement, \xE9crivez \xE0 hello@motivera.app.",
     "Si no sab\xEDa de este cambio, escriba a hello@motivera.app."
+  ],
+  "{{tenantName}}: \xF6deme bildiriminizi ald\u0131k": [
+    "{{tenantName}}: we received your payment notice",
+    "{{tenantName}}: Ihre Zahlungsmeldung ist eingegangen",
+    "{{tenantName}} : nous avons re\xE7u votre avis de paiement",
+    "{{tenantName}}: hemos recibido su aviso de pago"
+  ],
+  "\xD6deme bildiriminizi ald\u0131k": [
+    "We received your payment notice",
+    "Ihre Zahlungsmeldung ist eingegangen",
+    "Nous avons re\xE7u votre avis de paiement",
+    "Hemos recibido su aviso de pago"
+  ],
+  "{{tenantName}} i\xE7in {{amount}} tutar\u0131nda \xF6deme bildirimi ald\u0131k. Referans kodu: {{code}}": [
+    "We received a payment notice of {{amount}} for {{tenantName}}. Reference code: {{code}}",
+    "F\xFCr {{tenantName}} ist eine Zahlungsmeldung \xFCber {{amount}} eingegangen. Referenzcode: {{code}}",
+    "Nous avons re\xE7u un avis de paiement de {{amount}} pour {{tenantName}}. Code de r\xE9f\xE9rence : {{code}}",
+    "Hemos recibido un aviso de pago de {{amount}} para {{tenantName}}. C\xF3digo de referencia: {{code}}"
+  ],
+  "\xD6demeyi hesap hareketlerimizle e\u015Fle\u015Ftirip sonucu e-postayla bildirece\u011Fiz.": [
+    "We will match the payment with our bank statement and e-mail you the result.",
+    "Wir gleichen die Zahlung mit unserem Kontoauszug ab und teilen Ihnen das Ergebnis per E-Mail mit.",
+    "Nous rapprocherons le paiement de notre relev\xE9 bancaire et vous informerons du r\xE9sultat par e-mail.",
+    "Cotejaremos el pago con nuestro extracto bancario y le enviaremos el resultado por correo."
+  ],
+  "Bildirimi g\xF6r\xFCnt\xFCle": ["View the notice", "Meldung ansehen", "Voir l'avis", "Ver el aviso"],
+  "{{tenantName}}: \xF6demeniz onayland\u0131": [
+    "{{tenantName}}: your payment is approved",
+    "{{tenantName}}: Ihre Zahlung ist best\xE4tigt",
+    "{{tenantName}} : votre paiement est valid\xE9",
+    "{{tenantName}}: su pago est\xE1 aprobado"
+  ],
+  "\xD6demeniz onayland\u0131": [
+    "Your payment is approved",
+    "Ihre Zahlung ist best\xE4tigt",
+    "Votre paiement est valid\xE9",
+    "Su pago est\xE1 aprobado"
+  ],
+  "{{code}} kodlu \xF6demeniz onayland\u0131. {{tenantName}} aboneli\u011Fi {{untilDate}} tarihine kadar ge\xE7erli.": [
+    "Your payment {{code}} is approved. The {{tenantName}} subscription is valid until {{untilDate}}.",
+    "Ihre Zahlung {{code}} ist best\xE4tigt. Das Abonnement von {{tenantName}} gilt bis {{untilDate}}.",
+    "Votre paiement {{code}} est valid\xE9. L'abonnement de {{tenantName}} est valable jusqu'au {{untilDate}}.",
+    "Su pago {{code}} est\xE1 aprobado. La suscripci\xF3n de {{tenantName}} es v\xE1lida hasta el {{untilDate}}."
+  ],
+  "Faturan\u0131z belirtti\u011Finiz e-posta adresine ayr\u0131ca iletilir.": [
+    "Your invoice is sent separately to the e-mail address you gave.",
+    "Ihre Rechnung wird separat an die von Ihnen angegebene E-Mail-Adresse gesendet.",
+    "Votre facture est envoy\xE9e s\xE9par\xE9ment \xE0 l'adresse e-mail indiqu\xE9e.",
+    "Su factura se env\xEDa aparte a la direcci\xF3n de correo que indic\xF3."
+  ],
+  "{{tenantName}}: \xF6deme bildiriminiz onaylanmad\u0131": [
+    "{{tenantName}}: your payment notice was not approved",
+    "{{tenantName}}: Ihre Zahlungsmeldung wurde nicht best\xE4tigt",
+    "{{tenantName}} : votre avis de paiement n'a pas \xE9t\xE9 valid\xE9",
+    "{{tenantName}}: su aviso de pago no se aprob\xF3"
+  ],
+  "\xD6deme bildiriminiz onaylanmad\u0131": [
+    "Your payment notice was not approved",
+    "Ihre Zahlungsmeldung wurde nicht best\xE4tigt",
+    "Votre avis de paiement n'a pas \xE9t\xE9 valid\xE9",
+    "Su aviso de pago no se aprob\xF3"
+  ],
+  "{{tenantName}} i\xE7in {{code}} kodlu \xF6deme bildirimi onaylanmad\u0131.": [
+    "The payment notice {{code}} for {{tenantName}} was not approved.",
+    "Die Zahlungsmeldung {{code}} f\xFCr {{tenantName}} wurde nicht best\xE4tigt.",
+    "L'avis de paiement {{code}} pour {{tenantName}} n'a pas \xE9t\xE9 valid\xE9.",
+    "El aviso de pago {{code}} de {{tenantName}} no se aprob\xF3."
+  ],
+  "Gerek\xE7e: {{reason}}": [
+    "Reason: {{reason}}",
+    "Begr\xFCndung: {{reason}}",
+    "Motif : {{reason}}",
+    "Motivo: {{reason}}"
+  ],
+  "Bilgileri kontrol edip abonelik sayfas\u0131ndan yeniden bildirebilirsiniz.": [
+    "Check the details and report it again from the subscription page.",
+    "Pr\xFCfen Sie die Angaben und melden Sie die Zahlung auf der Abonnementseite erneut.",
+    "V\xE9rifiez les informations et signalez \xE0 nouveau le paiement depuis la page d'abonnement.",
+    "Revise los datos y vuelva a avisar desde la p\xE1gina de suscripci\xF3n."
+  ],
+  "Yeniden bildir": ["Report again", "Erneut melden", "Signaler \xE0 nouveau", "Avisar de nuevo"],
+  "Motivera faturan\u0131z: {{invoiceNo}}": [
+    "Your Motivera invoice: {{invoiceNo}}",
+    "Ihre Motivera-Rechnung: {{invoiceNo}}",
+    "Votre facture Motivera : {{invoiceNo}}",
+    "Su factura de Motivera: {{invoiceNo}}"
+  ],
+  "Faturan\u0131z ektedir": [
+    "Your invoice is attached",
+    "Ihre Rechnung liegt bei",
+    "Votre facture est jointe",
+    "Su factura va adjunta"
+  ],
+  "{{tenantName}} i\xE7in d\xFCzenlenen {{invoiceNo}} numaral\u0131 faturay\u0131 bu e-postan\u0131n ekinde bulabilirsiniz.": [
+    "Invoice {{invoiceNo}} for {{tenantName}} is attached to this e-mail.",
+    "Die Rechnung {{invoiceNo}} f\xFCr {{tenantName}} finden Sie im Anhang dieser E-Mail.",
+    "La facture {{invoiceNo}} \xE9tablie pour {{tenantName}} est jointe \xE0 cet e-mail.",
+    "La factura {{invoiceNo}} de {{tenantName}} va adjunta a este correo."
+  ],
+  "Abonelik sayfas\u0131": [
+    "Subscription page",
+    "Abonnementseite",
+    "Page d'abonnement",
+    "P\xE1gina de suscripci\xF3n"
+  ],
+  "Bu e-postay\u0131 firman\u0131n fatura adresi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.": [
+    "You received this because this is the company's invoice address. Questions? Write to hello@motivera.app.",
+    "Sie erhalten diese E-Mail, weil dies die Rechnungsadresse der Firma ist. Fragen? Schreiben Sie an hello@motivera.app.",
+    "Vous recevez cet e-mail car il s'agit de l'adresse de facturation de l'entreprise. Une question ? \xC9crivez \xE0 hello@motivera.app.",
+    "Recibe este correo porque es la direcci\xF3n de facturaci\xF3n de la empresa. \xBFDudas? Escriba a hello@motivera.app."
+  ],
+  "Bildirimi g\xF6r\xFCnt\xFCle: {{billingUrl}}": [
+    "View the notice: {{billingUrl}}",
+    "Meldung ansehen: {{billingUrl}}",
+    "Voir l'avis : {{billingUrl}}",
+    "Ver el aviso: {{billingUrl}}"
+  ],
+  "Yeniden bildir: {{billingUrl}}": [
+    "Report again: {{billingUrl}}",
+    "Erneut melden: {{billingUrl}}",
+    "Signaler \xE0 nouveau : {{billingUrl}}",
+    "Avisar de nuevo: {{billingUrl}}"
+  ],
+  "Abonelik sayfas\u0131: {{billingUrl}}": [
+    "Subscription page: {{billingUrl}}",
+    "Abonnementseite: {{billingUrl}}",
+    "Page d'abonnement : {{billingUrl}}",
+    "P\xE1gina de suscripci\xF3n: {{billingUrl}}"
   ]
 };
 function translatedContent(key, lang) {
@@ -102138,7 +102637,14 @@ function translatedContent(key, lang) {
 var MONTHS = "Ocak \u015Eubat Mart Nisan May\u0131s Haziran Temmuz A\u011Fustos Eyl\xFCl Ekim Kas\u0131m Aral\u0131k".split(
   " "
 );
-var WRITTEN_BY_US = /* @__PURE__ */ new Set(["endDate", "lockDate", "queueDate", "flowName", "subjectName"]);
+var WRITTEN_BY_US = /* @__PURE__ */ new Set([
+  "endDate",
+  "lockDate",
+  "queueDate",
+  "untilDate",
+  "flowName",
+  "subjectName"
+]);
 function translatedValue(name, value, lang) {
   if (!WRITTEN_BY_US.has(name)) return value;
   const date5 = new RegExp("^(\\d{1,2}) (\\p{L}+) (\\d{4})$", "u").exec(value);
@@ -102835,7 +103341,7 @@ function hqStaffRoutes(backend, sendMail, hqUrl, now) {
 // src/routes/mobile.ts
 import { createHmac as createHmac4 } from "node:crypto";
 var SEMVER = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
-var UUID4 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+var UUID5 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 var COMMIT = /^[0-9a-f]{7,64}$/;
 var RUNTIME = /^[\w.:+-]{1,128}$/;
 function compareVersions(a, b2) {
@@ -102894,7 +103400,7 @@ function mobileRoutes(backend, now = Date.now, releaseSecret) {
     if (!v) return c5.json({ error: "unavailable" }, 503);
     const runtime = c5.req.query("runtime");
     const sent = c5.req.query("update") ?? "";
-    const known = sent === "" || sent === "embedded" || UUID4.test(sent);
+    const known = sent === "" || sent === "embedded" || UUID5.test(sent);
     const fine = known && (!runtime || RUNTIME.test(runtime));
     add({ day: dayOf(now()), platform: platform2, version: version4, update: fine ? sent : "unknown", n: 1 });
     flush2();
@@ -102908,7 +103414,7 @@ function mobileRoutes(backend, now = Date.now, releaseSecret) {
     if (!sameSecret(c5.req.header("authorization")?.replace(/^Bearer /, ""), releaseSecret))
       return c5.json({ error: "unauthorized" }, 401);
     const b2 = await c5.req.json().catch(() => null);
-    const id = matching(b2?.updateGroupId, UUID4);
+    const id = matching(b2?.updateGroupId, UUID5);
     const runtime = matching(b2?.runtimeVersion, RUNTIME);
     const channel3 = text2(b2?.channel, 100);
     if (!b2 || !id || !isPlatform(b2.platform) || !runtime || !channel3 || b2.commit != null && !matching(b2.commit, COMMIT))
@@ -103315,6 +103821,10 @@ function createApp(deps) {
   app2.use(
     "/v1/hq/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST", "PUT"], maxAge: 600 })
+  );
+  app2.route(
+    "/v1",
+    bankTransferRoutes(deps.bankTransfer ?? null, deps.sendMail, deps.panelUrl, hqUrl)
   );
   app2.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app2.route(
@@ -115404,7 +115914,7 @@ var LOGO2 = '<div style="text-align:center;padding:16px 0"><img src="cid:firm-lo
 var withLogo = (html) => /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, (tag) => tag + LOGO2) : LOGO2 + html;
 function createMailer(apiKey, load2, localeOf = async () => null) {
   if (!apiKey) return null;
-  return async (to, key, vars, { content, html: page3, idempotencyKey, logo: logo2, ...rest } = {}) => {
+  return async (to, key, vars, { content, html: page3, idempotencyKey, logo: logo2, attachments, ...rest } = {}) => {
     const lang = content ? null : rest.lang ?? await localeOf(rest.localeOf ?? to).catch(() => null);
     const translated = translatedContent(key, lang);
     const values = translated ? Object.fromEntries(
@@ -115431,7 +115941,12 @@ function createMailer(apiKey, load2, localeOf = async () => null) {
         subject,
         html: logo2 ? withLogo(page3 ?? html) : page3 ?? html,
         text: text3,
-        ...logo2 && { attachments: [{ ...logo2, content_id: "firm-logo" }] }
+        ...(logo2 || attachments) && {
+          attachments: [
+            ...logo2 ? [{ ...logo2, content_id: "firm-logo" }] : [],
+            ...attachments ?? []
+          ]
+        }
       })
     });
     if (!res.ok) throw new Error(`resend ${key}: HTTP ${res.status}`);
@@ -124345,6 +124860,15 @@ function createSupabaseBillingBackend(url2, publishableKey, secretKey) {
       if (error63) throw error63;
       return Boolean(data);
     },
+    async paymentHold(tenantId) {
+      const [problems, waiting] = await Promise.all([
+        admin.rpc("invoice_problems", { p_tenant_id: tenantId }),
+        admin.rpc("transfer_waiting", { p_tenant_id: tenantId })
+      ]);
+      if (problems.error || waiting.error) throw problems.error ?? waiting.error;
+      if (waiting.data) return "transfer_waiting";
+      return problems.data.length ? "invoice" : null;
+    },
     async canStartCheckout(tenantId) {
       const { data, error: error63 } = await admin.from("tenant_subscriptions").select("status, provider").eq("tenant_id", tenantId).maybeSingle();
       if (error63) throw error63;
@@ -124470,6 +124994,32 @@ function createSupabaseHqBillingBackend(url2, publishableKey, secretKey) {
         p_subscription_id: subscriptionId
       });
       if (error63) throw error63;
+    }
+  };
+}
+function createSupabaseBankTransferBackend(url2, publishableKey, secretKey) {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url2, secretKey, opts);
+  return {
+    async rpc(accessToken, fn, args) {
+      const { data, error: error63 } = await createClient(url2, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } }
+      }).rpc(fn, args);
+      return error63 ? { code: error63.code, message: error63.message } : { data };
+    },
+    async hqEmails(key) {
+      const { data, error: error63 } = await admin.rpc("hq_emails_with", { p_key: key });
+      if (error63) throw error63;
+      return data;
+    },
+    async email(accessToken) {
+      const { data } = await admin.auth.getUser(accessToken);
+      return data.user?.email ?? null;
+    },
+    async file(path) {
+      const { data, error: error63 } = await admin.storage.from("billing-files").download(path);
+      return error63 ? null : Buffer.from(await data.arrayBuffer()).toString("base64");
     }
   };
 }
@@ -124988,6 +125538,11 @@ var app = createApp({
   hqPermission: supabaseReady ? createSupabaseHqPermissionCheck(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY) : null,
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   billing: supabaseReady ? createSupabaseBillingBackend(
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  ) : null,
+  bankTransfer: supabaseReady ? createSupabaseBankTransferBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
