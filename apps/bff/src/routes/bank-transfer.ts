@@ -1,5 +1,6 @@
 import {
   bankAccountSchema,
+  refundSentSchema,
   tenantSlugSchema,
   transferApproveSchema,
   transferInvoiceSchema,
@@ -51,6 +52,7 @@ const dayText = (day: string) =>
  * Paying by bank transfer (doc §15). The database checks who may; these routes add the mails.
  * POST /v1/tenants/:slug/billing/transfer-notice   the owner reports a payment
  * POST /v1/hq/transfers/:id/approve|reject|invoice  HQ decides and sends the invoice
+ * POST /v1/hq/refunds/:id/sent                       HQ marks a refund sent
  * POST /v1/hq/bank-accounts                          HQ adds or changes an account
  */
 export function bankTransferRoutes(
@@ -131,6 +133,38 @@ export function bankTransferRoutes(
         ),
       );
     return c.json({ id: n.id }, 201);
+  });
+
+  app.post("/hq/refunds/:id/sent", async (c) => {
+    const id = c.req.param("id");
+    const body = refundSentSchema.safeParse(await c.req.json().catch(() => null));
+    if (!UUID.test(id) || !body.success) return c.json({ error: "validation" }, 400);
+    const res = await call(c, "hq_refund_sent", { p_id: id, p_sent_on: body.data.sentOn });
+    if ("response" in res) return res.response;
+    const n = res.data as {
+      id: string;
+      tenant: string;
+      slug: string;
+      amount: number;
+      sent_on: string;
+      email: string | null;
+    };
+    const mailed =
+      !!n.email &&
+      (await mail("refund", (send) =>
+        send(
+          n.email!,
+          "refund_sent",
+          {
+            tenantName: n.tenant,
+            amount: tl(n.amount),
+            sentDate: dayText(n.sent_on),
+            billingUrl: `${panelUrl}/${n.slug}/abonelik`,
+          },
+          { idempotencyKey: `refund-sent-${n.id}` },
+        ),
+      ));
+    return c.json({ mailed });
   });
 
   app.post("/hq/transfers/:id/approve", async (c) => {

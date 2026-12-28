@@ -448,6 +448,26 @@ Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@m
       OWNER_FOOT,
     ),
   } satisfies EmailTemplate<"tenantName" | "code" | "untilDate" | "billingUrl">,
+  refund_sent: {
+    name: "Havale iadesi gönderildi",
+    description: "Motivera ekibi bir iadeyi gönderildi olarak işaretleyince firma sahibine gider.",
+    placeholders: {
+      tenantName: FIRM,
+      amount: { label: "İade edilen tutar", example: "1.192,00 TL" },
+      sentDate: { label: "Gönderildiği gün", example: "28 Aralık 2026" },
+      billingUrl: PANEL_URL,
+    },
+    subject: "{{tenantName}}: iadeniz gönderildi",
+    ...mail(
+      "İadeniz gönderildi",
+      [
+        "{{tenantName}} için {{amount}} tutarındaki iade {{sentDate}} tarihinde banka havalesiyle gönderildi.",
+        "Tutarın hesabınıza yansıma süresi bankanıza bağlıdır.",
+      ],
+      ["Aboneliği aç", "{{billingUrl}}"],
+      OWNER_FOOT,
+    ),
+  } satisfies EmailTemplate<"tenantName" | "amount" | "sentDate" | "billingUrl">,
   transfer_rejected: {
     name: "Havale ödemesi reddedildi",
     description: "Motivera ekibi bildirilen ödemeyi reddedince firma sahibine gerekçesiyle gider.",
@@ -914,6 +934,7 @@ export const EMAIL_GROUPS: { title: string; keys: EmailTemplateKey[] }[] = [
       "transfer_approved",
       "transfer_rejected",
       "transfer_invoice",
+      "refund_sent",
       "transfer_new_hq",
       "bank_account_changed",
       "locked_reminder",

@@ -109,4 +109,19 @@ describe("bank transfer", () => {
       changedBy: "ece@example.invalid",
     });
   });
+
+  it("mails the owner once a refund is marked sent", async () => {
+    const { post, send } = setup(async () => ({
+      data: { ...NOTICE, sent_on: "2026-12-28" },
+    }));
+    const res = await post(`/hq/refunds/${ID}/sent`, { sentOn: "2026-12-28" });
+    expect(await res.json()).toEqual({ mailed: true });
+    expect(send).toHaveBeenCalledWith(
+      "owner@example.invalid",
+      "refund_sent",
+      expect.objectContaining({ amount: "12.500,00 TL", sentDate: "28 Aralık 2026" }),
+      { idempotencyKey: `refund-sent-${ID}` },
+    );
+    expect((await post(`/hq/refunds/${ID}/sent`, { sentOn: "dün" })).status).toBe(400);
+  });
 });
