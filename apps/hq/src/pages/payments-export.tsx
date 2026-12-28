@@ -9,8 +9,22 @@ import { FileText } from "lucide-react";
 import { useState } from "react";
 import { BFF_URL, supabase } from "../lib/supabase";
 
-const thisMonth = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Istanbul" }).format(new Date()).slice(0, 7);
+/** The last 24 months, newest first; a select, since month inputs are not the same in every browser. */
+function months(): [string, string][] {
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Istanbul" }).format(
+    new Date(),
+  );
+  const [y, m] = today.split("-").map(Number) as [number, number];
+  const name = new Intl.DateTimeFormat("tr-TR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  return Array.from({ length: 24 }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 - i, 1));
+    return [d.toISOString().slice(0, 7), name.format(d)];
+  });
+}
 
 const COLUMNS: [string, number, (r: AccountingRow) => object | null][] = [
   ["Tarih", 12, (r) => ({ value: new Date(r.on), type: Date, format: "dd.mm.yyyy" })],
@@ -21,6 +35,7 @@ const COLUMNS: [string, number, (r: AccountingRow) => object | null][] = [
   ["Vergi no", 14, (r) => ({ value: r.taxNo })],
   ["Fatura no", 18, (r) => ({ value: r.invoice })],
   ["Paket", 16, (r) => ({ value: r.plan })],
+  ["İade sebebi", 44, (r) => ({ value: r.reason })],
   ["Para birimi", 10, (r) => ({ value: r.currency })],
   ["Matrah", 14, (r) => money(r.net)],
   ["KDV", 14, (r) => money(r.tax)],
@@ -38,7 +53,11 @@ async function download(month: string) {
       headers: { authorization: `Bearer ${session.session?.access_token}` },
     }),
   ]);
-  if (db.error || !res.ok) throw new Error("export");
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? "export");
+  }
+  if (db.error) throw new Error("export");
   const rows = accountingRows(db.data as TransferExport, (await res.json()) as CardExport);
   if (!rows.length) return false;
   const { default: writeXlsxFile } = await import("write-excel-file/browser");
@@ -57,30 +76,39 @@ async function download(month: string) {
 }
 
 export function AccountingExport() {
-  const [month, setMonth] = useState(thisMonth);
+  const [options] = useState(months);
+  const [month, setMonth] = useState(options[0]![0]);
   const [busy, setBusy] = useState(false);
 
   async function run() {
     setBusy(true);
     try {
       if (!(await download(month))) toast.info("Bu ayda kayıt yok.");
-    } catch {
-      toast.error("Döküm alınamadı; dosya oluşturulmadı. Biraz sonra tekrar deneyin.");
+    } catch (err) {
+      toast.error(
+        (err as Error).message === "polar_scope"
+          ? "Döküm alınamadı: Polar anahtarının sipariş ya da iade okuma izni yok."
+          : "Döküm alınamadı; dosya oluşturulmadı. Biraz sonra tekrar deneyin.",
+      );
     }
     setBusy(false);
   }
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <input
-        type="month"
+      <select
         aria-label="Döküm ayı"
         value={month}
-        max={thisMonth()}
-        onChange={(e) => setMonth(e.target.value)}
-        className="h-9 rounded-md border border-border bg-surface px-3 text-sm"
-      />
-      <Button variant="secondary" disabled={busy || !month} onClick={() => void run()}>
+        onChange={(ev) => setMonth(ev.target.value)}
+        className="h-9 rounded-control border border-border bg-surface px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {options.map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+      <Button variant="secondary" disabled={busy} onClick={() => void run()}>
         <FileText />
         Muhasebe dökümü (Excel)
       </Button>

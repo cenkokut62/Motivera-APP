@@ -1,5 +1,7 @@
 /** One month of money for the accountant: bank transfers from our database, card sales from Polar. Kuruş. */
 
+import { REFUND_REASONS, type RefundReason } from "./bank-transfer";
+
 /** Polar's side, as the BFF hands it over. */
 export interface CardExport {
   orders: {
@@ -34,6 +36,10 @@ interface TransferLine {
   invoice_no: string | null;
   plan?: string;
   amount: number;
+  /** Refunds only. */
+  reason?: RefundReason;
+  /** Refunds only: the money paid back is also in the file as taken. */
+  recorded?: boolean;
 }
 
 /** private.hq_accounting_export(). */
@@ -53,6 +59,8 @@ export interface AccountingRow {
   taxNo: string;
   invoice: string;
   plan: string;
+  /** Why money went back; says so when the file has no matching collection. */
+  reason: string;
   currency: string;
   /** Null for transfers: their VAT is on the invoice Motivera writes. */
   net: number | null;
@@ -76,6 +84,9 @@ export function accountingRows(db: TransferExport, card: CardExport): Accounting
     taxNo: taxNo(l.tax_no),
     invoice: l.invoice_no ?? "",
     plan: l.plan ?? "",
+    reason: l.reason
+      ? REFUND_REASONS[l.reason] + (l.recorded ? "" : " (tahsilatı bu kayıtlarda yok)")
+      : "",
     currency: "TRY",
     net: null,
     tax: null,
@@ -93,6 +104,7 @@ export function accountingRows(db: TransferExport, card: CardExport): Accounting
       taxNo: taxNo(o.taxId),
       invoice: o.invoice ?? "",
       plan: "",
+      reason: "",
       currency: o.currency.toUpperCase(),
       net: o.net,
       tax: o.tax,
@@ -109,6 +121,7 @@ export function accountingRows(db: TransferExport, card: CardExport): Accounting
         taxNo: taxNo(o?.taxId),
         invoice: o?.invoice ?? "",
         plan: "",
+        reason: "",
         currency: r.currency.toUpperCase(),
         net: -r.amount,
         tax: -r.tax,

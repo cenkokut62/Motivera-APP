@@ -33,7 +33,14 @@ begin
     'refunds', (select coalesce(jsonb_agg(jsonb_build_object('on', f.sent_on, 'tenant', t.name,
         'legal_name', coalesce(n.invoice ->> 'legal_name', p.legal_name),
         'tax_no', coalesce(n.invoice ->> 'tax_no', p.tax_no), 'invoice_no', n.invoice_no,
-        'amount', f.amount) order by f.sent_on, f.sent_at), '[]')
+        'amount', f.amount, 'reason', f.reason,
+        -- Whether the money paid back is also in the file as taken. A duplicate or rejected transfer never is;
+        -- an excess only when the recorded payment was above the price.
+        'recorded', exists (select 1 from private.transfer_payments y
+          join private.transfer_orders o on o.id = n.order_id
+          where y.id = n.payment_id and y.voided_at is null
+            and (f.reason in ('withdrawal', 'defect') or (f.reason = 'excess' and y.amount > o.amount))))
+        order by f.sent_on, f.sent_at), '[]')
       from private.refunds f
       join public.tenants t on t.id = f.tenant_id
       left join public.tenant_profiles p on p.tenant_id = t.id

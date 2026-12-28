@@ -205,7 +205,9 @@ export function PaymentsPage() {
     (hq.permissions.has("hq.refunds.open") || hq.permissions.has("hq.refunds.approve"));
   const statements =
     hq.permissions.has("hq.bank.statements") && hq.permissions.has("hq.tenants.view");
-  if (!billing && !banks && !refunds && !statements)
+  const exports =
+    hq.permissions.has("hq.accounting.export") && hq.permissions.has("hq.tenants.view");
+  if (!billing && !banks && !refunds && !statements && !exports)
     return (
       <Page title="Ödemeler">
         <p className="text-sm text-foreground-muted">Ödemeleri görme yetkiniz yok.</p>
@@ -219,11 +221,21 @@ export function PaymentsPage() {
       {billing ? (
         <Billing refunds={refunds} statements={statements} />
       ) : (
-        <Tabs defaultValue={statements ? "statement" : refunds ? "refunds" : "accounts"}>
+        <Tabs
+          defaultValue={
+            statements ? "statement" : refunds ? "refunds" : banks ? "accounts" : "export"
+          }
+        >
           <TabsList>
             {statements && <StatementTab />}
             {refunds && <RefundsTab />}
             {banks && <AccountsTab />}
+            {exports && (
+              <TabsTrigger value="export">
+                <FileText />
+                Muhasebe dökümü
+              </TabsTrigger>
+            )}
           </TabsList>
           {statements && (
             <TabsContent value="statement" className="pt-5">
@@ -233,6 +245,11 @@ export function PaymentsPage() {
           {refunds && (
             <TabsContent value="refunds" className="pt-5">
               <Refunds />
+            </TabsContent>
+          )}
+          {exports && (
+            <TabsContent value="export" className="pt-5">
+              <AccountingExport />
             </TabsContent>
           )}
           {banks && (
@@ -914,13 +931,16 @@ function Accounts() {
 
   async function decide(c: Change, approve: boolean) {
     setBusy(c.id);
-    const res = approve
-      ? await post(`/v1/hq/bank-accounts/changes/${c.id}/approve`, {})
-      : await supabase.rpc("hq_withdraw_bank_change", { p_id: c.id });
+    let failure: string | null = null;
+    if (approve) {
+      const res = await post(`/v1/hq/bank-accounts/changes/${c.id}/approve`, {});
+      if (res.status !== 200) failure = errorText(res.data.error);
+    } else {
+      const { error } = await supabase.rpc("hq_withdraw_bank_change", { p_id: c.id });
+      if (error) failure = "İstek geri alınamadı. Sayfayı yenileyin.";
+    }
     setBusy(undefined);
-    const failure = "data" in res && res.status !== 200 ? errorText(res.data?.error) : null;
-    if (failure || ("error" in res && res.error))
-      toast.error(failure ?? "İstek geri alınamadı. Sayfayı yenileyin.");
+    if (failure) toast.error(failure);
     else toast.success(approve ? "IBAN onaylandı" : "İstek geri alındı");
     await load();
   }

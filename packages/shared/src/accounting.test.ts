@@ -12,7 +12,16 @@ describe("accounting rows", () => {
   const rows = accountingRows(
     {
       transfers: [{ ...line, on: "2026-03-05", amount: 500 }],
-      refunds: [{ ...line, on: "2026-03-20", tax_no: "10000000146", amount: 100 }],
+      refunds: [
+        {
+          ...line,
+          on: "2026-03-20",
+          tax_no: "10000000146",
+          amount: 100,
+          reason: "rejected",
+          recorded: false,
+        },
+      ],
       cards: [{ subscription_id: "s1", tenant: "Ula Gıda" }],
     },
     {
@@ -58,5 +67,6 @@ describe("accounting rows", () => {
     expect(rows[2]).toMatchObject({ tenant: "Ula Gıda", invoice: "M-1", currency: "TRY" });
     expect(rows[1]!.taxNo).toBe("1234567890");
     expect(rows[3]!.taxNo).toBe("");
+    expect(rows[3]!.reason).toBe("Reddedilen bildirim (tahsilatı bu kayıtlarda yok)");
   });
 });

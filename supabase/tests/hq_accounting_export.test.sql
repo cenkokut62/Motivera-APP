@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(6);
+select plan(7);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-00000000ac01', 'ax-owner@example.invalid'),
@@ -34,6 +34,20 @@ from public.tenants t, (values (10, 'sent', date '2020-03-10'), (20, 'approved',
   x(amount, status, sent_on)
 where t.slug = 'ax-a';
 
+-- One refund of an excess whose whole transfer was recorded.
+insert into private.transfer_orders (id, tenant_id, code, plan_name, months, seats, amount, terms_version)
+select '30000000-0000-4000-a000-00000000ac01', t.id, 'AX-TEST-1', 'Profesyonel', 1, 5, 250, '1'
+from public.tenants t where t.slug = 'ax-a';
+insert into private.transfer_notices (id, tenant_id, order_id, status, amount, paid_on, sender, sending_bank,
+  receipt_path, invoice, payment_id)
+select '40000000-0000-4000-a000-00000000ac01', o.tenant_id, o.id, 'approved', 300, '2020-03-31', 'Döküm A.Ş.',
+  'Test Bankası', 'ax/receipt/1.pdf', '{}', y.id
+from private.transfer_orders o join private.transfer_payments y on y.tenant_id = o.tenant_id and y.amount = 300
+where o.code = 'AX-TEST-1';
+insert into private.refunds (tenant_id, notice_id, amount, reason, requested_on, status, sent_on)
+select n.tenant_id, n.id, 50, 'excess', '2020-03-31', 'sent', '2020-03-31'
+from private.transfer_notices n where n.id = '40000000-0000-4000-a000-00000000ac01';
+
 create function pg_temp.as_user(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', '00000000-0000-4000-a000-00000000ac' || uid,
     'role', 'authenticated', 'aal', 'aal2')::text, true)
@@ -49,7 +63,10 @@ select pg_temp.as_user('c2');
 select throws_ok($$ select public.hq_accounting_export('2020-03-01') $$, '42501', null, 'nor HQ without the key');
 select pg_temp.as_user('c1');
 select is(pg_temp.amounts('transfers'), '200,300', 'the whole month, nothing voided');
-select is(pg_temp.amounts('refunds'), '10', 'only refunds sent in it');
+select is(pg_temp.amounts('refunds'), '10,50', 'only refunds sent in it');
+select is((select string_agg((x ->> 'recorded') || ':' || (x ->> 'reason'), ',' order by x ->> 'on')
+  from jsonb_array_elements(public.hq_accounting_export('2020-03-01') -> 'refunds') x), 'false:excess,true:excess',
+  'and says whether the money paid back is in the file');
 select is(public.hq_accounting_export('2020-03-01') #>> '{transfers,0,tenant}', 'Döküm A.Ş.', 'named');
 select throws_ok($$ select 1 from private.transfer_payments $$, '42501', null, 'the table stays closed');
 

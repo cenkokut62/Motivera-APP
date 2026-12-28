@@ -232,6 +232,34 @@ describe("HQ takes a month of card sales for the accountant", () => {
     expect(calls[0]![1]).toContain("created_before=2027-01-01");
   });
 
+  it("fetches the sale of an earlier month that was refunded in this one", async () => {
+    const refund = {
+      created_at: "2026-12-10T10:00:00Z",
+      status: "succeeded",
+      amount: 100,
+      tax_amount: 20,
+      currency: "try",
+      order_id: "old",
+      subscription_id: "s2",
+    };
+    let asked = 0;
+    const { app } = setup(
+      {
+        "GET orders": {
+          get body() {
+            // The first call lists the month, the second reads the one older order.
+            return ++asked === 1 ? { items: [] } : { ...sold, id: "old" };
+          },
+        },
+        "GET refunds": { body: { items: [refund] } },
+      },
+      {},
+      ["hq.accounting.export", "hq.tenants.view"],
+    );
+    const body = (await (await app.request(url, { headers })).json()) as { earlier: unknown[] };
+    expect(body.earlier).toMatchObject([{ id: "old" }]);
+  });
+
   it("gives no part of a file when Polar fails, and needs the key", async () => {
     const down = setup({ "GET orders": { status: 500, body: {} } }, {}, [
       "hq.accounting.export",
