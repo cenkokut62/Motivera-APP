@@ -116,6 +116,7 @@ const DONE = [
   "src/pages/policy-values.ts",
   "src/pages/checklists-page.tsx",
   "src/pages/discipline-cases.tsx",
+  "src/pages/discipline-pdf.ts",
   "src/pages/document-editor.tsx",
   "src/pages/document-design-page.tsx",
   "src/pages/pdf-frame.ts",

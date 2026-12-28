@@ -35,6 +35,12 @@ export interface DisciplineCase {
   kind: string | null;
   decided_on: string | null;
   served_on: string | null;
+  case_no: number;
+  position_name: string | null;
+  requested_on: string | null;
+  defence_on: string | null;
+  original_received_on: string | null;
+  has_account: boolean;
 }
 
 export type Step = "request" | "defence" | "no_defence" | "decide" | "serve" | "cancel";

@@ -1558,6 +1558,50 @@ test("the approval, communication and compliance reports open under their own ke
   }
 });
 
+test("asking for a defence uploads the notice and sends it with the step", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.discipline.view", "employees.discipline.edit"],
+      my_features: ["hr_discipline"],
+      discipline_cases: [
+        {
+          id: "c1",
+          employee_id: "e1",
+          case_no: 7,
+          name: "Zeynep Şahin",
+          position_name: "Operatör",
+          status: "open",
+          incident_on: "2026-12-18",
+          has_account: true,
+        },
+      ],
+      discipline_case_text: { incident: "Koruyucu gözlük takılmadı.", files: [] },
+    },
+  });
+  const uploads: string[] = [];
+  await page.route("http://supabase.test/storage/v1/object/discipline/**", (route) => {
+    if (route.request().method() === "POST") uploads.push(route.request().url());
+    return route.fulfill({
+      json: { Key: "x" },
+      headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-headers": "*",
+        "access-control-allow-methods": "*",
+      },
+    });
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/disiplin");
+  await page.getByRole("button", { name: "Savunma iste", exact: true }).click();
+  await page.getByLabel("Savunma son günü").fill("2099-01-15");
+  await page.getByRole("button", { name: "Savunma iste", exact: true }).click();
+  await expect(page.getByText("Kaydedildi")).toBeVisible();
+  expect(uploads).toHaveLength(1);
+  const sent = calls.discipline_case_step![0] as { p_step: string; p_values: { files: string[] } };
+  expect(sent.p_step).toBe("request");
+  expect(uploads[0]).toContain(sent.p_values.files[0]!);
+});
+
 test("reports filter the table and log every download", async ({ page }) => {
   const calls = await mockBackend(page, {
     rpc: {

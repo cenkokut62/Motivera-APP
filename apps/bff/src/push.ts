@@ -129,6 +129,8 @@ const TEXT: Record<string, (flow: string, d: TextData, s: S) => [string, string]
   checklist_task: (t, _d, s) => [s("Size yeni görev atandı"), t],
   // The firm's own title stays out of the lock screen.
   task_assigned: (_f, _d, s) => [s("Sizden bir işlem bekleniyor"), s("Ayrıntı uygulamada")],
+  // What it is about stays out of the lock screen.
+  defence_requested: (_f, _d, s) => [s("Sizden bir işlem bekleniyor"), s("Ayrıntı uygulamada")],
   task_reminder: (_f, _d, s) => [s("Bir görev sizi bekliyor"), s("Süre dolmadan yanıtlayın")],
   checklist_overdue: (t, _d, s) => [s("Geciken görevleriniz var"), t],
   checklist_comment: (t, _d, s) => [s("Bir süreç görevine yorum yazıldı"), t],

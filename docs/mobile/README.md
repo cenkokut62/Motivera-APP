@@ -14,6 +14,7 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 4. **Evrak sürüm notu:** `my_documents.note`; `version` > 1 ise "Bu sürümde değişen: …".
 5. **Bildirim metni ve dokununca açılacak ekran:** `survey_reminder`, `request_message`, `policy_reminder` (push `data.policyId`), `policy_review`; yetkililerin listesinde ayrıca `chat_reminder`, `chat_task` (push yok).
 6. **Hatırlatma metni:** `approval_reminder` içinde `data.manual: true` ise "süresi doluyor" denmez.
+7. **Yazılı savunma (2026-12-28):** bildirim `defence_requested`, savunma ekranı ve dosya yükleme ("Yazılı savunma").
 
 **İsteğe bağlı**
 
@@ -529,6 +530,7 @@ Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan eriş
 | `owner_changed` | Firma sahibi değişti (eski ve yeni sahibe) | `own` (yeni sahipseniz `true`), `subject_name` (yeni sahip) |
 | `request_withdrawn` | Talep eden, onayınızı bekleyen talebi geri çekti (`my_approvals` listesini yenile) | `flow_name`, `subject_name` |
 | `congratulation` | Bir çalışma arkadaşı sizi kutladı (`my_congratulations` ekranını aç) | `subject_name` (gönderen), `celebration` (`birthday`, `anniversary`, `hire`), `message` (mesaj anahtarı) |
+| `defence_requested` | Disiplin dosyasında yazılı savunmanız istendi ("Yazılı savunma") | `case_id`, `due` |
 | `flow_failed` | Akış hata verdi (yalnızca firma sahibine) | `flow_name`, `subject_name` |
 
 E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu göndericisi, her dakika); mobilde ek iş yoktur. **Henüz yok:** webhook; o kanala düşen satırlar bekler.
@@ -572,6 +574,22 @@ Diğer türler (başta `approval_requested`) kapatılamaz; ekranda "Onayınızı
 5. Çıkış yap (`remove_push_token`), kartı yenile: cihaz listeden kalkmalı. Yeniden deneme bildirimi gönder: push gelmemeli ve kart "Kayıtlı cihaz yok" demeli.
 
 Aynı işlemler RPC ile de yapılır: `rpc('send_test_notification', { p_tenant_id })` (20 saniyede bir; `53400`), `rpc('my_push_devices')` (kendi cihazların: `platform`, `updated_at`; anahtarın kendisi dönmez) ve `rpc('my_last_push', { p_tenant_id })` (son push: `status`, `attempts`, `last_error`, `created_at`, `kind`). `notifications.kind` yeni değer: `test` (başlık: "Deneme bildirimi").
+
+### Yazılı savunma (2026-12-28)
+
+Disiplin dosyasında savunması istenen kişi içindir; rol gerektirmez. Push metni konuyu söylemez ("Sizden bir işlem bekleniyor"); uygulama içi bildirim `defence_requested`, `data`: `case_id`, `due`. Ekrana Bildirimler'den ve açık istem varken ana ekrandan girilsin.
+
+| Uç | Girdi | Dönüş |
+| --- | --- | --- |
+| `rpc('my_discipline_cases')` | yok | `id`, `tenant_id`, `case_no`, `status`, `incident_on`, `requested_on`, `defence_due`, `served_on`. `status`: `waiting` (yükleme açık), `received`, `not_given`, `served`, `cancelled` |
+| `rpc('my_discipline_case', { p_id })` | dosya | `{ incident, files: [{ path, kind, mime_type, size_bytes, created_at }] }`; `kind`: `notice` (tutanak, istem ve boş form, PDF), `defence`. Her çağrı denetim kaydına yazılır |
+| `storage.from('discipline').createSignedUrl(path, 120)` | | Dosyayı açar |
+| `rpc('submit_defence', { p_id, p_paths, p_note })` | yüklenen yollar, isteğe bağlı not (en çok 4000) | Bir kez gönderilir |
+
+- **Yükleme yolu:** `{tenant_id}/{kendi employee_id}/{case_id}/{rastgele uuid}.{pdf|jpg|png|webp}`, depo `discipline`, en çok 10 MB, gönderim başına en çok 10 dosya, `upsert` kullanmayın. iOS'ta HEIC fotoğrafı yüklemeden önce JPEG'e çevirin.
+- **Akış:** belgeyi aç, yazdır ya da boş A4'e dosya numarasını (`D-0007` biçiminde: `case_no` dört haneye tamamlanır) yazıp savunmayı el yazısıyla yazdır ve imzalat; sayfaların fotoğrafını çek; yükle; `submit_defence`. Gönderimden sonra "Aslını insan kaynaklarına teslim edin" yazın.
+- Son gün geçmiş olsa da `status = waiting` iken gönderilebilir. Hatalar: `42501` (dosya sizin değil), `55000` (artık savunma beklenmiyor), `P0001` (dosya yok ya da yüklenememiş; mesaj Türkçedir, gösterilebilir).
+- Gönderilmeden vazgeçilen dosyayı `remove` ile silebilirsiniz; gönderilmiş dosya silinemez.
 
 ### Mobil için ekran önerisi
 
@@ -629,6 +647,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-28** — Yazılı savunma: yeni bildirim türü `defence_requested`, RPC `my_discipline_cases`, `my_discipline_case`, `submit_defence`, özel depo `discipline`. Yeni uçlar; geriye uyumlu (eski uygulama bildirimi tanımadığı tür olarak görür).
 - **2026-12-28** — Yeni yetki `chat.groups` (Sohbette grup kur): `chat_start` ile grup açmak bu yetkiyi ister (`42501`). Bugün panele girebilen her rol bu yetkiyi aldı; firma kaldırabilir. Birebir sohbet ve mevcut gruplar etkilenmez.
 
 - **2026-12-27** — Süreçler: görev sahibi organizasyondan gelir (birim, pozisyon, birim yöneticisi, kişi). `my_checklist_tasks` dönüşüne sona `owner_name` ve `employee_id` eklendi; `shared` anlamı genişledi: etiketi `owner_name` üzerinden yazın ("İK" sabit metnini kaldırın). Geriye uyumlu: eski uygulama çalışır, yalnızca ortak görevi "İK" diye yanlış adlandırır.

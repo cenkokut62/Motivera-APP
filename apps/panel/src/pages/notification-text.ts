@@ -3,6 +3,7 @@ import { dateLocale, t } from "@motivera/ui/i18n";
 export type NotificationKind =
   | "approval_requested"
   | "approval_reminder"
+  | "defence_requested"
   | "request_message"
   | "approval_escalated"
   | "approval_decided"
@@ -189,6 +190,9 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
         title: t("Bir süreç görevine yorum yazıldı"),
         to: `surecler?gorev=${n.data.task_id ?? ""}&liste=${n.data.run_id ?? ""}`,
       };
+    // The person answers in the mobile app; the panel page is for those who run cases.
+    case "defence_requested":
+      return { title: t("Yazılı yanıtınız bekleniyor. Mobil uygulamadan yükleyin"), to: "" };
     case "report_ready":
       return {
         title: t("Raporunuz hazır: {title}", { title: n.data.title ?? "" }),

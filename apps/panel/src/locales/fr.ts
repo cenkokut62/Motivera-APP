@@ -6904,4 +6904,46 @@ export default {
   "O gün, resmi tatil ve haftalık düzene göre sayılır.":
     "Ce jour suit les jours fériés et la semaine type.",
   "Yarın tatil": "Jour férié demain",
+  "Savunma istenecek": "Défense à demander",
+  Tebliğ: "Notification",
+  "Dosya durumu": "État du dossier",
+  "Bu süzgeçte dosya yok.": "Aucun dossier dans ce filtre.",
+  "Aslı teslim alındı olarak işaretlendi": "Original marqué comme reçu",
+  "Olay günü {date}": "Date des faits {date}",
+  "Savunma süresi doldu": "Le délai de défense est dépassé",
+  "Savunma için son gün bugün": "Dernier jour aujourd’hui pour la défense",
+  "Savunma için {n} gün kaldı": "{n} jours restants pour la défense",
+  "Islak imzalı savunmanın aslı henüz teslim alınmadı.":
+    "L’original signé de la défense n’a pas encore été reçu.",
+  "Aslı teslim alındı": "Original reçu",
+  "Savunmanın aslı {date} tarihinde teslim alındı.":
+    "L’original de la défense a été reçu le {date}.",
+  "İmzalı savunma ekle": "Ajouter la défense signée",
+  "Dosya metinleri ve ekleri": "Textes et pièces jointes du dossier",
+  "Dosyayı göster": "Afficher le dossier",
+  "Her açılış kayda geçer. Dosyaları yalnızca disiplin yetkisi olanlar ve ilgili kişi görür.":
+    "Chaque ouverture est enregistrée. Seules les personnes habilitées et la personne concernée voient les fichiers.",
+  "Tutanak ve savunma istemi": "Procès-verbal et demande de défense",
+  "İmzalı savunma {n}": "Défense signée {n}",
+  "Firmanızın belge tasarımıyla hazırlanır.":
+    "Préparé avec le modèle de document de votre entreprise.",
+  "Karar yazısı": "Lettre de décision",
+  "Tebliğ tutanağı": "Procès-verbal de notification",
+  "Bu kişinin geçmiş kayıtları": "Antécédents de cette personne",
+  "Geçmiş kayıt yok.": "Aucun antécédent.",
+  "Savunma istediğinizde bu metin kişiye de gider. Her açılışı kaydedilir.":
+    "Lorsque vous demandez une défense, la personne reçoit aussi ce texte. Chaque ouverture est enregistrée.",
+  "İmzalı savunmanın dosyasını seçin.": "Choisissez le fichier de la défense signée.",
+  "Dosya PDF, JPEG, PNG ya da WebP ve en çok 10 MB olmalı.":
+    "Le fichier doit être au format PDF, JPEG, PNG ou WebP et peser 10 Mo au plus.",
+  "Savunma için bugün ya da sonrası bir son gün seçin.":
+    "Choisissez comme échéance aujourd’hui ou une date ultérieure.",
+  "Kişiye bildirim gider. Mobil savunma ekranı yayınlanana kadar belgeyi ayrıca elden, imza karşılığı verin.":
+    "La personne est avertie. Tant que l’écran mobile n’est pas publié, remettez aussi le document en main propre contre signature.",
+  "Bu kişinin mobil hesabı yok, bildirim gitmez. Belgeyi indirip elden verin.":
+    "Cette personne n’a pas de compte mobile et ne sera pas avertie. Téléchargez le document et remettez-le en main propre.",
+  "İmzalı savunma": "Défense signée",
+  "Fotoğraf ya da PDF, birden fazla sayfa seçilebilir": "Photo ou PDF, plusieurs pages possibles",
+  "Yazılı yanıtınız bekleniyor. Mobil uygulamadan yükleyin":
+    "Votre réponse écrite est attendue. Envoyez-la depuis l’application mobile",
 } satisfies Catalog;

@@ -6815,4 +6815,46 @@ export default {
   "O gün, resmi tatil ve haftalık düzene göre sayılır.":
     "That day is counted by public holidays and the weekly pattern.",
   "Yarın tatil": "Holiday tomorrow",
+  "Savunma istenecek": "Defence to be requested",
+  Tebliğ: "Service",
+  "Dosya durumu": "Case status",
+  "Bu süzgeçte dosya yok.": "No cases in this filter.",
+  "Aslı teslim alındı olarak işaretlendi": "Marked as original received",
+  "Olay günü {date}": "Incident date {date}",
+  "Savunma süresi doldu": "The deadline for the defence has passed",
+  "Savunma için son gün bugün": "Today is the last day for the defence",
+  "Savunma için {n} gün kaldı": "{n} days left for the defence",
+  "Islak imzalı savunmanın aslı henüz teslim alınmadı.":
+    "The signed original of the defence has not been received yet.",
+  "Aslı teslim alındı": "Original received",
+  "Savunmanın aslı {date} tarihinde teslim alındı.":
+    "The original of the defence was received on {date}.",
+  "İmzalı savunma ekle": "Add signed defence",
+  "Dosya metinleri ve ekleri": "Case texts and attachments",
+  "Dosyayı göster": "Show case",
+  "Her açılış kayda geçer. Dosyaları yalnızca disiplin yetkisi olanlar ve ilgili kişi görür.":
+    "Every opening is logged. Only people with the disciplinary permission and the person concerned see the files.",
+  "Tutanak ve savunma istemi": "Incident record and request for defence",
+  "İmzalı savunma {n}": "Signed defence {n}",
+  "Firmanızın belge tasarımıyla hazırlanır.": "Prepared with your company’s document design.",
+  "Karar yazısı": "Decision letter",
+  "Tebliğ tutanağı": "Record of service",
+  "Bu kişinin geçmiş kayıtları": "This person’s past records",
+  "Geçmiş kayıt yok.": "No past records.",
+  "Savunma istediğinizde bu metin kişiye de gider. Her açılışı kaydedilir.":
+    "When you request a defence, the person also receives this text. Every opening is logged.",
+  "İmzalı savunmanın dosyasını seçin.": "Choose the file of the signed defence.",
+  "Dosya PDF, JPEG, PNG ya da WebP ve en çok 10 MB olmalı.":
+    "The file must be PDF, JPEG, PNG or WebP and at most 10 MB.",
+  "Savunma için bugün ya da sonrası bir son gün seçin.":
+    "Choose today or a later day as the deadline.",
+  "Kişiye bildirim gider. Mobil savunma ekranı yayınlanana kadar belgeyi ayrıca elden, imza karşılığı verin.":
+    "The person is notified. Until the mobile defence screen is released, also hand over the document against signature.",
+  "Bu kişinin mobil hesabı yok, bildirim gitmez. Belgeyi indirip elden verin.":
+    "This person has no mobile account and will not be notified. Download the document and hand it over.",
+  "İmzalı savunma": "Signed defence",
+  "Fotoğraf ya da PDF, birden fazla sayfa seçilebilir":
+    "Photo or PDF, several pages can be selected",
+  "Yazılı yanıtınız bekleniyor. Mobil uygulamadan yükleyin":
+    "Your written answer is expected. Upload it from the mobile app",
 } satisfies Catalog;
