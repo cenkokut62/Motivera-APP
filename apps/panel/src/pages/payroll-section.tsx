@@ -7,6 +7,9 @@ import {
   isValidIban,
   isValidNationalId,
   normalizeIban,
+  parseMoney,
+  formatIban,
+  maskedIban,
 } from "@motivera/shared";
 import {
   Alert,
@@ -25,11 +28,12 @@ import {
   toast,
   Block,
   blockBodyClass,
+  MoneyInput,
+  IbanInput,
 } from "@motivera/ui";
 import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2, Wallet } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
-import { parseMoney } from "../lib/money";
 import { supabase } from "../lib/supabase";
 
 /** public.employee_payroll: masked values only. */
@@ -173,7 +177,7 @@ export function PayrollSection({
             value={
               info.iban_masked ? (
                 <span className="flex flex-col">
-                  <span>{open.iban ?? info.iban_masked}</span>
+                  <span>{open.iban ? formatIban(open.iban) : maskedIban(info.iban_masked)}</span>
                   <span className="text-[0.8125rem] text-foreground-muted">
                     {bankName(info.bank_code ?? "")}
                   </span>
@@ -389,16 +393,7 @@ function IdsDialog({
             )}
           </Field>
           <Field label={t("IBAN")} error={errors.iban}>
-            {(p) => (
-              <Input
-                {...p}
-                autoComplete="off"
-                placeholder={t("TR")}
-                maxLength={34}
-                value={iban}
-                onChange={(e) => setIban(e.target.value.toUpperCase())}
-              />
-            )}
+            {(p) => <IbanInput {...p} value={iban} onChange={setIban} />}
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onClose}>
@@ -503,26 +498,10 @@ function SalaryDialog({
               )}
             </Field>
             <Field label={t("Net (TL)")}>
-              {(p) => (
-                <Input
-                  {...p}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={net}
-                  onChange={(e) => setNet(e.target.value)}
-                />
-              )}
+              {(p) => <MoneyInput {...p} value={net} onChange={setNet} />}
             </Field>
             <Field label={t("Brüt (TL)")}>
-              {(p) => (
-                <Input
-                  {...p}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={gross}
-                  onChange={(e) => setGross(e.target.value)}
-                />
-              )}
+              {(p) => <MoneyInput {...p} value={gross} onChange={setGross} />}
             </Field>
           </div>
           <div className="flex justify-end gap-2">

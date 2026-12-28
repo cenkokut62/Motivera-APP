@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMoney } from "../lib/money";
+import { parseMoney } from "@motivera/shared";
 import { dueBy, nextMonth, splitPlan, type Installment } from "./advances";
 
 const row = (month: string, deducted_on: string | null = null): Installment => ({

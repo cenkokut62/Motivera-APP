@@ -15,6 +15,7 @@ import {
   SearchSelect,
   Switch,
   toast,
+  formatPhone,
 } from "@motivera/ui";
 import { ShieldAlert, ShieldBan, Siren } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -153,7 +154,13 @@ export function SecurityPage() {
                 {data.blocks.map((b) => (
                   <Row
                     key={b.id}
-                    title={b.kind === "tenant" ? (b.name ?? "Silinmiş firma") : b.value}
+                    title={
+                      b.kind === "tenant"
+                        ? (b.name ?? "Silinmiş firma")
+                        : b.kind === "phone"
+                          ? formatPhone(b.value)
+                          : b.value
+                    }
                     detail={`${KINDS[b.kind]}. ${b.reason}. ${b.by ?? "Eski kullanıcı"}, ${at(b.created_at)}.`}
                   >
                     <Badge tone={b.until ? "warning" : "danger"} dot>
@@ -183,7 +190,7 @@ export function SecurityPage() {
                       <Row
                         key={i}
                         title={`${EVENTS[e.kind]}${e.hits > 1 ? `, ${e.hits} kez` : ""}`}
-                        detail={[e.ip, e.phone, at(e.at)].filter(Boolean).join(" · ")}
+                        detail={[e.ip, formatPhone(e.phone), at(e.at)].filter(Boolean).join(" · ")}
                       >
                         {target && (
                           <Button

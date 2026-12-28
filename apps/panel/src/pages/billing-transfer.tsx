@@ -1,4 +1,4 @@
-import { BANKS, TERMS_VERSION } from "@motivera/shared";
+import { BANKS, TERMS_VERSION, parseMoney, formatIban } from "@motivera/shared";
 import {
   Alert,
   Badge,
@@ -19,6 +19,7 @@ import {
   formatKurus,
   toast,
   type AnimatedIcon,
+  MoneyInput,
 } from "@motivera/ui";
 import { rich, t } from "@motivera/ui/i18n";
 import {
@@ -35,7 +36,6 @@ import { CopyButton } from "@motivera/ui/tenant-profile";
 import { Landmark } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { usePanel } from "../lib/panel";
-import { parseMoney } from "../lib/money";
 import { supabase } from "../lib/supabase";
 import {
   ERRORS,
@@ -55,7 +55,6 @@ const bankOptions = [
 ];
 
 const short = (name: string) => Object.values(BANKS).find((b) => b.name === name)?.short;
-const spaced = (iban: string) => iban.replace(/(.{4})/g, "$1 ").trim();
 const day = (d: string) => dateFmt.format(new Date(`${d.slice(0, 10)}T12:00:00`));
 
 const STATUS: Record<TransferNotice["status"], [string, BadgeTone]> = {
@@ -152,7 +151,7 @@ export function TransferPay({
   const rows: [AnimatedIcon, string, string][] = [
     [BankIcon, t("Banka / Şube"), [account.bank_name, account.branch].filter(Boolean).join(" · ")],
     [Users, t("Hesap sahibi"), account.holder],
-    [CreditCard, "IBAN", spaced(account.iban)],
+    [CreditCard, "IBAN", formatIban(account.iban)],
     [FileText, t("Tutar"), formatKurus(order.amount)],
   ];
   return (
@@ -230,7 +229,7 @@ export function NoticeDialog({
   const panel = usePanel();
   // "en-CA" writes yyyy-mm-dd, in the person's own time zone.
   const today = new Intl.DateTimeFormat("en-CA").format(new Date());
-  const [amount, setAmount] = useState((order.amount / 100).toLocaleString("tr-TR"));
+  const [amount, setAmount] = useState(String(order.amount / 100));
   const [sender, setSender] = useState(name);
   const [bank, setBank] = useState("");
   const [paidOn, setPaidOn] = useState(today);
@@ -316,14 +315,7 @@ export function NoticeDialog({
                   : t("Beklenenden {x} fazla", { x: formatKurus(diff) })
             }
           >
-            {(p) => (
-              <Input
-                {...p}
-                inputMode="decimal"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-              />
-            )}
+            {(p) => <MoneyInput {...p} value={amount} onChange={setAmount} />}
           </Field>
           <Field
             label={t("Gönderen adı soyadı / unvanı")}

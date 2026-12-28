@@ -11,7 +11,7 @@ import {
 import { Check, Copy, FileText, House, MapPin, ShieldCheck } from "./icons";
 import { useState } from "react";
 import { Button } from "./components/button";
-import { formatPhone } from "./components/phone";
+import { PhoneText } from "./components/phone";
 import { toast } from "./components/toast";
 import { cn } from "./lib";
 
@@ -108,11 +108,13 @@ function Value({ field, profile }: { field: TenantProfileField; profile: TenantP
           ? `tel:${v}`
           : null;
   const shown =
-    field === "phone"
-      ? formatPhone(v)
-      : field === "website"
-        ? v.replace(/^https?:\/\/|\/$/g, "")
-        : v;
+    field === "phone" ? (
+      <PhoneText value={v} />
+    ) : field === "website" ? (
+      v.replace(/^https?:\/\/|\/$/g, "")
+    ) : (
+      v
+    );
   return (
     <span className="flex min-w-0 items-center gap-1">
       {link ? (

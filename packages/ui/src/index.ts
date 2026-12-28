@@ -12,6 +12,7 @@ export * from "./components/dialog";
 export * from "./components/empty-state";
 export * from "./components/field";
 export * from "./components/file-drop";
+export * from "./components/formatted-input";
 export * from "./components/global-search";
 export * from "./components/input";
 export * from "./components/language-select";

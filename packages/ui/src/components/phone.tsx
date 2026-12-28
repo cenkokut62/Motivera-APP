@@ -91,10 +91,32 @@ export function formatPhone(e164: string | null | undefined) {
   return p ? p.formatInternational() : e164;
 }
 
+/** The number in its country's international grouping, without the code the picker shows. */
 function display(country: CountryCode, digits: string) {
+  const dial = `+${getCountryCallingCode(country)}`;
   const parsed = parsePhoneNumberFromString(digits, country);
-  if (parsed?.isValid()) return parsed.formatNational().replace(/^0\s?/, "");
-  return new AsYouType(country).input(digits);
+  const all = parsed?.isValid()
+    ? parsed.formatInternational()
+    : new AsYouType().input(dial + digits);
+  return all.slice(dial.length).trim();
+}
+
+/** Read-only number: flag, country code and the local grouping. */
+export function PhoneText({ value, className }: { value: string; className?: string }) {
+  const p = parsePhoneNumberFromString(value);
+  const [flags, setFlags] = useState<FlagSet | null>(flagCache);
+  useEffect(() => {
+    if (p?.country && p.country !== "TR" && !flags) void loadFlags().then(setFlags);
+  }, [p?.country, flags]);
+  if (!p?.country) return <span className={cn("tabular-nums", className)}>{value}</span>;
+  return (
+    <span
+      className={cn("inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums", className)}
+    >
+      <Flag country={p.country} flags={flags} />
+      {p.formatInternational()}
+    </span>
+  );
 }
 
 /**

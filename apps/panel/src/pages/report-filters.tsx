@@ -9,7 +9,9 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  MoneyInput,
 } from "@motivera/ui";
+import { moneyText } from "@motivera/shared";
 import { ChevronDown } from "@motivera/ui/icons";
 import { useState } from "react";
 import { type Chosen, isRange, type ReportRow } from "./report-filter";
@@ -26,7 +28,15 @@ export function chosenText(columns: ReportColumn[], chosen: Chosen): string {
       if (!v?.some(Boolean)) return [];
       const value = isRange(c.kind)
         ? [0, 1]
-            .map((i) => (v[i] ? (c.kind === "number" ? v[i] : formatDay(v[i])) : "…"))
+            .map((i) =>
+              v[i]
+                ? c.money
+                  ? moneyText(v[i])
+                  : c.kind === "number"
+                    ? v[i]
+                    : formatDay(v[i])
+                : "…",
+            )
             .join(" – ")
         : v.map((x) => c.options?.[x] ?? x).join(", ");
       return `${c.label}: ${value}`;
@@ -157,21 +167,36 @@ export function FilterPanel({
                 {(p) =>
                   isRange(c.kind) ? (
                     <div className="flex gap-2">
-                      {[0, 1].map((i) => (
-                        <Input
-                          key={i}
-                          {...(i === 0 ? p : {})}
-                          type={c.kind === "number" ? "number" : "date"}
-                          aria-label={`${c.label}, ${i ? t("en çok") : t("en az")}`}
-                          placeholder={i ? t("En çok") : t("En az")}
-                          value={value[i] ?? ""}
-                          onChange={(e) => {
-                            const next = [value[0] ?? "", value[1] ?? ""];
-                            next[i] = e.target.value;
-                            set(next);
-                          }}
-                        />
-                      ))}
+                      {[0, 1].map((i) =>
+                        c.money ? (
+                          <MoneyInput
+                            key={i}
+                            {...(i === 0 ? p : {})}
+                            aria-label={`${c.label}, ${i ? t("en çok") : t("en az")}`}
+                            placeholder={i ? t("En çok") : t("En az")}
+                            value={value[i] ?? ""}
+                            onChange={(v) => {
+                              const next = [value[0] ?? "", value[1] ?? ""];
+                              next[i] = v;
+                              set(next);
+                            }}
+                          />
+                        ) : (
+                          <Input
+                            key={i}
+                            {...(i === 0 ? p : {})}
+                            type={c.kind === "number" ? "number" : "date"}
+                            aria-label={`${c.label}, ${i ? t("en çok") : t("en az")}`}
+                            placeholder={i ? t("En çok") : t("En az")}
+                            value={value[i] ?? ""}
+                            onChange={(e) => {
+                              const next = [value[0] ?? "", value[1] ?? ""];
+                              next[i] = e.target.value;
+                              set(next);
+                            }}
+                          />
+                        ),
+                      )}
                     </div>
                   ) : (
                     <MultiSelect id={p.id} column={c} rows={rows} value={value} onChange={set} />

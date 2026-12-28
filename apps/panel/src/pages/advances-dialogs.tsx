@@ -11,13 +11,14 @@ import {
   SearchSelect,
   Sheet,
   cn,
+  MoneyInput,
 } from "@motivera/ui";
+import { parseMoney } from "@motivera/shared";
 import { Plus } from "@motivera/ui/icons";
 import { Archive, Ban, Banknote, CalendarClock, FileCheck, ReceiptText } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
-import { parseMoney } from "../lib/money";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import {
@@ -589,15 +590,7 @@ export function CloseDialog({ advance: a, ...s }: Saving & { advance: Advance })
             </p>
           )}
           <Field label={t("Geri verilen nakit (TL)")}>
-            {(p) => (
-              <Input
-                {...p}
-                inputMode="decimal"
-                aria-invalid={bad}
-                value={cash}
-                onChange={(e) => setCash(e.target.value)}
-              />
-            )}
+            {(p) => <MoneyInput {...p} aria-invalid={bad} value={cash} onChange={setCash} />}
           </Field>
           {bad && (
             <p className="text-sm text-danger">
@@ -688,12 +681,7 @@ export function AddDialog(s: Saving) {
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
             {field(t("Kalan tutar (TL)"), (p) => (
-              <Input
-                {...p}
-                inputMode="decimal"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-              />
+              <MoneyInput {...p} value={amount} onChange={setAmount} />
             ))}
             {field(t("Kalan taksit sayısı"), (p) => (
               <Input

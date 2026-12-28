@@ -1,6 +1,7 @@
 import { phrase } from "./say";
 import { z } from "zod";
 import { FEATURE_KEYS, withNeeds } from "./features";
+import { parseMoney } from "./input-format";
 
 const whole = "Tam sayı girin";
 const quota = z.number(whole).int(whole).min(0, "Negatif olamaz").max(1_000_000).nullable();
@@ -125,8 +126,8 @@ export function planFromRecord(r: PlanRecord): PlanInput & { id: string; isActiv
 
 /** "89,90" / "1.250" → kuruş; NaN when not a number. */
 export function parseTl(text: string) {
-  const n = Number(text.trim().replace(/\./g, "").replace(",", "."));
-  return text.trim() === "" ? NaN : Math.round(n * 100);
+  const n = parseMoney(text);
+  return n === null ? Number.NaN : Math.round(n * 100);
 }
 export const tlText = (kurus: number) =>
   (kurus / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

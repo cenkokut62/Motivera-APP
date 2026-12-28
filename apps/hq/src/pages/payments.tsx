@@ -6,6 +6,7 @@ import {
   lastPaidDay,
   transferInvoiceSchema,
   transferRejectSchema,
+  formatIban,
 } from "@motivera/shared";
 import {
   Alert,
@@ -33,6 +34,7 @@ import {
   formatKurus,
   toast,
   type AnimatedIcon,
+  IbanInput,
 } from "@motivera/ui";
 import {
   Check,
@@ -699,7 +701,6 @@ interface Account {
   active: boolean;
 }
 
-const spaced = (iban: string) => iban.replace(/(.{4})/g, "$1 ").trim();
 const short = (name: string) => Object.values(BANKS).find((b) => b.name === name)?.short;
 const bankOptions = Object.values(BANKS).map((b) => ({ value: b.name, label: b.name }));
 
@@ -742,7 +743,7 @@ function Accounts() {
         {manage && (
           <Button
             onClick={() =>
-              setEdit({ id: null, iban: "TR", bankName: "", branch: "", holder: "", active: true })
+              setEdit({ id: null, iban: "", bankName: "", branch: "", holder: "", active: true })
             }
           >
             <Plus />
@@ -767,7 +768,7 @@ function Accounts() {
                 {a.branch && <span className="font-normal"> · {a.branch}</span>}
               </p>
               <p className="text-sm text-foreground-muted">{a.holder}</p>
-              <p className="text-sm tabular-nums [overflow-wrap:anywhere]">{spaced(a.iban)}</p>
+              <p className="text-sm tabular-nums [overflow-wrap:anywhere]">{formatIban(a.iban)}</p>
             </div>
             {manage ? (
               <>
@@ -845,14 +846,10 @@ function AccountDialog({
         {alert && <Alert>{alert}</Alert>}
         <Field label="IBAN" hint="Yazdıkça banka IBAN'dan tanınır." error={errors.iban}>
           {(p) => (
-            <Input
+            <IbanInput
               {...p}
-              autoComplete="off"
               value={a.iban}
-              onChange={(e) => {
-                const iban = e.target.value.toUpperCase();
-                patch({ iban, bankName: ibanBank(iban)?.name ?? a.bankName });
-              }}
+              onChange={(iban) => patch({ iban, bankName: ibanBank(iban)?.name ?? a.bankName })}
             />
           )}
         </Field>

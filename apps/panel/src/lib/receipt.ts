@@ -1,4 +1,4 @@
-import { parseMoney } from "./money";
+import { parseMoney } from "@motivera/shared";
 
 export interface ReceiptGuess {
   amount?: number;
