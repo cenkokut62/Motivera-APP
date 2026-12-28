@@ -6986,4 +6986,14 @@ export default {
   "Gönderilen değerlendirmeler ve düzeltmeler saklanır.":
     "Las evaluaciones y ajustes enviados se conservan.",
   "Gerekçe denetim kaydına yazılır.": "El motivo se anota en el registro de auditoría.",
+  "Performans dönemi": "Periodo de evaluación",
+  "Performans hedefi": "Objetivo de desempeño",
+  "Performans kaydı": "Registro de desempeño",
+  "Performans değerlendirmesi": "Evaluación de desempeño",
+  "Performans görüş verenleri": "Evaluadores de desempeño",
+  Hedef: "Objetivo",
+  "Hedeften muafiyet": "Exención de objetivos",
+  Değerlendirici: "Evaluador",
+  "Düzeltilen puan": "Nota ajustada",
+  "Görüş verenler": "Evaluadores",
 } satisfies Catalog;

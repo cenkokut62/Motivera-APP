@@ -57,7 +57,8 @@ export function Calibration({
           ))}
         </ul>
       )}
-      <div className="overflow-x-auto">
+      {/* relative: keeps the screen-reader-only header inside the scroller */}
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[46rem] text-sm">
           <thead>
             <tr className="border-b border-border text-left text-foreground-muted">

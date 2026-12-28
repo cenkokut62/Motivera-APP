@@ -6952,4 +6952,14 @@ export default {
   "Gönderilen değerlendirmeler ve düzeltmeler saklanır.":
     "Submitted reviews and adjustments are kept.",
   "Gerekçe denetim kaydına yazılır.": "The reason is written to the audit log.",
+  "Performans dönemi": "Performance period",
+  "Performans hedefi": "Performance goal",
+  "Performans kaydı": "Performance record",
+  "Performans değerlendirmesi": "Performance review",
+  "Performans görüş verenleri": "Performance reviewers",
+  Hedef: "Goal",
+  "Hedeften muafiyet": "Goal exemption",
+  Değerlendirici: "Reviewer",
+  "Düzeltilen puan": "Adjusted score",
+  "Görüş verenler": "Reviewers",
 } satisfies Catalog;

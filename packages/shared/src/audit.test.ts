@@ -47,4 +47,16 @@ describe("auditDetail", () => {
     expect(d({}, 52)).toBe("52 kayıt");
     expect(d({})).toBe("");
   });
+
+  it("names what changed on a performance row, with the reason", () => {
+    const [e] = foldAudit([
+      row({
+        action: "update",
+        table_name: "perf_periods",
+        changed: ["stage"],
+        field: "Hedef eksik girilmiş",
+      }),
+    ]);
+    expect(auditDetail(e!)).toBe("Aşama · Hedef eksik girilmiş");
+  });
 });

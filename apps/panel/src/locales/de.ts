@@ -7091,4 +7091,14 @@ export default {
   "Gönderilen değerlendirmeler ve düzeltmeler saklanır.":
     "Gesendete Beurteilungen und Anpassungen bleiben erhalten.",
   "Gerekçe denetim kaydına yazılır.": "Die Begründung wird im Prüfprotokoll festgehalten.",
+  "Performans dönemi": "Beurteilungszeitraum",
+  "Performans hedefi": "Leistungsziel",
+  "Performans kaydı": "Leistungseintrag",
+  "Performans değerlendirmesi": "Leistungsbeurteilung",
+  "Performans görüş verenleri": "Feedbackgeber zur Leistung",
+  Hedef: "Ziel",
+  "Hedeften muafiyet": "Ausnahme von Zielen",
+  Değerlendirici: "Beurteilende Person",
+  "Düzeltilen puan": "Angepasste Bewertung",
+  "Görüş verenler": "Feedbackgeber",
 } satisfies Catalog;
