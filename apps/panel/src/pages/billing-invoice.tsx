@@ -112,6 +112,12 @@ export function InvoiceStep({
     });
     if (error) {
       setBusy(false);
+      if (error.message === "tax_no")
+        return setErrors({
+          tax_no: t("Vergi kimlik no hatalı: 10 rakam olmalı ve kontrol hanesi tutmalı"),
+        });
+      if (error.message === "national_id")
+        return setErrors({ national_id: t("T.C. kimlik numarası hatalı") });
       return setAlert(t("Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
     }
     await onSaved();

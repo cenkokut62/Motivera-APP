@@ -139,7 +139,9 @@ export function PlanPicker({
   const [busy, setBusy] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [editing, setEditing] = useState(transfer.problems.length > 0);
+  const [editing, setEditing] = useState(false);
+  // Open for as long as the server finds something wrong, also when that turns up later.
+  const invoiceOpen = editing || transfer.problems.length > 0;
   // Bank details and the code belong to one choice: any change asks for them again.
   const [made, setMade] = useState<{ key: string; order: Order } | null>(null);
   const [people, setPeople] = useState<StackPerson[]>([]);
@@ -204,10 +206,9 @@ export function PlanPicker({
       : staff >= plan.minSeats
         ? t("{count} personeliniz var, daha azı seçilemez", { count: staff })
         : t("Bu pakette en az {minSeats} çalışan seçilmeli", { minSeats });
-  const invoiceError =
-    transfer.problems.length > 0 || editing
-      ? t("Önce 2. adımdaki fatura bilgilerini tamamlayıp kaydedin.")
-      : null;
+  const invoiceError = invoiceOpen
+    ? t("Önce 2. adımdaki fatura bilgilerini tamamlayıp kaydedin.")
+    : null;
   const terms = rich("{terms}’ni, {delivery}’nı okudum ve kabul ediyorum.", {
     terms: (
       <LegalLink slug="mesafeli-satis-sozlesmesi">
@@ -489,7 +490,7 @@ export function PlanPicker({
               email={email}
               info={transfer.invoice}
               problems={transfer.problems}
-              editing={editing}
+              editing={invoiceOpen}
               onEditing={setEditing}
               onSaved={onReload}
             />
@@ -588,7 +589,7 @@ export function PlanPicker({
                 {alert && <Alert>{alert}</Alert>}
                 <Button
                   size="lg"
-                  disabled={busy || Boolean(seatError ?? invoiceError)}
+                  disabled={!cardAllowed || busy || Boolean(seatError ?? invoiceError)}
                   onClick={() => void pay()}
                 >
                   <CreditCard />

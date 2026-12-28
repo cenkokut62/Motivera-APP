@@ -37,7 +37,6 @@ import { BankIcon, NoticeDialog, PendingNotice, TransferHistory } from "./billin
 import { Band } from "./billing-ui";
 import { PlanPicker } from "./plan-picker";
 import { SalesHero } from "./sales-hero";
-import { type SeatUsage, loadSeatUsage } from "./seat-note";
 
 interface Subscription {
   /** transfer: HQ enters what arrives at the bank. */
@@ -63,7 +62,6 @@ export function BillingPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [sub, setSub] = useState<Subscription | null | undefined>();
   const [coupon, setCoupon] = useState<Coupon | null>(null);
-  const [usage, setUsage] = useState<SeatUsage | null>(null);
   const [transfer, setTransfer] = useState<Transfer | null>(null);
   const [report, setReport] = useState<{ id: string; code: string; amount: number } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -81,7 +79,7 @@ export function BillingPage() {
     if (!panel.isOwner) return;
     let cancelled = false;
     void (async () => {
-      const [p, s, k, u] = await Promise.all([
+      const [p, s, k] = await Promise.all([
         // "*": this page must also open in the minutes between a deploy and its migration.
         supabase.from("plans").select("*").order("monthly_price"),
         supabase
@@ -92,12 +90,10 @@ export function BillingPage() {
           .eq("tenant_id", panel.tenantId)
           .maybeSingle(),
         supabase.rpc("my_coupon", { p_tenant_id: panel.tenantId }),
-        loadSeatUsage(panel.tenantId),
       ]);
       if (cancelled) return;
-      if (p.error || s.error || k.error || u.error) return setFailed(true);
+      if (p.error || s.error || k.error) return setFailed(true);
       setCoupon(k.data as Coupon | null);
-      setUsage(u.data as SeatUsage | null);
       setPlans(
         ((p.data ?? []) as PlanRecord[])
           .map(planFromRecord)
@@ -172,17 +168,17 @@ export function BillingPage() {
       )}
       {failed && <Alert title={t("Abonelik bilgisi yüklenemedi")}>{t("Sayfayı yenileyin.")}</Alert>}
       {!failed && (sub === undefined || !plans || !transfer) && <OverviewSkeleton />}
-      {sub === null && !paid && <SalesHero panel={panel} staff={usage?.staff ?? 1} />}
+      {sub === null && !paid && <SalesHero panel={panel} staff={transfer?.staff ?? 1} />}
       {sub &&
         (sub.provider === "transfer" ? (
           <TransferSubscription
             sub={sub}
             coupon={coupon}
-            staff={usage?.staff ?? 1}
+            staff={transfer?.staff ?? 1}
             selfService={Boolean(transfer?.banks.length)}
           />
         ) : (
-          <CurrentSubscription sub={sub} coupon={coupon} staff={usage?.staff ?? 1} />
+          <CurrentSubscription sub={sub} coupon={coupon} staff={transfer?.staff ?? 1} />
         ))}
       {waiting && <PendingNotice notice={waiting} />}
       {canSwitch && !paid && !waiting && (
@@ -200,7 +196,7 @@ export function BillingPage() {
         transfer && (
           <PlanPicker
             plans={plans}
-            staff={usage?.staff ?? 1}
+            staff={transfer.staff}
             seats={live ? sub.seats : undefined}
             // Same rule as public.checkout_coupon: months partly used on transfers do not move to the card.
             coupon={
@@ -219,7 +215,12 @@ export function BillingPage() {
       {transfer && (
         <TransferHistory
           notices={transfer.notices}
-          onRetry={(n) => setReport({ id: n.order_id, code: n.code, amount: n.expected })}
+          // The receipt cannot be deleted once uploaded: no retry that the server would refuse.
+          onRetry={
+            transfer.card_running || transfer.blocked || transfer.problems.length
+              ? undefined
+              : (n) => setReport({ id: n.order_id, code: n.code, amount: n.expected })
+          }
         />
       )}
       {report && (

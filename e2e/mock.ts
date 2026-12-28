@@ -32,8 +32,12 @@ export interface Mocks {
 /** Fakes Turnstile, the BFF and Supabase; returns the bodies of the calls the page made, by name. */
 export async function mockBackend(page: Page, { rpc = {}, tables = {}, aal = "aal1" }: Mocks = {}) {
   const calls: Record<string, unknown[]> = {};
-  const note = (name: string, route: Route) =>
-    (calls[name] ??= []).push(route.request().postDataJSON());
+  // A file upload is not JSON: its body is kept as text.
+  const note = (name: string, route: Route) => {
+    const request = route.request();
+    const json = !request.headers()["content-type"]?.startsWith("multipart/");
+    (calls[name] ??= []).push(json ? request.postDataJSON() : request.postData());
+  };
   const reply = (route: Route, json: unknown, status = 200) =>
     route.fulfill({
       status,
