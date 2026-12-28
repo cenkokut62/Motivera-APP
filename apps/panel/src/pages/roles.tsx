@@ -203,13 +203,20 @@ export function RolesView({
   failed?: boolean;
 }) {
   const [openId, setOpenId] = useState<string>();
+  // A role just saved: shown once the reload brings it, the current one stays until then.
+  const [savedId, setSavedId] = useState<string>();
   const [find, setFind] = useState("");
   const [form, setForm] = useState<Form>(null);
   const [deleting, setDeleting] = useState<RoleRow | null>(null);
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
   const can = (k: PermissionKey) => panel.permissions.has(k);
-  const role = roles?.find((r) => r.id === openId) ?? roles?.[0];
+  const role =
+    roles?.find((r) => r.id === savedId) ?? roles?.find((r) => r.id === openId) ?? roles?.[0];
+  const pick = (id: string) => {
+    setOpenId(id);
+    setSavedId(undefined);
+  };
   const holdersOf = (r: RoleRow) => people.filter((p) => p.roleId === r.id);
   // Holding a permission the viewer lacks blocks deleting the role.
   const canDelete =
@@ -291,7 +298,7 @@ export function RolesView({
               aria-label={t("Rol")}
               label={t("Rol ara")}
               value={role.id}
-              onChange={setOpenId}
+              onChange={pick}
               options={roles.map((r) => ({ value: r.id, label: r.name }))}
             />
           </div>
@@ -312,7 +319,7 @@ export function RolesView({
                   <button
                     type="button"
                     aria-current={r.id === role.id}
-                    onClick={() => setOpenId(r.id)}
+                    onClick={() => pick(r.id)}
                     className={cn(
                       "flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left transition-colors",
                       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
@@ -432,7 +439,8 @@ export function RolesView({
         onClose={() => setForm(null)}
         onSaved={(id) => {
           setForm(null);
-          setOpenId(id);
+          setOpenId(role?.id);
+          setSavedId(id);
           panel.refresh();
         }}
       />
