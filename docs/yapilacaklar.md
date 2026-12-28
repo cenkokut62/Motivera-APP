@@ -221,6 +221,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
+- Veritabanı testleri (2026-12-28): 182 dosyanın 176'sı canlıda geçiyor. `advance_emergency`, `celebrations`, `demo_firms`, `in_app_notifications`, `istanbul_timezone`, `push_preferences` yeni migration olmadan da kalıyor; canlı veriye ya da eski beklentiye bağlı görünüyor, tek tek düzeltilecek.
 - HQ "Ödemeler" sayfası (2026-12-28) örnek veriyle masaüstü, telefon ve koyu temada bakıldı. Canlıda bakılacak: hesap ekleme, onay ve ret e-postaları, dekont açma, fatura yükleme ve ekli e-posta.
 - Profil ekranının yeni düzeni ve panel/HQ özet grafikleri (2026-12-26): örnek veriyle bakıldı, gerçek oturumda denenmedi. İzin grafiği günleri iznin başladığı aya yazar.
 - Yönetmelik anahtarları ve "Profilim" fotoğraf düğmesi (2026-12-25) örnek veriyle görüldü. Canlı oturumda bakılacak: anahtarı kaydetme, onay listesi, fotoğraf yükleme ve kaldırma, "Kim okudu" raporunda "Sonradan katıldı"; `policy_published` push'u cihazda.
