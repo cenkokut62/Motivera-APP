@@ -351,7 +351,9 @@ function Detail({ n, reload }: { n: Notice; reload: () => Promise<void> }) {
     const res = await post<{ mailed?: boolean }>(`/v1/hq/transfers/${n.id}/${action}`, body);
     setBusy(false);
     if (res.status !== 200) {
-      setError(errorText(res.data.error));
+      // A toast: reloading may take this notice, and its window, off the screen.
+      if (res.data.error === "already handled") toast.error(errorText(res.data.error));
+      else setError(errorText(res.data.error));
       return void reload();
     }
     setDialog(undefined);

@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(47);
+select plan(50);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000077a0', 'bt-owner@example.invalid'),
@@ -100,6 +100,7 @@ select throws_ok($$select pg_temp.order_(1, 4)$$, '22023', 'order', 'below the s
 select throws_ok($$select pg_temp.order_(2, 5)$$, '22023', 'order', 'only the offered lengths');
 select is((pg_temp.order_() ->> 'amount')::bigint, 25000::bigint, 'the server computes the amount');
 select is(pg_temp.order_() ->> 'code', pg_temp.order_() ->> 'code', 'the same choice keeps its code');
+select is(public.my_transfer(pg_temp.tid('bt-a')) #>> '{order,code}', pg_temp.order_() ->> 'code', 'the open order is there after coming back');
 select matches(pg_temp.order_() ->> 'code', '^MTR-[0-9]{4}-[0-9]{4,5}$', 'the code');
 select throws_ok($$select pg_temp.report((pg_temp.order_() ->> 'id')::uuid, pg_temp.receipt('bt-a', 1))$$, '22023', null, 'no report without the file');
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('billing-files', pg_temp.receipt('bt-b', 1))$$, '42501', null, 'no file in another firm');
@@ -138,8 +139,10 @@ select pg_temp.as_user('c2');
 select lives_ok($$select public.hq_reject_transfer(pg_temp.first_notice('open'), 'Ödeme hesabımıza ulaşmadı')$$, 'rejected');
 select pg_temp.as_user('a0');
 select is(public.my_transfer(pg_temp.tid('bt-a')) #>> '{notices,0,reject_reason}', 'Ödeme hesabımıza ulaşmadı', 'the owner reads why');
+select is(public.my_transfer(pg_temp.tid('bt-a')) #>> '{order,id}', public.my_transfer(pg_temp.tid('bt-a')) #>> '{notices,0,order_id}', 'a rejected report leaves its order open');
 insert into storage.objects (bucket_id, name) values ('billing-files', pg_temp.receipt('bt-a', 3));
 select pg_temp.report((pg_temp.order_() ->> 'id')::uuid, pg_temp.receipt('bt-a', 3));
+select is(public.my_transfer(pg_temp.tid('bt-a')) ->> 'order', null, 'a reported order is not open');
 reset role;
 select ok((select hold_until is null from private.transfer_notices where status = 'pending'), 'a locked firm gets no extra days');
 

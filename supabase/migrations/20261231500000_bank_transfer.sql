@@ -279,7 +279,15 @@ begin
     'blocked', public.tenant_blocked(p_tenant_id),
     'next_from', private.transfer_from(p_tenant_id),
     'staff', private.staff_count(p_tenant_id),
-    'notices', (select coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'status', n.status, 'code', o.code,
+    -- The newest order still waiting for its money, so the same code is shown after coming back from the bank.
+    'order', (select jsonb_build_object('id', o.id, 'code', o.code, 'plan_id', o.plan_id, 'months', o.months,
+        'seats', o.seats, 'amount', o.amount, 'discount', o.discount)
+      from private.transfer_orders o
+      where o.tenant_id = p_tenant_id and o.created_at > now() - interval '30 days'
+        and not private.transfer_waiting(p_tenant_id) and not exists (select 1 from private.transfer_notices n
+        where n.order_id = o.id and n.status <> 'rejected')
+      order by o.created_at desc limit 1),
+    'notices', (select coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'order_id', n.order_id, 'status', n.status, 'code', o.code,
         'plan', o.plan_name, 'months', o.months, 'seats', o.seats, 'expected', o.amount, 'amount', n.amount,
         'paid_on', n.paid_on, 'submitted_at', n.submitted_at, 'decided_at', n.decided_at,
         'reject_reason', n.reject_reason, 'hold_until', n.hold_until, 'invoice_no', n.invoice_no,
