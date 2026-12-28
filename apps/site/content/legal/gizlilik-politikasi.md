@@ -33,7 +33,7 @@ Personel verisiyle ilgili bir başvuru bize gelirse ilgili firmaya iletiriz.
 
 **Abonelik:** Paket, dönem, çalışan sayısı, abonelik durumu ve fatura e-postası. Kartla ödemede kart ve fatura bilgilerini Polar toplar. Havale, EFT veya FAST ile ödemede Motivera fatura bilgilerini (unvan, vergi dairesi ve numarası, adres; şahıs firmasında TCKN yazılırsa o da), gönderen adı veya unvanını, gönderen bankayı, işlem gününü ve saatini, tutarı, dekontu, notunuzu ve kestiği faturayı saklar. Havale iadesinde iade tutarını, nedenini, notunu ve tarihlerini de saklar.
 
-**Telefon:** Bizi aradığınızda veya sizi aradığımızda telefon numaranız, aramanın zamanı ve süresi ile görüşme, telefon hizmeti sağlayıcımız Spechy üzerinden işlenir.
+**Telefon:** Bizi aradığınızda veya sizi aradığımızda telefon numaranız, aramanın zamanı ve süresi ile görüşme, telefon hizmeti sağlayıcımız Spechy üzerinden işlenir. Görüşmeler kaydedilebilir; kayıt yapılacağı görüşmenin başında bildirilir.
 
 **Firmanın personeli için girdiği veriler:** Kimlik ve iletişim, özlük, izin, avans, masraf ve talepler, belgeler ve yüklenen dosyalar, zimmet, disiplin, acil durum kişisi. Firma ayrıca açarsa TCKN, IBAN ve maaş; firma açar ve çalışan açık rıza verirse engellilik, kan grubu ve sağlık muayenesi tarihi. Firma ilgili bölümleri kullanıyorsa: ekip içi sohbet (mesajlar, dosyalar, tepkiler, okunma ve son görülme zamanı), anket yanıtları ve oylar (bazı anketlerde kişiyle birlikte saklanmaz), performans hedefleri, puanları ve yorumları, disiplin sürecindeki yazılı savunma ve imzalı taraması, kutlama tebrikleri.
 
