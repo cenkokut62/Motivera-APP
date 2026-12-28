@@ -65,7 +65,8 @@ begin
 end
 $$;
 
--- The status is worked out on each read, so it follows later approvals. "total": the order's receipts so far.
+-- The status is worked out on each read, so it follows later approvals. The order's price is the base: "running"
+-- is what has come in up to this line, "received" everything, "owed" what is above the price (all of a rejected one).
 create function private.hq_statement()
 returns jsonb
 language plpgsql stable security definer set search_path = ''
@@ -84,18 +85,22 @@ begin
     'lines', (select coalesce(jsonb_agg(x.item order by x.paid_on desc, x.at desc), '[]') from (
       select l.paid_on, l.created_at as at, jsonb_build_object('id', l.id, 'tenant_id', t.id, 'tenant', t.name,
         'code', o.code, 'plan', o.plan_name, 'paid_on', l.paid_on, 'amount', l.amount, 'expected', o.amount,
-        'total', l.total, 'notice_id', coalesce(a.id, w.id, r.id), 'declared', coalesce(a.amount, w.amount, r.amount),
+        'received', l.received, 'approved', a.id is not null,
+        'notice_id', coalesce(a.id, w.id, r.id), 'declared', coalesce(a.amount, w.amount, r.amount),
+        'owed', case when a.id is null and w.id is null and r.id is not null then l.received
+          else greatest(l.received - o.amount, 0) end,
         'status', case
-          -- Approved already: its own receipts, not something to repay.
-          when a.id is not null then case
-            when l.total <= a.amount and abs(l.paid_on - a.paid_on) <= 3 then 'recorded' else 'duplicate' end
-          when l.total - l.amount >= o.amount then 'duplicate'
+          when l.running - l.amount >= o.amount then 'duplicate'
+          when l.running > o.amount then 'over'
+          -- Approved already: its own receipts, unless the day is far from the reported one.
+          when a.id is not null then case when abs(l.paid_on - a.paid_on) <= 3 then 'recorded' else 'check' end
           when w.id is null and r.id is not null then 'rejected'
           when w.id is null then 'no_notice'
-          when l.total > o.amount then 'over'
-          when l.total < o.amount then 'short'
+          when l.received < o.amount then 'short'
           else 'match' end) as item
-      from (select s.*, sum(s.amount) over (partition by s.order_id order by s.paid_on, s.created_at, s.id) as total
+      from (select s.*,
+          sum(s.amount) over (partition by s.order_id order by s.paid_on, s.created_at, s.id) as running,
+          sum(s.amount) over (partition by s.order_id) as received
         from private.bank_statement_lines s) l
       join private.transfer_orders o on o.id = l.order_id
       join public.tenants t on t.id = o.tenant_id
@@ -111,6 +116,22 @@ begin
 end
 $$;
 
+-- For a line saved under the wrong account or firm.
+create function private.hq_statement_delete(p_id uuid)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  perform private.hq_statement_required();
+  delete from private.bank_statement_lines where id = p_id;
+end
+$$;
+
+create function public.hq_statement_delete(p_id uuid)
+returns void
+language sql security invoker set search_path = ''
+as $$ select private.hq_statement_delete(p_id) $$;
+
 create function public.hq_statement()
 returns jsonb
 language sql stable security invoker set search_path = ''
@@ -125,3 +146,5 @@ revoke all on function private.hq_statement_required(), private.hq_statement(), 
   private.hq_statement_save(uuid, jsonb), public.hq_statement_save(uuid, jsonb) from public, anon, authenticated;
 grant execute on function private.hq_statement(), public.hq_statement(), private.hq_statement_save(uuid, jsonb),
   public.hq_statement_save(uuid, jsonb) to authenticated;
+revoke all on function private.hq_statement_delete(uuid), public.hq_statement_delete(uuid) from public, anon, authenticated;
+grant execute on function private.hq_statement_delete(uuid), public.hq_statement_delete(uuid) to authenticated;

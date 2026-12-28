@@ -64,7 +64,9 @@ export function findColumns(rows: StatementCell[][]): StatementColumns | null {
     const find = (test: (name: string) => boolean) => names.findIndex(test);
     const date = find((n) => n.includes("tarih"));
     const description = find((n) => n.includes("aciklama") || n.includes("description"));
-    const mark = find((n) => n.includes("borc") && n.includes("alacak"));
+    const mark = find(
+      (n) => (n.includes("borc") && n.includes("alacak")) || n === "b/a" || n === "a/b",
+    );
     const credit = find((n) => n.includes("alacak") && !n.includes("borc"));
     const amount = credit >= 0 ? credit : find((n) => n.includes("tutar"));
     if (date >= 0 && description >= 0 && amount >= 0)
@@ -82,6 +84,16 @@ export const transferCodes = (text: string) => [
     ),
   ),
 ];
+
+/** Whether the file tells incoming from outgoing: a mark, a credit column or any negative amount. */
+export function hasDirection(rows: StatementCell[][], cols: StatementColumns) {
+  const name = plain(rows[cols.header]?.[cols.amount]);
+  return (
+    cols.mark !== undefined ||
+    name.includes("alacak") ||
+    rows.slice(cols.header + 1).some((row) => (parseKurus(row[cols.amount]) ?? 0) < 0)
+  );
+}
 
 /** Incoming money only. */
 export function readStatement(rows: StatementCell[][], cols: StatementColumns): StatementLine[] {

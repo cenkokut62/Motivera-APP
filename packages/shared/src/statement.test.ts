@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findColumns,
+  hasDirection,
   parseKurus,
   parseStatementDay,
   readStatement,
@@ -59,6 +60,21 @@ describe("bank statement", () => {
     ];
     expect(readStatement(split, findColumns(split)!).map((l) => l.description)).toEqual(["a"]);
     expect(findColumns([["a", "b"]])).toBeNull();
+  });
+
+  it("knows a B/A mark, and says when nothing shows direction", () => {
+    const marked = [
+      ["Tarih", "Açıklama", "Tutar", "B/A"],
+      ["25.12.2026", "a", "10", "A"],
+      ["25.12.2026", "b", "10", "B"],
+    ];
+    expect(readStatement(marked, findColumns(marked)!)).toHaveLength(1);
+    const bare = [
+      ["Tarih", "Açıklama", "Tutar"],
+      ["25.12.2026", "a", "10"],
+    ];
+    expect(hasDirection(bare, findColumns(bare)!)).toBe(false);
+    expect(hasDirection(marked, findColumns(marked)!)).toBe(true);
   });
 
   it("numbers identical lines", () => {

@@ -1,5 +1,6 @@
 import {
   findColumns,
+  hasDirection,
   readStatement,
   type StatementCell,
   type StatementColumns,
@@ -18,6 +19,7 @@ import {
   FileDrop,
   Row,
   Rows,
+  SearchSelect,
   formatKurus,
 } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
@@ -38,7 +40,9 @@ interface Data {
     paid_on: string;
     amount: number;
     expected: number;
-    total: number;
+    received: number;
+    approved: boolean;
+    owed: number;
     notice_id: string | null;
     declared: number | null;
     status: keyof typeof STATUS;
@@ -51,6 +55,7 @@ const STATUS = {
   over: ["Fazla ödeme", "accent"],
   duplicate: ["Mükerrer", "danger"],
   recorded: ["Zaten onaylı", "neutral"],
+  check: ["Kontrol edin", "warning"],
   no_notice: ["Bildirim yok", "warning"],
   rejected: ["Reddedilen bildirim", "danger"],
 } satisfies Record<string, [string, BadgeTone]>;
@@ -62,6 +67,7 @@ const day = (d: string) =>
     year: "numeric",
   });
 const MAX_BYTES = 5_000_000;
+const NO_PICK = { header: 0, date: -1, description: -1, amount: -1, mark: -1 };
 const select =
   "h-10 rounded-control border border-border bg-surface px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -90,7 +96,11 @@ export function Statement({
   const [loose, setLoose] = useState<StatementLine[]>([]);
   // Set when the columns could not be told: the user points at them.
   const [rows, setRows] = useState<StatementCell[][]>();
-  const [pick, setPick] = useState({ header: 0, date: -1, description: -1, amount: -1 });
+  const [pick, setPick] = useState(NO_PICK);
+  /** Coded lines of this file, sent together so identical ones keep their numbers. */
+  const [placed, setPlaced] = useState<(StatementLine & { code: string })[]>([]);
+  const [noDirection, setNoDirection] = useState(false);
+  const [choice, setChoice] = useState<{ line: StatementLine; code: string }>();
   const [refund, setRefund] = useState<Data["lines"][number]>();
 
   const load = useCallback(async () => {
@@ -100,7 +110,8 @@ export function Statement({
   }, []);
   useEffect(() => void load(), [load, revision]);
 
-  const accountId = account || data?.accounts[0]?.id || "";
+  // With several accounts the user says which one; a wrong one would count the money twice.
+  const accountId = account || (data?.accounts.length === 1 ? data.accounts[0]!.id : "");
 
   /** Stores the coded lines; returns the codes the server knows nothing about, or null on failure. */
   async function save(lines: (StatementLine & { code: string })[]) {
@@ -125,16 +136,43 @@ export function Statement({
     const lines = readStatement(all, cols);
     if (!lines.length) return setError("Dosyada gelen ödeme satırı bulunamadı.");
     setRows(undefined);
-    const known = lines.filter((l) => l.codes.length === 1);
-    const unknown = await save(known.map((l) => ({ ...l, code: l.codes[0]! })));
-    if (unknown) setLoose(lines.filter((l) => l.codes.length !== 1 || unknown.has(l.codes[0]!)));
+    setNoDirection(!hasDirection(all, cols));
+    const known = lines
+      .filter((l) => l.codes.length === 1)
+      .map((l) => ({ ...l, code: l.codes[0]! }));
+    const unknown = await save(known);
+    if (!unknown) return;
+    setPlaced(known.filter((l) => !unknown.has(l.code)));
+    setLoose(lines.filter((l) => l.codes.length !== 1 || unknown.has(l.codes[0]!)));
+  }
+
+  async function place() {
+    if (!choice) return;
+    const next = [...placed, { ...choice.line, code: choice.code }];
+    if (!(await save(next))) return;
+    setPlaced(next);
+    setLoose((all) => all.filter((l) => l !== choice.line));
+    setChoice(undefined);
+  }
+
+  async function remove(id: string) {
+    const { error } = await supabase.rpc("hq_statement_delete", { p_id: id });
+    if (error) return setError("Satır kaldırılamadı.");
+    // The file's memory would send it again on the next save.
+    setPlaced([]);
+    setFileName(undefined);
+    setLoose([]);
+    await load();
   }
 
   async function read(next: File | undefined) {
     if (!next) return;
     setError(undefined);
     setLoose([]);
+    setPlaced([]);
     setRows(undefined);
+    setNoDirection(false);
+    setChoice(undefined);
     setFileName(next.name);
     if (/\.xls$/i.test(next.name))
       return setError("Eski .xls dosyası okunamıyor. Excel'de .xlsx olarak kaydedip yükleyin.");
@@ -144,7 +182,7 @@ export function Statement({
       const all = await cells(next);
       const cols = findColumns(all);
       if (cols) return await match(all, cols);
-      setPick({ header: 0, date: -1, description: -1, amount: -1 });
+      setPick(NO_PICK);
       setRows(all);
     } catch {
       setError("Dosya okunamadı.");
@@ -173,7 +211,20 @@ export function Statement({
       {data.accounts.length > 1 && (
         <label className="flex flex-wrap items-center gap-2 text-sm">
           Ekstrenin hesabı
-          <select className={select} value={accountId} onChange={(e) => setAccount(e.target.value)}>
+          <select
+            className={select}
+            value={accountId}
+            onChange={(e) => {
+              setAccount(e.target.value);
+              setFileName(undefined);
+              setPlaced([]);
+              setLoose([]);
+              setRows(undefined);
+            }}
+          >
+            <option value="" disabled>
+              Hesap seçin
+            </option>
             {data.accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.bank_name} · ••{a.last4}
@@ -182,19 +233,28 @@ export function Statement({
           </select>
         </label>
       )}
-      <FileDrop
-        files={[]}
-        onAdd={(files) => void read(files[0])}
-        onRemove={() => {}}
-        accept=".xlsx,.xls,.csv,.txt"
-        hint="Banka ekstresi (Excel ya da CSV). Dosya tarayıcıda okunur; yalnızca havale kodu olan satırların tarihi, tutarı ve kodu saklanır."
-      />
+      {accountId ? (
+        <FileDrop
+          files={[]}
+          onAdd={(files) => void read(files[0])}
+          onRemove={() => {}}
+          accept=".xlsx,.xls,.csv,.txt"
+          hint="Banka ekstresi (Excel ya da CSV). Dosya tarayıcıda okunur; yalnızca havale kodu olan satırların tarihi, tutarı ve kodu saklanır."
+        />
+      ) : (
+        <p className="text-sm text-foreground-muted">Ekstre yüklemek için önce hesabı seçin.</p>
+      )}
       {fileName && !error && (
         <p role="status" className="text-sm text-foreground-muted">
           {fileName} okundu.
         </p>
       )}
       {error && <Alert>{error}</Alert>}
+      {noDirection && (
+        <Alert tone="info">
+          Dosyada gelen ve giden ayrımı görünmüyor; bütün satırlar gelen ödeme sayıldı.
+        </Alert>
+      )}
       {rows && (
         <div className="flex flex-wrap items-end gap-3 text-sm">
           <p className="w-full">Sütunlar tanınamadı. Başlık satırını ve sütunları seçin.</p>
@@ -214,6 +274,7 @@ export function Statement({
               ["date", "Tarih"],
               ["description", "Açıklama"],
               ["amount", "Tutar"],
+              ["mark", "Borç/Alacak (varsa)"],
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="flex flex-col gap-1">
@@ -234,7 +295,10 @@ export function Statement({
           ))}
           <Button
             disabled={pick.date < 0 || pick.description < 0 || pick.amount < 0}
-            onClick={() => void match(rows, pick)}
+            onClick={() => {
+              const { mark, ...cols } = pick;
+              void match(rows, mark < 0 ? cols : pick);
+            }}
           >
             Eşleştir
           </Button>
@@ -256,24 +320,20 @@ export function Statement({
                 <span className="text-sm font-semibold whitespace-nowrap tabular-nums">
                   {formatKurus(l.amount)}
                 </span>
-                <select
-                  aria-label="Firma seç"
-                  className={select}
-                  value=""
-                  onChange={(e) => {
-                    setLoose(loose.filter((x) => x !== l));
-                    void save([{ ...l, code: e.target.value }]);
-                  }}
-                >
-                  <option value="" disabled>
-                    Firma seç
-                  </option>
-                  {data.open.map((o) => (
-                    <option key={o.code} value={o.code}>
-                      {o.tenant} · {o.code} · {formatKurus(o.amount)}
-                    </option>
-                  ))}
-                </select>
+                <SearchSelect
+                  className="w-64"
+                  label="Firma"
+                  placeholder="Firma seç"
+                  searchPlaceholder="Firma ara"
+                  empty="Bekleyen bildirim yok"
+                  value={choice?.line === l ? choice.code : ""}
+                  onChange={(code) => setChoice({ line: l, code })}
+                  options={data.open.map((o) => ({
+                    value: o.code,
+                    label: `${o.tenant} · ${o.code} · ${formatKurus(o.amount)}`,
+                  }))}
+                />
+                {choice?.line === l && button("Eşleştir", () => void place())}
               </Row>
             ))}
           </Rows>
@@ -283,7 +343,7 @@ export function Statement({
         <Rows framed>
           {data.lines.map((l) => {
             const [label, tone] = STATUS[l.status];
-            const diff = l.total - l.expected;
+            const diff = l.received - l.expected;
             return (
               <Row
                 key={l.id}
@@ -309,14 +369,31 @@ export function Statement({
                 </Badge>
                 {review &&
                   l.notice_id &&
+                  !l.approved &&
                   (l.status === "match" || l.status === "short" || l.status === "over") &&
-                  button(l.status === "match" ? "Onayla" : "İncele", () =>
+                  // Approval records the reported amount: offered only when the bank agrees.
+                  button(l.declared === l.received ? "Onayla" : "İncele", () =>
                     review("open", l.notice_id!),
                   )}
+                {review &&
+                  l.notice_id &&
+                  l.status === "check" &&
+                  button("İncele", () => review("approved", l.notice_id!))}
                 {permissions.has("hq.refunds.open") &&
                   l.notice_id &&
-                  (l.status === "duplicate" || l.status === "rejected") &&
+                  l.owed > 0 &&
+                  (l.status === "duplicate" ||
+                    l.status === "rejected" ||
+                    (l.status === "over" && l.approved)) &&
                   button("İade kaydı aç", () => setRefund(l))}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`${l.tenant} satırını kaldır`}
+                  onClick={() => void remove(l.id)}
+                >
+                  Kaldır
+                </Button>
               </Row>
             );
           })}
@@ -333,12 +410,17 @@ export function Statement({
             id: refund.notice_id!,
             tenantId: refund.tenant_id,
             tenant: refund.tenant,
-            amount: refund.amount,
+            amount: refund.received,
             expected: refund.expected,
             rejected: refund.status === "rejected",
             owed: {
-              amount: refund.amount,
-              reason: refund.status === "rejected" ? "rejected" : "duplicate",
+              amount: refund.owed,
+              reason:
+                refund.status === "rejected"
+                  ? "rejected"
+                  : refund.status === "over"
+                    ? "excess"
+                    : "duplicate",
             },
           }}
           onClose={() => setRefund(undefined)}

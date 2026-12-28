@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-000000008aa0', 'st-owner@example.invalid'),
@@ -57,11 +57,11 @@ select is(pg_temp.save('[{"code":"ST-TEST-1","paid_on":"2026-12-20","amount":400
   '{"saved": 1, "unknown": ["ST-TEST-NONE"]}'::jsonb, 'an unknown code is reported and not kept');
 select is(pg_temp.states('ST-TEST-1'), 'short', 'a part payment is short');
 select pg_temp.save('[{"code":"ST-TEST-1","paid_on":"2026-12-21","amount":600,"seq":1}]');
-select is(pg_temp.states('ST-TEST-1'), 'short,match', 'two parts complete the order');
+select is(pg_temp.states('ST-TEST-1'), 'match,match', 'two parts complete the order');
 select is(pg_temp.save('[{"code":"ST-TEST-1","paid_on":"2026-12-21","amount":600,"seq":1}]') ->> 'saved', '0',
   'the same file adds nothing');
 select pg_temp.save('[{"code":"ST-TEST-1","paid_on":"2026-12-22","amount":1000,"seq":1}]');
-select is(pg_temp.states('ST-TEST-1'), 'short,match,duplicate', 'money after the full price is a duplicate');
+select is(pg_temp.states('ST-TEST-1'), 'match,match,duplicate', 'money after the full price is a duplicate');
 select pg_temp.save('[{"code":"ST-TEST-2","paid_on":"2026-12-20","amount":1000,"seq":1},
   {"code":"ST-TEST-2","paid_on":"2026-12-20","amount":1000,"seq":2}]');
 select is((select count(*) from jsonb_array_elements(public.hq_statement() -> 'lines') x
@@ -74,6 +74,22 @@ select is(pg_temp.states('ST-TEST-3'), 'no_notice', 'an order the firm never rep
 select pg_temp.save('[{"code":"ST-TEST-1","paid_on":"2026-12-19","amount":1,"seq":1}]');
 select is((select x ->> 'status' from jsonb_array_elements(public.hq_statement() -> 'lines') x
   where x ->> 'code' = 'ST-TEST-1' and x ->> 'paid_on' = '2026-12-21'), 'over', 'more than the price is over');
+
+select public.hq_statement_delete((x ->> 'id')::uuid) from jsonb_array_elements(public.hq_statement() -> 'lines') x
+where x ->> 'code' like 'ST-TEST-%';
+select is(jsonb_array_length(jsonb_path_query_array(public.hq_statement() -> 'lines', '$[*] ? (@.code starts with "ST-TEST-")')),
+  0, 'a line can be taken off');
+select pg_temp.save('[{"code":"ST-TEST-2","paid_on":"2026-12-20","amount":1008,"seq":1}]');
+select is(pg_temp.states('ST-TEST-2'), 'over', 'an approved overpayment is over, not a duplicate');
+select is((select x ->> 'owed' from jsonb_array_elements(public.hq_statement() -> 'lines') x
+  where x ->> 'code' = 'ST-TEST-2'), '8', 'and only the excess is owed');
+reset role;
+delete from private.bank_statement_lines where order_id = '30000000-0000-4000-a000-000000008a12';
+set local role authenticated;
+select pg_temp.save('[{"code":"ST-TEST-2","paid_on":"2026-12-10","amount":1000,"seq":1}]');
+select is(pg_temp.states('ST-TEST-2'), 'check', 'a day far from the reported one asks for a look, not a refund');
+select pg_temp.as_user('c1');
+select throws_ok($$ select public.hq_statement_delete(gen_random_uuid()) $$, '42501', null, 'removing needs it too');
 
 select * from finish();
 rollback;
