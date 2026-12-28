@@ -41,9 +41,10 @@ function retype(
   const text = format(raw);
   let next = 0;
   for (let seen = 0; next < text.length && seen < left; next++) seen += count(text[next]!);
-  requestAnimationFrame(() => {
-    if (document.activeElement === el) el.setSelectionRange(next, next);
-  });
+  // Written now, so React finds nothing to change and leaves the caret; a later frame
+  // would race the next key.
+  el.value = text;
+  el.setSelectionRange(next, next);
   return text;
 }
 
