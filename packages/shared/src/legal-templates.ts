@@ -20,7 +20,7 @@ KVKK başvuruları için iletişim: [KVKK başvuruları için e-posta adresi]
 
 2. İşlenen kişisel veriler
 Kimlik (ad, soyad, T.C. kimlik numarası, doğum tarihi), iletişim (telefon, e-posta, adres), özlük ve istihdam (sicil numarası, pozisyon, departman, işe giriş tarihi, sözleşme türü), eğitim ve yetkinlik (öğrenim, yabancı dil, sertifika), finans (ücret, banka hesap bilgisi; yalnızca bordro ve ödeme işlemleri için), acil durumda aranacak kişi bilgileri, izin, avans, talep, zimmet ve belge kayıtları, mobil uygulama ve panel kullanım kayıtları (giriş zamanı, IP adresi).
-Şirket ilgili özellikleri kullanıyorsa ayrıca: duyuru ve evrak okundu kayıtları, ekip içi sohbet (mesajlar, dosyalar, tepkiler, okunma ve son görülme zamanı), anket yanıtları ve oylar, performans hedefleri, puanları ve yorumları, disiplin kayıtları ile yazılı savunmanız ve imzalı taraması, kutlama tebrikleri.
+Şirket ilgili özellikleri kullanıyorsa ayrıca: duyuru ve evrak okundu kayıtları, ekip içi sohbet (mesajlar, dosyalar, tepkiler, okunma ve son görülme zamanı), anket yanıtları ve oylar, performans hedefleri, puanları ve yorumları, disiplin kayıtları ile yazılı savunmanız ve imzalı taraması, doğum günü (yalnızca gün ve ay) ve iş yıl dönümü gibi otomatik kutlamalar, kutlama tebrikleri.
 Şirket'in bu özellikleri etkinleştirmesi halinde özel nitelikli kişisel verileriniz de (engellilik durumu, kan grubu, sağlık muayenesi tarihi) işlenebilir; bunlar 5. bölümde ayrıca açıklanmıştır.
 
 3. İşleme amaçları
