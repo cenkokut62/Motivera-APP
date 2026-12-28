@@ -42,6 +42,8 @@ export interface BillingBackend {
   isBlocked(tenantId: string): Promise<boolean>;
   /** The tenant's stored Polar subscription id, if any. */
   subscriptionId(tenantId: string): Promise<string | null>;
+  /** Why a new payment must not start: invoice details are not complete, or a transfer is being checked. */
+  paymentHold(tenantId: string): Promise<"invoice" | "transfer_waiting" | null>;
   /** The Polar discount of the firm's coupon for this payment period, if it has one. */
   checkoutCoupon(tenantId: string, interval: "month" | "year"): Promise<string | null>;
   /** The subscription started with this discount: the firm's coupon is in use from now on. */
@@ -81,6 +83,9 @@ export function billingRoutes(
     if (await backend.isBlocked(owner.tenantId)) return c.json({ error: "blocked" }, 403);
     if (!(await backend.canStartCheckout(owner.tenantId)))
       return c.json({ error: "subscribed" }, 409);
+    // New payments only: renewals, the portal and seat changes are never held back.
+    const hold = await backend.paymentHold(owner.tenantId);
+    if (hold) return c.json({ error: hold }, 409);
     const page = `${panelUrl}/${owner.slug}/abonelik`;
     const ip = clientIp((n) => c.req.header(n));
     // shortcut: a checkout already open (24 h) keeps the coupon it had, also when HQ takes it away meanwhile.

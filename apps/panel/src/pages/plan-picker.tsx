@@ -1,22 +1,29 @@
+import { Accordion } from "@animate-ui/react/primitives/radix-ui/accordion";
 import { rich, t } from "@motivera/ui/i18n";
 import {
   CORE_FEATURES,
   FEATURES,
   PACKAGE_MODULES,
+  TRANSFER_MONTHS,
   couponFits,
   couponText,
   discountOf,
+  transferAmount,
   withCoupon,
 } from "@motivera/shared";
 import {
   Alert,
+  AvatarStack,
   Badge,
   Block,
   Button,
   Checkbox,
-  Field,
+  IconTile,
+  Illustration,
   Input,
   PlanContents,
+  type StackPerson,
+  type AnimatedIcon,
   TableFrame,
   blockBodyClass,
   cn,
@@ -33,13 +40,22 @@ import {
   Layers,
   Minus,
   Plus,
+  Send,
   ShieldCheck,
   Tag,
+  TriangleAlert,
+  Users,
 } from "@motivera/ui/icons";
+import { Briefcase, Building2, Rocket } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
-import { type Coupon, ERRORS, type Plan, post } from "./billing-parts";
+import { supabase } from "../lib/supabase";
+import { InvoiceStep } from "./billing-invoice";
+import { type Coupon, ERRORS, type Plan, type Transfer, post } from "./billing-parts";
+import { BankIcon, type Order, TransferPay } from "./billing-transfer";
+import { Choice, Step } from "./billing-ui";
 
 const POLAR_ORIGINS = ["https://polar.sh", "https://sandbox.polar.sh"];
 
@@ -66,16 +82,22 @@ function LegalLink({ slug, children }: { slug: string; children: ReactNode }) {
 }
 
 type Interval = "month" | "year";
+const PLAN_ICONS = [Rocket, Briefcase, Building2] as unknown as AnimatedIcon[];
 const priceOf = (p: Plan, i: Interval) => (i === "month" ? p.monthlyPrice : p.yearlyPrice);
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
-/** Packages, the order and Polar's payment form. */
+/** The order in four steps, paid by card (Polar's form) or by bank transfer. */
 export function PlanPicker({
   plans,
   staff,
   seats: current = 1,
   coupon,
+  discount,
+  transfer,
+  cardAllowed,
+  onReload,
+  onReport,
   onPaid,
 }: {
   plans: Plan[];
@@ -85,26 +107,62 @@ export function PlanPicker({
   seats?: number;
   /** The discount a new card subscription starts with. */
   coupon: Coupon | null;
+  /** The firm's discount of any kind: a transfer takes it off on the server. */
+  discount: Coupon | null;
+  transfer: Transfer;
+  /** False while paid transfer days are left: a card subscription starts the day it is paid. */
+  cardAllowed: boolean;
+  onReload: () => Promise<void>;
+  /** The owner has sent the money and reports it. */
+  onReport: (order: Order) => void;
   onPaid: () => void;
 }) {
-  const { slug, email } = usePanel();
-  const [interval, setInterval] = useState<Interval>("month");
-  const first = plans.find((p) => p.isFeatured) ?? plans[0];
+  const { slug, email, tenantId } = usePanel();
+  const open = transfer.order;
+  const bank = transfer.banks.length > 0 && !transfer.card_running && !transfer.blocked;
+  const [picked, setMethod] = useState<"card" | "transfer">(open ? "transfer" : "card");
+  const method = bank && (picked === "transfer" || !cardAllowed) ? "transfer" : "card";
+  const [months, setMonths] = useState(open?.months ?? 1);
+  // A card sells a month or a year; a transfer also three and six months.
+  const paidMonths = method === "card" && months !== 12 ? 1 : months;
+  const interval: Interval = paidMonths === 12 ? "year" : "month";
+  const first =
+    plans.find((p) => p.id === open?.plan_id) ?? plans.find((p) => p.isFeatured) ?? plans[0];
   const [planId, setPlanId] = useState(first?.id ?? "");
   const plan = plans.find((p) => p.id === planId);
-  const [seats, setSeats] = useState(String(Math.max(first?.minSeats ?? 1, current, staff)));
-  const [billingEmail, setBillingEmail] = useState(email);
-  const [errors, setErrors] = useState<{
-    seats?: string;
-    billingEmail?: string;
-    accepted?: string;
-  }>({});
+  const [seats, setSeats] = useState(
+    String(Math.max(first?.minSeats ?? 1, current, staff, open?.seats ?? 0)),
+  );
+  const [errors, setErrors] = useState<{ seats?: string; accepted?: string }>({});
   const [accepted, setAccepted] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [editing, setEditing] = useState(false);
+  // Open for as long as the server finds something wrong, also when that turns up later.
+  const invoiceOpen = editing || transfer.problems.length > 0;
+  // Bank details and the code belong to one choice: any change asks for them again.
+  const [made, setMade] = useState<{ key: string; order: Order } | null>(null);
+  const [people, setPeople] = useState<StackPerson[]>([]);
   const form = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void supabase
+      .from("employees")
+      .select("id, first_name, last_name")
+      .eq("tenant_id", tenantId)
+      .neq("status", "left")
+      .order("first_name")
+      .then(({ data }) => {
+        if (cancelled) return;
+        setPeople((data ?? []).map((e) => ({ id: e.id, name: `${e.first_name} ${e.last_name}` })));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tenantId]);
 
   // Messages from the embedded checkout (same protocol as @polar-sh/checkout's overlay).
   useEffect(() => {
@@ -134,32 +192,46 @@ export function PlanPicker({
   const minSeats = Math.max(plan.minSeats, staff);
   const unit = priceOf(plan, interval);
   const per = interval === "month" ? t("ay") : t("yıl");
-  const off = coupon && couponFits(coupon, interval) ? coupon : null;
-  const full = unit * count;
-  const total = off ? withCoupon(full, off.percent) : full;
+  const off = method === "card" && coupon && couponFits(coupon, interval) ? coupon : null;
+  const full = method === "card" ? unit * count : transferAmount(plan, count, paidMonths);
+  const key = `${planId}-${paidMonths}-${count}`;
+  const order = made?.key === key ? made.order : null;
+  const total =
+    method === "card" ? (off ? withCoupon(full, off.percent) : full) : (order?.amount ?? full);
   const saved = (plan.monthlyPrice * 12 - plan.yearlyPrice) * count;
   const bestOff = Math.max(...plans.map((p) => discountOf(p.monthlyPrice, p.yearlyPrice)));
+  const seatError =
+    valid && count >= minSeats
+      ? null
+      : staff >= plan.minSeats
+        ? t("{count} personeliniz var, daha azı seçilemez", { count: staff })
+        : t("Bu pakette en az {minSeats} çalışan seçilmeli", { minSeats });
+  const invoiceError = invoiceOpen
+    ? t("Önce 2. adımdaki fatura bilgilerini tamamlayıp kaydedin.")
+    : null;
+  const terms = rich("{terms}’ni, {delivery}’nı okudum ve kabul ediyorum.", {
+    terms: (
+      <LegalLink slug="mesafeli-satis-sozlesmesi">
+        {t("Ön bilgilendirmeyi ve Mesafeli Satış Sözleşmesi")}
+      </LegalLink>
+    ),
+    delivery: <LegalLink slug="teslimat-iade">{t("Teslimat ve İade Koşulları")}</LegalLink>,
+  });
 
   async function pay() {
-    if (!plan) return;
-    const next: typeof errors = {};
-    if (!valid || count < minSeats)
-      next.seats =
-        staff >= plan.minSeats
-          ? t("{count} personeliniz var, daha azı seçilemez", { count: staff })
-          : t("Bu pakette en az {minSeats} çalışan seçilmeli", { minSeats });
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail.trim()))
-      next.billingEmail = t("Geçerli bir e-posta adresi girin");
-    if (!accepted) next.accepted = t("Devam etmek için sözleşmeyi ve iade koşullarını onaylayın");
-    setErrors(next);
-    if (next.seats || next.billingEmail || next.accepted) return;
+    if (!plan || seatError || invoiceError) return;
+    if (!accepted)
+      return setErrors({
+        accepted: t("Devam etmek için sözleşmeyi ve iade koşullarını onaylayın"),
+      });
+    setErrors({});
     setAlert(null);
     setBusy(true);
     const { status, data } = await post<{ url?: string }>(`/v1/tenants/${slug}/billing/checkout`, {
       planId: plan.id,
       interval,
       seats: count,
-      billingEmail: billingEmail.trim(),
+      billingEmail: transfer.invoice?.billing_email ?? email,
       acceptTerms: true,
     });
     setBusy(false);
@@ -171,6 +243,11 @@ export function PlanPicker({
       return setErrors({
         seats: t("En az {minSeats} çalışan seçilmeli", { minSeats: data.minSeats }),
       });
+    if (data.error === "invoice") {
+      await onReload();
+      return setAlert(t("Fatura bilgilerinde eksik ya da hatalı alan var."));
+    }
+    if (data.error === "transfer_waiting") return void (await onReload());
     if (data.error === "polar_coupon")
       return setAlert(
         t(
@@ -182,10 +259,12 @@ export function PlanPicker({
 
   const sums = valid && (
     <dl className="flex flex-col gap-2 text-sm">
-      <Sum
-        label={t("{count} çalışan × {x}", { count, x: formatKurus(unit) })}
-        value={formatKurus(full)}
-      />
+      {method === "card" && (
+        <Sum
+          label={t("{count} çalışan × {x}", { count, x: formatKurus(unit) })}
+          value={formatKurus(full)}
+        />
+      )}
       {off && (
         <Sum
           label={`${off.name} (${couponText(off)})`}
@@ -193,13 +272,27 @@ export function PlanPicker({
           good
         />
       )}
-      <div className="mt-1 flex items-end justify-between gap-3 border-t border-border/70 pt-3">
+      {method === "transfer" && order && order.discount > 0 && (
+        <Sum
+          label={discount?.name ?? t("İndirim")}
+          value={`−${formatKurus(order.discount)}`}
+          good
+        />
+      )}
+      <div
+        className={cn(
+          "flex items-end justify-between gap-3",
+          // A line only when there is something above it to add up.
+          (method === "card" || Boolean(order?.discount)) &&
+            "mt-1 border-t-2 border-dashed border-border pt-3",
+        )}
+      >
         <dt className="pb-1 font-medium">{t("Ödenecek", undefined, "due")}</dt>
         <dd className="text-right">
           <span className="font-heading text-[1.75rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">
             {formatKurus(total)}
           </span>
-          <span className="text-foreground-muted"> / {per}</span>
+          {method === "card" && <span className="text-foreground-muted"> / {per}</span>}
         </dd>
       </div>
       <div className="flex flex-col text-right text-[0.8125rem] text-foreground-muted">
@@ -210,6 +303,11 @@ export function PlanPicker({
               ? t("İlk ödemeden")
               : t("{count} aydan", { count: off.months ?? "" })}{" "}
             {t("sonra {price} / {per}", { price: formatKurus(full), per })}
+          </dd>
+        )}
+        {method === "transfer" && discount && !order && (
+          <dd>
+            {t("İndiriminiz havale tutarında düşülür; kesin tutar banka bilgileriyle görünür.")}
           </dd>
         )}
         <dd>{t("Türkiye’de vergiler dahil")}</dd>
@@ -271,217 +369,310 @@ export function PlanPicker({
     );
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem] xl:grid-rows-[auto_1fr]">
-      <section aria-labelledby="packages" className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="packages" className="font-heading text-xl font-semibold tracking-[-0.015em]">
-            {t("Ekibinize uyan paketi seçin")}
-          </h2>
-          <div
-            role="radiogroup"
-            aria-label={t("Ödeme dönemi")}
-            className="inline-flex w-fit rounded-full border border-border bg-card p-1"
-          >
-            {(["month", "year"] as const).map((i) => (
-              <button
-                key={i}
-                type="button"
-                role="radio"
-                aria-checked={interval === i}
-                onClick={() => setInterval(i)}
-                className={cn(
-                  "flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors",
-                  focusRing,
-                  interval === i
-                    ? "bg-background text-foreground shadow-(--shadow-control)"
-                    : "text-foreground-muted hover:text-foreground",
-                )}
-              >
-                {i === "month" ? t("Aylık") : t("Yıllık")}
-                {i === "year" && bestOff > 0 && (
-                  <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
-                    {plans.length > 1
-                      ? t("%{x} varan indirim", { x: bestOff.toLocaleString("tr-TR") })
-                      : t("%{x} indirim", { x: bestOff.toLocaleString("tr-TR") })}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div
-          role="radiogroup"
-          aria-label={t("Paket")}
-          className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]"
-        >
-          {plans.map((p) => (
-            <PlanOption
-              key={p.id}
-              plan={p}
-              interval={interval}
-              count={valid ? Math.max(count, p.minSeats) : Math.max(staff, p.minSeats)}
-              selected={p.id === planId}
-              onSelect={() => {
-                setPlanId(p.id);
-                if (Number(seats) < p.minSeats) setSeats(String(p.minSeats));
-              }}
-            />
-          ))}
-        </div>
-        <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
-          <span className="font-medium text-foreground">{t("Her pakette:")} </span>
-          {CORE_FEATURES.map((f) => t(f)).join(", ")}
-        </p>
-      </section>
-
-      <Block
-        title={t("Siparişiniz")}
-        note={
-          interval === "month"
-            ? t("{name}, aylık ödeme", { name: plan.name })
-            : t("{name}, yıllık ödeme", { name: plan.name })
-        }
-        icon={CreditCard}
-        className="xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1"
-        bodyClassName={blockBodyClass}
-      >
-        <Field
-          label={t("Çalışan sayısı")}
-          error={errors.seats}
-          hint={t("Şu an {staff} personeliniz var. Yeni alımlar için fazlasını seçebilirsiniz.", {
-            staff,
-          })}
-        >
-          {(p) => (
-            <span className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                aria-label={t("Bir kişi azalt")}
-                disabled={!valid || count <= minSeats}
-                onClick={() => setSeats(String(count - 1))}
-              >
-                <Minus />
-              </Button>
-              <Input
-                {...p}
-                type="number"
-                min={minSeats}
-                inputMode="numeric"
-                value={seats}
-                onChange={(e) => setSeats(e.target.value)}
-                className="text-center font-semibold tabular-nums"
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                aria-label={t("Bir kişi artır")}
-                onClick={() => setSeats(String((valid ? count : minSeats) + 1))}
-              >
-                <Plus />
-              </Button>
-            </span>
-          )}
-        </Field>
-        <Field
-          label={t("Fatura e-postası")}
-          error={errors.billingEmail}
-          hint={t("Birden fazla firmanız varsa her biri için ayrı adres kullanın.")}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              type="email"
-              autoComplete="email"
-              value={billingEmail}
-              onChange={(e) => setBillingEmail(e.target.value)}
-            />
-          )}
-        </Field>
-        {coupon && !off && (
-          <p className="flex items-start gap-2.5 rounded-control bg-surface-muted px-3.5 py-3 text-sm">
-            <Tag aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span className="min-w-0 [overflow-wrap:anywhere]">
-              {rich("{name} ({value}) yalnızca aylık ödemede geçerli.", {
-                name: <span className="font-medium">{coupon.name}</span>,
-                value: couponText(coupon),
-              })}
-            </span>
-          </p>
-        )}
-        {sums}
-        {valid && saved > 0 && !coupon && (
-          <p
-            role="status"
-            className="rounded-control bg-success/10 px-3.5 py-2.5 text-[0.8125rem] font-medium text-success"
-          >
-            {interval === "year"
-              ? t("Aylık ödemeye göre yılda {x} daha az ödersiniz.", { x: formatKurus(saved) })
-              : t("Yıllık ödeseniz yılda {x} daha az ödersiniz.", { x: formatKurus(saved) })}
-          </p>
-        )}
-        <div className="flex flex-col gap-1">
-          <div className="flex items-start gap-3">
-            <Checkbox
-              id="accept-terms"
-              checked={accepted}
-              onCheckedChange={(v) => setAccepted(v === true)}
-              aria-invalid={Boolean(errors.accepted)}
-              aria-describedby={errors.accepted ? "accept-terms-error" : undefined}
-              className="mt-0.5"
-            />
-            <label htmlFor="accept-terms" className="text-[0.8125rem] leading-normal">
-              {rich("{terms}’ni, {delivery}’nı okudum ve kabul ediyorum.", {
-                terms: (
-                  <LegalLink slug="mesafeli-satis-sozlesmesi">
-                    {t("Ön bilgilendirmeyi ve Mesafeli Satış Sözleşmesi")}
-                  </LegalLink>
-                ),
-                delivery: (
-                  <LegalLink slug="teslimat-iade">{t("Teslimat ve İade Koşulları")}</LegalLink>
-                ),
-              })}
-            </label>
-          </div>
-          {errors.accepted && (
-            <p
-              id="accept-terms-error"
-              className="pl-[1.875rem] text-[0.8125rem] font-medium text-danger"
-            >
-              {errors.accepted}
-            </p>
-          )}
-        </div>
-        {alert && <Alert>{alert}</Alert>}
-        <Button size="lg" className="w-full" disabled={busy} onClick={() => void pay()}>
-          {busy ? t("Ödeme formu hazırlanıyor…") : t("Ödemeye geç")}
-        </Button>
-        <p className="text-xs leading-relaxed text-foreground-muted">
-          {t(
-            "Ödeme formunda siparişi onaylamanız ödeme yükümlülüğü doğurur. Abonelik, iptal edilene kadar her {per} sonunda yenilenir.",
-            { per },
-          )}
-        </p>
-        <Promises />
-      </Block>
-
-      <div className="flex min-w-0 flex-col gap-5">
-        {plans.length > 1 ? (
-          <Compare plans={plans} chosen={planId} />
-        ) : (
-          <Block
-            title={t("{name} paketinde neler var", { name: plan.name })}
+    <>
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0">
+          <Step
+            no={1}
             icon={Layers}
-            bodyClassName={blockBodyClass}
+            title={t("Paket ve kişi sayısı")}
+            note={t("Ekibinize uyanı seçin.")}
           >
-            <PlanContents plan={plan} />
-          </Block>
-        )}
-        <Questions slug={slug} />
+            <div role="radiogroup" aria-label={t("Ödeme dönemi")} className="flex flex-wrap gap-2">
+              {(method === "card" ? [1, 12] : TRANSFER_MONTHS).map((m) => (
+                <Button
+                  key={m}
+                  size="sm"
+                  role="radio"
+                  aria-checked={paidMonths === m}
+                  variant={paidMonths === m ? "primary" : "secondary"}
+                  onClick={() => setMonths(m)}
+                >
+                  {m === 12
+                    ? t("Yıllık")
+                    : m === 1 && method === "card"
+                      ? t("Aylık")
+                      : t("{count} ay", { count: m })}
+                  {m === 12 && bestOff > 0 && (
+                    <Badge tone="success">
+                      {plans.length > 1
+                        ? t("%{x} varan indirim", { x: bestOff.toLocaleString("tr-TR") })
+                        : t("%{x} indirim", { x: bestOff.toLocaleString("tr-TR") })}
+                    </Badge>
+                  )}
+                </Button>
+              ))}
+            </div>
+            <div
+              role="radiogroup"
+              aria-label={t("Paket")}
+              className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))]"
+            >
+              {plans.map((p, i) => (
+                <PlanOption
+                  key={p.id}
+                  plan={p}
+                  icon={PLAN_ICONS[i % PLAN_ICONS.length]!}
+                  interval={interval}
+                  count={valid ? Math.max(count, p.minSeats) : Math.max(staff, p.minSeats)}
+                  selected={p.id === planId}
+                  onSelect={() => {
+                    setPlanId(p.id);
+                    if (Number(seats) < p.minSeats) setSeats(String(p.minSeats));
+                  }}
+                />
+              ))}
+            </div>
+            <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
+              <span className="font-medium text-foreground">{t("Her pakette:")} </span>
+              {CORE_FEATURES.map((f) => t(f)).join(", ")}
+            </p>
+            <div className="flex flex-wrap items-center gap-5 rounded-card border-2 border-border p-4">
+              <IconTile icon={Users} tone="accent" size="md" />
+              <div className="min-w-0 flex-1 basis-56">
+                <p className="font-heading font-semibold">{t("Kaç kişilik?")}</p>
+                <p className="text-sm text-foreground-muted">
+                  {t("Ekibinizde {count} kişi var, altına inilemez. İşten ayrılanlar sayılmaz.", {
+                    count: staff,
+                  })}
+                </p>
+                {(errors.seats ?? seatError) && (
+                  <p role="alert" className="flex items-center gap-2 text-sm text-danger">
+                    <TriangleAlert aria-hidden className="size-4 shrink-0" />
+                    {errors.seats ?? seatError}
+                  </p>
+                )}
+                <AvatarStack people={people} max={5} className="mt-2" />
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label={t("Bir kişi azalt")}
+                  disabled={!valid || count <= minSeats}
+                  onClick={() => setSeats(String(count - 1))}
+                >
+                  <Minus />
+                </Button>
+                <Input
+                  aria-label={t("Çalışan sayısı")}
+                  type="number"
+                  min={minSeats}
+                  inputMode="numeric"
+                  value={seats}
+                  aria-invalid={Boolean(seatError)}
+                  onChange={(e) => {
+                    setSeats(e.target.value);
+                    setErrors({});
+                  }}
+                  className="w-24 text-center font-semibold tabular-nums"
+                />
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label={t("Bir kişi artır")}
+                  onClick={() => setSeats(String(valid ? Math.max(count + 1, minSeats) : minSeats))}
+                >
+                  <Plus />
+                </Button>
+              </div>
+            </div>
+          </Step>
+
+          <Step
+            no={2}
+            icon={FileText}
+            title={t("Fatura bilgileri")}
+            note={t("Faturanız belirttiğiniz e-posta adresine iletilir.")}
+          >
+            <InvoiceStep
+              tenantId={tenantId}
+              email={email}
+              info={transfer.invoice}
+              problems={transfer.problems}
+              editing={invoiceOpen}
+              onEditing={setEditing}
+              onSaved={onReload}
+            />
+          </Step>
+
+          <Step
+            no={3}
+            icon={CreditCard}
+            title={t("Ödeme yöntemi")}
+            note={bank ? t("İkisi de aynı paketi açar.") : t("Kartla güvenli ödeme.")}
+          >
+            <div
+              role="radiogroup"
+              aria-label={t("Ödeme yöntemi")}
+              className="grid gap-3 md:grid-cols-2"
+            >
+              <Choice
+                checked={method === "card"}
+                disabled={!cardAllowed}
+                onSelect={() => setMethod("card")}
+                icon={CreditCard}
+                title={t("Kredi / banka kartı")}
+              >
+                <span className="text-sm text-foreground-muted">
+                  {cardAllowed
+                    ? t("Anında açılır, kendiliğinden yenilenir.")
+                    : t("Ödenmiş döneminizin bitmesine 14 günden az kalınca seçilebilir.")}
+                </span>
+              </Choice>
+              {bank && (
+                <Choice
+                  checked={method === "transfer"}
+                  onSelect={() => setMethod("transfer")}
+                  icon={BankIcon}
+                  title={t("Havale / EFT / FAST")}
+                >
+                  <span className="text-sm text-foreground-muted">
+                    {t("Dekontla bildirirsiniz, onaylanınca açılır.")}
+                  </span>
+                </Choice>
+              )}
+            </div>
+          </Step>
+
+          {method === "transfer" ? (
+            <Step
+              no={4}
+              icon={BankIcon}
+              title={t("Havaleyi gönderin ve bildirin")}
+              note={t("Açıklamaya yalnızca referans kodunu yazmanız yeterli.")}
+              last
+            >
+              <TransferPay
+                transfer={transfer}
+                planId={planId}
+                months={paidMonths}
+                seats={count}
+                blocked={seatError ?? invoiceError}
+                terms={terms}
+                order={order}
+                onOrder={(o) => setMade({ key, order: o })}
+                onReport={() => order && onReport(order)}
+              />
+            </Step>
+          ) : (
+            <Step
+              no={4}
+              icon={Send}
+              title={t("Kartla ödeyin")}
+              note={t("Ödeme formu bu sayfada açılır.")}
+              last
+            >
+              <div className="flex flex-col items-center gap-3 rounded-card border-2 border-dashed border-border p-8 text-center">
+                <Illustration name="form" className="w-44" />
+                <div className="flex items-start gap-3 text-left">
+                  <Checkbox
+                    id="accept-terms"
+                    checked={accepted}
+                    onCheckedChange={(v) => setAccepted(v === true)}
+                    aria-invalid={Boolean(errors.accepted)}
+                    aria-describedby={errors.accepted ? "accept-terms-error" : undefined}
+                    className="mt-0.5"
+                  />
+                  <label htmlFor="accept-terms" className="text-sm leading-normal">
+                    {terms}
+                  </label>
+                </div>
+                {errors.accepted && (
+                  <p id="accept-terms-error" className="text-sm font-medium text-danger">
+                    {errors.accepted}
+                  </p>
+                )}
+                {(seatError ?? invoiceError) && (
+                  <p className="text-sm text-danger">{seatError ?? invoiceError}</p>
+                )}
+                {alert && <Alert>{alert}</Alert>}
+                <Button
+                  size="lg"
+                  disabled={!cardAllowed || busy || Boolean(seatError ?? invoiceError)}
+                  onClick={() => void pay()}
+                >
+                  <CreditCard />
+                  {busy ? t("Ödeme formu hazırlanıyor…") : t("Ödemeye geç")}
+                </Button>
+                <p className="max-w-md text-xs leading-relaxed text-foreground-muted">
+                  {t(
+                    "Ödeme formunda siparişi onaylamanız ödeme yükümlülüğü doğurur. Abonelik, iptal edilene kadar her {per} sonunda yenilenir.",
+                    { per },
+                  )}
+                </p>
+              </div>
+              <Promises />
+            </Step>
+          )}
+        </div>
+
+        <aside className="overflow-hidden rounded-shell bg-surface-muted xl:sticky xl:top-6">
+          <div className="flex items-center gap-3 border-b-2 border-background px-5 py-4">
+            <IconTile icon={MODULE_ICONS.talepler} tone="accent" size="md" />
+            <h2 className="font-heading font-semibold">{t("Siparişiniz")}</h2>
+          </div>
+          <ul className="flex flex-col gap-3 px-5 py-4 text-sm">
+            {(
+              [
+                [Layers, t("{name} paketi", { name: plan.name })],
+                [Users, t("{count} kişi", { count: valid ? count : minSeats })],
+                [
+                  CalendarCheck,
+                  paidMonths === 12 ? t("1 yıl") : t("{count} ay", { count: paidMonths }),
+                ],
+                [
+                  method === "card" ? CreditCard : BankIcon,
+                  method === "card" ? t("Kartla") : t("Havaleyle"),
+                ],
+              ] as [AnimatedIcon, string][]
+            ).map(([Icon, text], i) => (
+              <li key={i} className="flex items-center gap-3">
+                <Icon aria-hidden className="size-4 text-primary" />
+                {text}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-col gap-3 border-t-2 border-dashed border-border px-5 py-4">
+            {coupon && method === "card" && !off && (
+              <p className="flex items-start gap-2.5 text-sm">
+                <Tag aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {rich("{name} ({value}) yalnızca aylık ödemede geçerli.", {
+                    name: <span className="font-medium">{coupon.name}</span>,
+                    value: couponText(coupon),
+                  })}
+                </span>
+              </p>
+            )}
+            {sums}
+            {valid && saved > 0 && !coupon && !discount && (
+              <p
+                role="status"
+                className="rounded-control bg-success/10 px-3.5 py-2.5 text-[0.8125rem] font-medium text-success"
+              >
+                {interval === "year"
+                  ? t("Aylık ödemeye göre yılda {x} daha az ödersiniz.", { x: formatKurus(saved) })
+                  : t("Yıllık ödeseniz yılda {x} daha az ödersiniz.", { x: formatKurus(saved) })}
+              </p>
+            )}
+          </div>
+        </aside>
       </div>
-    </div>
+
+      {plans.length > 1 ? (
+        <Compare plans={plans} chosen={planId} />
+      ) : (
+        <Block
+          title={t("{name} paketinde neler var", { name: plan.name })}
+          icon={Layers}
+          bodyClassName={blockBodyClass}
+        >
+          <PlanContents plan={plan} />
+        </Block>
+      )}
+      <Questions slug={slug} />
+    </>
   );
 }
 
@@ -517,12 +708,14 @@ function Promises() {
 
 function PlanOption({
   plan,
+  icon,
   interval,
   count,
   selected,
   onSelect,
 }: {
   plan: Plan;
+  icon: AnimatedIcon;
   interval: Interval;
   count: number;
   selected: boolean;
@@ -541,15 +734,14 @@ function PlanOption({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "flex min-w-0 flex-col gap-5 rounded-shell border p-5 text-left transition-[border-color,box-shadow,background-color] sm:p-6",
+        "flex min-w-0 flex-col gap-4 rounded-card border-2 p-4 text-left transition-[border-color,background-color]",
         focusRing,
-        selected
-          ? "border-primary bg-background shadow-shell ring-1 ring-primary"
-          : "border-border bg-card hover:border-border-strong/60",
+        selected ? "border-primary bg-primary/5" : "border-border hover:border-border-strong/60",
       )}
     >
-      <span className="flex w-full items-start justify-between gap-3">
-        <span className="flex min-w-0 flex-col gap-1">
+      <span className="flex w-full items-start gap-3">
+        <IconTile icon={icon} tone={selected ? "accent" : "neutral"} size="md" />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-heading text-lg leading-tight font-semibold [overflow-wrap:anywhere]">
               {plan.name}
@@ -588,7 +780,7 @@ function PlanOption({
           </span>
         </span>
       </span>
-      <span className="flex flex-col gap-2 border-t border-border/70 pt-4">
+      <span className="flex flex-col gap-2 border-t-2 border-border pt-3">
         {lines.map((l) => (
           <span key={l} className="flex gap-2.5 text-sm">
             <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2.5} />
@@ -733,20 +925,26 @@ function Questions({ slug }: { slug: string }) {
       }
       bodyClassName="px-4 py-1 sm:px-5"
     >
-      {QUESTIONS.map(({ q, a }) => (
-        <details key={q} className="group border-border/70 not-last:border-b">
-          <summary
-            className={cn(
-              "flex cursor-pointer list-none items-center justify-between gap-4 rounded-control py-3.5 text-sm font-medium [&::-webkit-details-marker]:hidden",
-              focusRing,
-            )}
-          >
-            {q}
-            <ChevronDown className="size-4 shrink-0 text-foreground-muted transition-transform group-open:rotate-180" />
-          </summary>
-          <p className="max-w-prose pb-4 text-sm leading-relaxed text-foreground-muted">{a}</p>
-        </details>
-      ))}
+      <Accordion.Root type="multiple">
+        {QUESTIONS.map(({ q, a }) => (
+          <Accordion.Item key={q} value={q} className="border-border/70 not-last:border-b">
+            <Accordion.Header>
+              <Accordion.Trigger
+                className={cn(
+                  "group flex w-full items-center justify-between gap-4 rounded-control py-3.5 text-left text-sm font-medium",
+                  focusRing,
+                )}
+              >
+                {q}
+                <ChevronDown className="size-4 shrink-0 text-foreground-muted transition-transform group-data-[state=open]:rotate-180" />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Content>
+              <p className="max-w-prose pb-4 text-sm leading-relaxed text-foreground-muted">{a}</p>
+            </Accordion.Content>
+          </Accordion.Item>
+        ))}
+      </Accordion.Root>
     </Block>
   );
 }

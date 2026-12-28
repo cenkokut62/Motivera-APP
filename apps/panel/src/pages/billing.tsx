@@ -11,8 +11,6 @@ import {
   Block,
   Button,
   ConfirmDialog,
-  Fact,
-  Facts,
   Field,
   Input,
   OverviewSkeleton,
@@ -22,14 +20,23 @@ import {
   toast,
 } from "@motivera/ui";
 import { CalendarClock, CreditCard, ShieldCheck, Tag, Users } from "@motivera/ui/icons";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { BFF_URL, supabase } from "../lib/supabase";
-import { type Coupon, ERRORS, type Plan, dateFmt, post } from "./billing-parts";
+import {
+  type Coupon,
+  ERRORS,
+  type Plan,
+  type Transfer,
+  dateFmt,
+  post,
+  waitingNotice,
+} from "./billing-parts";
+import { BankIcon, NoticeDialog, PendingNotice, TransferHistory } from "./billing-transfer";
+import { Band } from "./billing-ui";
 import { PlanPicker } from "./plan-picker";
 import { SalesHero } from "./sales-hero";
-import { type SeatUsage, loadSeatUsage } from "./seat-note";
 
 interface Subscription {
   /** transfer: HQ enters what arrives at the bank. */
@@ -55,14 +62,24 @@ export function BillingPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [sub, setSub] = useState<Subscription | null | undefined>();
   const [coupon, setCoupon] = useState<Coupon | null>(null);
-  const [usage, setUsage] = useState<SeatUsage | null>(null);
+  const [transfer, setTransfer] = useState<Transfer | null>(null);
+  const [report, setReport] = useState<{ id: string; code: string; amount: number } | null>(null);
   const [failed, setFailed] = useState(false);
+
+  const loadTransfer = useCallback(async () => {
+    const { data, error } = await supabase.rpc("my_transfer", { p_tenant_id: panel.tenantId });
+    if (error) return setFailed(true);
+    setTransfer(data as Transfer);
+  }, [panel.tenantId]);
+  useEffect(() => {
+    if (panel.isOwner) void loadTransfer();
+  }, [panel.isOwner, loadTransfer, panel.revision]);
 
   useEffect(() => {
     if (!panel.isOwner) return;
     let cancelled = false;
     void (async () => {
-      const [p, s, k, u] = await Promise.all([
+      const [p, s, k] = await Promise.all([
         // "*": this page must also open in the minutes between a deploy and its migration.
         supabase.from("plans").select("*").order("monthly_price"),
         supabase
@@ -73,12 +90,10 @@ export function BillingPage() {
           .eq("tenant_id", panel.tenantId)
           .maybeSingle(),
         supabase.rpc("my_coupon", { p_tenant_id: panel.tenantId }),
-        loadSeatUsage(panel.tenantId),
       ]);
       if (cancelled) return;
-      if (p.error || s.error || k.error || u.error) return setFailed(true);
+      if (p.error || s.error || k.error) return setFailed(true);
       setCoupon(k.data as Coupon | null);
-      setUsage(u.data as SeatUsage | null);
       setPlans(
         ((p.data ?? []) as PlanRecord[])
           .map(planFromRecord)
@@ -134,6 +149,9 @@ export function BillingPage() {
       new Date(sub.periodEnd).getTime() - Date.now() < 14 * 86_400_000);
   // Paid, and the webhook has not arrived: no second payment on a running transfer.
   const paid = params.get("odeme") === "tamam" && (!live || canSwitch);
+  // A transfer can also renew early: the new period starts where the paid one ends.
+  const byBank = Boolean(transfer?.banks.length) && live && sub.provider === "transfer";
+  const waiting = transfer && waitingNotice(transfer.notices);
   return (
     <Page
       title={t("Abonelik")}
@@ -149,31 +167,71 @@ export function BillingPage() {
         </Alert>
       )}
       {failed && <Alert title={t("Abonelik bilgisi yüklenemedi")}>{t("Sayfayı yenileyin.")}</Alert>}
-      {!failed && (sub === undefined || !plans) && <OverviewSkeleton />}
-      {sub === null && !paid && <SalesHero panel={panel} staff={usage?.staff ?? 1} />}
+      {!failed && (sub === undefined || !plans || !transfer) && <OverviewSkeleton />}
+      {sub === null && !paid && <SalesHero panel={panel} staff={transfer?.staff ?? 1} />}
       {sub &&
         (sub.provider === "transfer" ? (
-          <TransferSubscription sub={sub} coupon={coupon} staff={usage?.staff ?? 1} />
+          <TransferSubscription
+            sub={sub}
+            coupon={coupon}
+            staff={transfer?.staff ?? 1}
+            selfService={Boolean(transfer?.banks.length)}
+          />
         ) : (
-          <CurrentSubscription sub={sub} coupon={coupon} staff={usage?.staff ?? 1} />
+          <CurrentSubscription sub={sub} coupon={coupon} staff={transfer?.staff ?? 1} />
         ))}
-      {canSwitch && !paid && (
+      {waiting && <PendingNotice notice={waiting} />}
+      {canSwitch && !paid && !waiting && (
         <Alert tone="info" title={t("Kartla da ödeyebilirsiniz")}>
           {t(
             "Kart aboneliği ödediğiniz gün başlar ve havale aboneliğinizin yerine geçer. Havaleyle ödediğiniz dönemden kalan günler karta aktarılmaz.",
           )}
         </Alert>
       )}
-      {sub !== undefined && (!live || canSwitch) && !(canSwitch && paid) && plans && (
-        <PlanPicker
-          plans={plans}
-          staff={usage?.staff ?? 1}
-          seats={canSwitch ? sub.seats : undefined}
-          // Same rule as public.checkout_coupon: months partly used on transfers do not move to the card.
-          coupon={
-            coupon && (coupon.state === "waiting" || coupon.duration === "forever") ? coupon : null
+      {sub !== undefined &&
+        (!live || canSwitch || byBank) &&
+        !(canSwitch && paid) &&
+        !waiting &&
+        plans &&
+        transfer && (
+          <PlanPicker
+            plans={plans}
+            staff={transfer.staff}
+            seats={live ? sub.seats : undefined}
+            // Same rule as public.checkout_coupon: months partly used on transfers do not move to the card.
+            coupon={
+              coupon && (coupon.state === "waiting" || coupon.duration === "forever")
+                ? coupon
+                : null
+            }
+            discount={coupon}
+            transfer={transfer}
+            cardAllowed={!live || Boolean(canSwitch)}
+            onReload={loadTransfer}
+            onReport={setReport}
+            onPaid={() => setParams({ odeme: "tamam" })}
+          />
+        )}
+      {transfer && (
+        <TransferHistory
+          notices={transfer.notices}
+          // The receipt cannot be deleted once uploaded: no retry that the server would refuse.
+          onRetry={
+            transfer.card_running || transfer.blocked || transfer.problems.length
+              ? undefined
+              : (n) => setReport({ id: n.order_id, code: n.code, amount: n.expected })
           }
-          onPaid={() => setParams({ odeme: "tamam" })}
+        />
+      )}
+      {report && (
+        <NoticeDialog
+          order={report}
+          sender={transfer?.invoice?.legal_name ?? panel.tenantName}
+          onClose={() => setReport(null)}
+          onSent={() => {
+            setReport(null);
+            void loadTransfer();
+          }}
         />
       )}
     </Page>
@@ -200,67 +258,66 @@ function CouponNote({ coupon: c }: { coupon: Coupon }) {
   );
 }
 
-function SubscriptionFacts({ sub, staff }: { sub: Subscription; staff: number }) {
+function SubscriptionBand({ sub, staff }: { sub: Subscription; staff: number }) {
   const s = SUBSCRIPTION_STATUS[sub.status] ?? { label: sub.status, tone: "neutral" as const };
   const ended = ENDED.includes(sub.status);
+  const card = sub.provider === "polar";
   const end = sub.periodEnd ? dateFmt.format(new Date(sub.periodEnd)) : t("Belli değil");
   return (
-    <Facts label={t("Aboneliğiniz")}>
-      <Fact
-        icon={CreditCard}
-        label={t("Paket")}
-        value={sub.planName}
-        note={
-          sub.interval === "month"
-            ? sub.provider === "polar"
-              ? t("Aylık ödeme, kartla")
-              : t("Aylık ödeme, havaleyle")
-            : sub.provider === "polar"
-              ? t("Yıllık ödeme, kartla")
-              : t("Yıllık ödeme, havaleyle")
-        }
-      />
-      <Fact
-        icon={ShieldCheck}
-        tone={s.tone === "accent" ? "neutral" : s.tone}
-        label={t("Durum")}
-        value={t(s.label)}
-        note={
-          ended
+    <Band
+      art={card ? "clear" : "day"}
+      title={t("{name} paketi", { name: sub.planName })}
+      note={
+        sub.interval === "month"
+          ? card
+            ? t("Aylık ödeme, kartla")
+            : t("Aylık ödeme, havaleyle")
+          : card
+            ? t("Yıllık ödeme, kartla")
+            : t("Yıllık ödeme, havaleyle")
+      }
+      facts={[
+        {
+          icon: ShieldCheck,
+          label: t("Durum"),
+          value: t(s.label),
+          note: ended
             ? t("Devam etmek için paket seçin")
             : sub.status === "active" && !sub.cancelAtPeriodEnd
               ? t("Ekibinizin erişimi açık")
-              : t("Ayrıntı aşağıda")
-        }
-      />
-      <Fact
-        icon={Users}
-        label={t("Kişi")}
-        value={`${staff} / ${sub.seats}`}
-        note={t("{staff} personel, {seats} kişilik abonelik", { staff, seats: sub.seats })}
-        part={Math.min(1, staff / sub.seats)}
-      />
-      <Fact
-        icon={CalendarClock}
-        label={
-          ended || sub.cancelAtPeriodEnd
-            ? t("Bitiş", undefined, "period end")
-            : sub.provider === "polar"
-              ? t("Sonraki ödeme")
-              : t("Ödenmiş dönem")
-        }
-        value={end}
-        note={
-          ended
+              : t("Ayrıntı aşağıda"),
+        },
+        {
+          icon: CalendarClock,
+          label:
+            ended || sub.cancelAtPeriodEnd
+              ? t("Bitiş", undefined, "period end")
+              : card
+                ? t("Sonraki ödeme")
+                : t("Ödenmiş dönem"),
+          value: end,
+          note: ended
             ? t("Dönem bitti")
             : sub.cancelAtPeriodEnd
               ? t("Yenilenmeyecek")
-              : sub.provider === "polar"
+              : card
                 ? t("Kendiliğinden yenilenir")
-                : t("Dönemin son günü")
-        }
-      />
-    </Facts>
+                : t("Dönemin son günü"),
+        },
+        {
+          icon: Users,
+          label: t("Kişi"),
+          value: `${staff} / ${sub.seats}`,
+          note: t("{staff} personel, {seats} kişilik abonelik", { staff, seats: sub.seats }),
+        },
+        {
+          icon: card ? CreditCard : BankIcon,
+          label: t("Ödeme yöntemi"),
+          value: card ? t("Kart") : t("Havale"),
+          note: card ? t("Kendiliğinden yenilenir") : t("Dönem bitmeden e-postayla hatırlatılır"),
+        },
+      ]}
+    />
   );
 }
 
@@ -269,15 +326,18 @@ function TransferSubscription({
   sub,
   coupon,
   staff,
+  selfService,
 }: {
   sub: Subscription;
   coupon: Coupon | null;
   staff: number;
+  /** The owner can order and report a transfer on this page. */
+  selfService: boolean;
 }) {
   const end = sub.periodEnd && dateFmt.format(new Date(sub.periodEnd));
   return (
     <>
-      <SubscriptionFacts sub={sub} staff={staff} />
+      <SubscriptionBand sub={sub} staff={staff} />
       <Block
         title={t("Ödeme")}
         icon={CreditCard}
@@ -312,9 +372,11 @@ function TransferSubscription({
         )}
         {coupon && !ENDED.includes(sub.status) && <CouponNote coupon={coupon} />}
         <p className="text-[0.8125rem] text-foreground-muted">
-          {t(
-            "Yeni dönemin ücretini havaleyle gönderdiğinizde Motivera ekibi işler, dönem kendiliğinden uzar. Sorularınız için Destek bölümünden yazabilirsiniz.",
-          )}
+          {selfService
+            ? t("Yeni dönem için aşağıdan sipariş oluşturup ödemenizi bildirin.")
+            : t(
+                "Yeni dönemin ücretini havaleyle gönderdiğinizde Motivera ekibi işler, dönem kendiliğinden uzar. Sorularınız için Destek bölümünden yazabilirsiniz.",
+              )}
         </p>
       </Block>
     </>
@@ -352,11 +414,11 @@ function CurrentSubscription({
 
   return (
     <>
-      <SubscriptionFacts sub={sub} staff={staff} />
+      <SubscriptionBand sub={sub} staff={staff} />
       <Block
         title={t("Kişi sayısı ve ödeme")}
         icon={CreditCard}
-        note={t("Kart bilgisi, faturalar ve iptal Polar sayfasında yönetilir.")}
+        note={t("Kart bilgisi, faturalar ve iptal “Aboneliği yönet” bölümündedir.")}
         bodyClassName={blockBodyClass}
       >
         {sub.periodEnd && sub.cancelAtPeriodEnd && !ENDED.includes(sub.status) && (
