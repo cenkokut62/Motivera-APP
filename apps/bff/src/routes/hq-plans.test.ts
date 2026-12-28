@@ -43,6 +43,7 @@ function setup(overrides: Partial<PlansBackend> = {}, polarOverrides: Partial<Po
     createCheckout: vi.fn(),
     portalUrl: vi.fn(),
     updateSeats: vi.fn(),
+    period: vi.fn(),
     seatPrice: vi.fn(),
     cardBilling: vi.fn(),
     recentOrders: vi.fn(),

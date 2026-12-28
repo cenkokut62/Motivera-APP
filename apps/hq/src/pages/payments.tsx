@@ -58,6 +58,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { Chip, type Kind, LedgerList, Overview, useLedger } from "./payments-ledger";
+import { AccountingExport } from "./payments-export";
 import { RefundDialog, Refunds } from "./refunds";
 import { Statement } from "./payments-statement";
 import { bffPost, fieldErrors, supabase } from "../lib/supabase";
@@ -142,6 +143,9 @@ const ERRORS: Record<string, string> = {
   "invalid transfer":
     "Ödeme kaydedilemedi: paket artık yok ya da ödeme tarihi bir yıldan eski. Firma sayfasından elle girin.",
   iban: "IBAN geçerli değil.",
+  exists: "Bu IBAN zaten kayıtlı ya da onay bekliyor.",
+  own: "Kendi isteğinizi onaylayamazsınız.",
+  handled: "Bu istek bu arada değişti. Sayfayı yenileyin.",
 };
 const errorText = (code?: string) =>
   ERRORS[code ?? ""] ?? "İşlem yapılamadı. Biraz sonra tekrar deneyin.";
@@ -195,13 +199,15 @@ function Line({
 export function PaymentsPage() {
   const hq = useHq();
   const billing = hq.permissions.has("hq.billing.manage") && hq.permissions.has("hq.tenants.view");
-  const banks = hq.permissions.has("hq.bank.manage");
+  const banks = hq.permissions.has("hq.bank.manage") || hq.permissions.has("hq.bank.approve");
   const refunds =
     hq.permissions.has("hq.tenants.view") &&
     (hq.permissions.has("hq.refunds.open") || hq.permissions.has("hq.refunds.approve"));
   const statements =
     hq.permissions.has("hq.bank.statements") && hq.permissions.has("hq.tenants.view");
-  if (!billing && !banks && !refunds && !statements)
+  const exports =
+    hq.permissions.has("hq.accounting.export") && hq.permissions.has("hq.tenants.view");
+  if (!billing && !banks && !refunds && !statements && !exports)
     return (
       <Page title="Ödemeler">
         <p className="text-sm text-foreground-muted">Ödemeleri görme yetkiniz yok.</p>
@@ -215,11 +221,21 @@ export function PaymentsPage() {
       {billing ? (
         <Billing refunds={refunds} statements={statements} />
       ) : (
-        <Tabs defaultValue={statements ? "statement" : refunds ? "refunds" : "accounts"}>
+        <Tabs
+          defaultValue={
+            statements ? "statement" : refunds ? "refunds" : banks ? "accounts" : "export"
+          }
+        >
           <TabsList>
             {statements && <StatementTab />}
             {refunds && <RefundsTab />}
             {banks && <AccountsTab />}
+            {exports && (
+              <TabsTrigger value="export">
+                <FileText />
+                Muhasebe dökümü
+              </TabsTrigger>
+            )}
           </TabsList>
           {statements && (
             <TabsContent value="statement" className="pt-5">
@@ -229,6 +245,11 @@ export function PaymentsPage() {
           {refunds && (
             <TabsContent value="refunds" className="pt-5">
               <Refunds />
+            </TabsContent>
+          )}
+          {exports && (
+            <TabsContent value="export" className="pt-5">
+              <AccountingExport />
             </TabsContent>
           )}
           {banks && (
@@ -272,6 +293,7 @@ const LEDGER_FILTERS: [Kind | "notices" | undefined, string][] = [
 
 /** The tabs of who may see billing: overview and ledger read the same data. */
 function Billing({ refunds, statements }: { refunds: boolean; statements: boolean }) {
+  const exports = useHq().permissions.has("hq.accounting.export");
   const ledger = useLedger();
   const [tab, setTab] = useState("overview");
   const [kind, setKind] = useState<Kind | "notices">();
@@ -314,12 +336,15 @@ function Billing({ refunds, statements }: { refunds: boolean; statements: boolea
         />
       </TabsContent>
       <TabsContent value="ledger" className="flex flex-col gap-5 pt-5">
-        <div role="radiogroup" aria-label="Süzgeç" className="flex flex-wrap gap-2">
-          {LEDGER_FILTERS.map(([v, text]) => (
-            <Chip key={text} on={v === kind} onClick={() => filterBy(v)}>
-              {text}
-            </Chip>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="radiogroup" aria-label="Süzgeç" className="flex flex-wrap gap-2">
+            {LEDGER_FILTERS.map(([v, text]) => (
+              <Chip key={text} on={v === kind} onClick={() => filterBy(v)}>
+                {text}
+              </Chip>
+            ))}
+          </div>
+          {exports && <AccountingExport />}
         </div>
         {kind === "notices" ? (
           <Notices key={start?.id} start={start} />
@@ -858,18 +883,35 @@ interface Account {
 const short = (name: string) => Object.values(BANKS).find((b) => b.name === name)?.short;
 const bankOptions = Object.values(BANKS).map((b) => ({ value: b.name, label: b.name }));
 
+interface Change {
+  id: string;
+  account_id: string | null;
+  iban: string;
+  bank_name: string;
+  holder: string;
+  requested_by: string | null;
+  can_approve: boolean;
+}
+
 function Accounts() {
   const { permissions, revision } = useHq();
   const manage = permissions.has("hq.bank.manage");
   const [accounts, setAccounts] = useState<Account[]>();
   const [failed, setFailed] = useState(false);
   const [edit, setEdit] = useState<BankAccountInput>();
+  const [changes, setChanges] = useState<Change[]>([]);
+  const [busy, setBusy] = useState<string>();
+  const approves = permissions.has("hq.bank.approve");
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc("hq_bank_accounts");
-    setFailed(Boolean(error));
-    if (!error) setAccounts(data as Account[]);
-  }, []);
+    const [list, waiting] = await Promise.all([
+      supabase.rpc("hq_bank_accounts"),
+      manage || approves ? supabase.rpc("hq_bank_changes") : null,
+    ]);
+    setFailed(Boolean(list.error || waiting?.error));
+    if (!list.error) setAccounts(list.data as Account[]);
+    if (waiting && !waiting.error) setChanges(waiting.data as Change[]);
+  }, [manage, approves]);
   useEffect(() => void load(), [load, revision]);
 
   const input = (a: Account): BankAccountInput => ({
@@ -887,8 +929,56 @@ function Accounts() {
     await load();
   }
 
+  async function decide(c: Change, approve: boolean) {
+    setBusy(c.id);
+    let failure: string | null = null;
+    if (approve) {
+      const res = await post(`/v1/hq/bank-accounts/changes/${c.id}/approve`, {});
+      if (res.status !== 200) failure = errorText(res.data.error);
+    } else {
+      const { error } = await supabase.rpc("hq_withdraw_bank_change", { p_id: c.id });
+      if (error) failure = "İstek geri alınamadı. Sayfayı yenileyin.";
+    }
+    setBusy(undefined);
+    if (failure) toast.error(failure);
+    else toast.success(approve ? "IBAN onaylandı" : "İstek geri alındı");
+    await load();
+  }
+
   return (
     <section className="flex flex-col gap-4">
+      {!!changes.length && (
+        <>
+          <Alert tone="info" title="IBAN ikinci onay bekliyor">
+            Onaylanana kadar firmalar eski IBAN'ı görür. Yeni hesap ise hiç görünmez.
+          </Alert>
+          <Rows framed>
+            {changes.map((c) => (
+              <Row
+                key={c.id}
+                lead={<BankMark short={short(c.bank_name)} />}
+                title={`${c.bank_name} · ${c.account_id ? "IBAN değişikliği" : "yeni hesap"}`}
+                detail={`${formatIban(c.iban)} · ${c.holder} · isteyen: ${c.requested_by ?? "HQ"}`}
+              >
+                {c.can_approve && (
+                  <Button size="sm" disabled={busy === c.id} onClick={() => void decide(c, true)}>
+                    Onayla
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={busy === c.id}
+                  onClick={() => void decide(c, false)}
+                >
+                  Geri al
+                </Button>
+                {!c.can_approve && <Badge>Başka bir yetkili onaylar</Badge>}
+              </Row>
+            ))}
+          </Rows>
+        </>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm text-foreground-muted">
           Açık hesaplar firmaların Abonelik sayfasında görünür. Açık hesap yoksa havale seçeneği
@@ -967,10 +1057,10 @@ function AccountDialog({
     if (!parsed.success) return setErrors(fieldErrors(parsed.error.issues));
     setErrors({});
     setBusy(true);
-    const res = await post("/v1/hq/bank-accounts", parsed.data);
+    const res = await post<{ pending?: boolean }>("/v1/hq/bank-accounts", parsed.data);
     setBusy(false);
     if (res.status !== 200) return setAlert(errorText(res.data.error));
-    toast.success("Hesap kaydedildi");
+    toast.success(res.data.pending ? "Kaydedildi. IBAN ikinci onay bekliyor." : "Hesap kaydedildi");
     onClose();
     await reload();
   }
@@ -980,7 +1070,7 @@ function AccountDialog({
       <DialogContent
         icon={CreditCard}
         title={a.id ? "Hesabı düzenle" : "Banka hesabı ekle"}
-        description="IBAN değişikliği denetim kaydına yazılır ve banka hesabı yetkisi olan ekibe e-postayla bildirilir."
+        description="Yeni ya da değişen IBAN, başka bir yetkili onaylayınca geçerli olur. Onay yetkisi olanlara e-posta gider."
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>

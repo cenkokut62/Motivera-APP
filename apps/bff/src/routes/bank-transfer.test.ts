@@ -90,7 +90,15 @@ describe("bank transfer", () => {
     expect(lost.backend.rpc).toHaveBeenCalledTimes(1);
   });
 
-  it("tells the team only when the IBAN changed", async () => {
+  it("mails the team once a second person approves an IBAN", async () => {
+    const { post, send } = setup(async () => ({
+      data: { bank_name: "Test Bankası", iban_end: "1326", requested_by: "Ece Yılmaz" },
+    }));
+    expect((await post(`/hq/bank-accounts/changes/${ID}/approve`, {})).status).toBe(200);
+    expect(send.mock.calls[0]![1]).toBe("bank_account_changed");
+  });
+
+  it("asks for approval only when the IBAN changed", async () => {
     const account = {
       id: ID,
       iban: "TR330006100519786457841326",
@@ -104,6 +112,7 @@ describe("bank transfer", () => {
     expect(same.send).not.toHaveBeenCalled();
     const changed = setup(async () => ({ data: true }));
     await changed.post("/hq/bank-accounts", account);
+    expect(changed.send.mock.calls[0]![1]).toBe("bank_account_pending");
     expect(changed.send.mock.calls[0]![2]).toMatchObject({
       ibanEnd: "1326",
       changedBy: "ece@example.invalid",

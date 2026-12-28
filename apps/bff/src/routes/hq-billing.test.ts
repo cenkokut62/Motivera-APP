@@ -197,6 +197,80 @@ describe("HQ lists the card payments of all firms", () => {
   });
 });
 
+describe("HQ takes a month of card sales for the accountant", () => {
+  const headers = { authorization: "Bearer at" };
+  const url = "/v1/hq/payments/card/export?month=2026-12";
+  const sold = {
+    ...order,
+    created_at: "2026-12-05T10:00:00Z",
+    status: "paid",
+    currency: "try",
+    net_amount: 1000,
+    tax_amount: 200,
+    total_amount: 1200,
+  };
+
+  it("reads past one page and keeps the Istanbul month", async () => {
+    const full = Array.from({ length: 100 }, (_, i) => ({ ...sold, id: `o${i}` }));
+    let page = 0;
+    const { app, calls } = setup(
+      {
+        "GET orders": {
+          get body() {
+            return { items: ++page === 1 ? full : [{ ...sold, id: "last" }] };
+          },
+        },
+        "GET refunds": { body: { items: [] } },
+      },
+      {},
+      ["hq.accounting.export", "hq.tenants.view"],
+    );
+    const res = await app.request(url, { headers });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { orders: unknown[] }).orders).toHaveLength(101);
+    expect(calls[0]![1]).toContain("created_after=2026-12-01T00%3A00%3A00%2B03%3A00");
+    expect(calls[0]![1]).toContain("created_before=2027-01-01");
+  });
+
+  it("fetches the sale of an earlier month that was refunded in this one", async () => {
+    const refund = {
+      created_at: "2026-12-10T10:00:00Z",
+      status: "succeeded",
+      amount: 100,
+      tax_amount: 20,
+      currency: "try",
+      order_id: "old",
+      subscription_id: "s2",
+    };
+    let asked = 0;
+    const { app } = setup(
+      {
+        "GET orders": {
+          get body() {
+            // The first call lists the month, the second reads the one older order.
+            return ++asked === 1 ? { items: [] } : { ...sold, id: "old" };
+          },
+        },
+        "GET refunds": { body: { items: [refund] } },
+      },
+      {},
+      ["hq.accounting.export", "hq.tenants.view"],
+    );
+    const body = (await (await app.request(url, { headers })).json()) as { earlier: unknown[] };
+    expect(body.earlier).toMatchObject([{ id: "old" }]);
+  });
+
+  it("gives no part of a file when Polar fails, and needs the key", async () => {
+    const down = setup({ "GET orders": { status: 500, body: {} } }, {}, [
+      "hq.accounting.export",
+      "hq.tenants.view",
+    ]);
+    expect((await down.app.request(url, { headers })).status).toBe(502);
+    const none = setup({}, {}, ["hq.tenants.view"]);
+    expect((await none.app.request(url, { headers })).status).toBe(403);
+  });
+});
+
 describe("HQ ends a card subscription after the paid period", () => {
   const answers = { "PATCH subscriptions": { body: sub } };
 

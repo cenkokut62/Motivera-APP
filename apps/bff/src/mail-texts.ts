@@ -19,6 +19,7 @@ export const TURKISH_ONLY: ReadonlySet<EmailTemplateKey> = new Set([
   "firm_message",
   "transfer_new_hq",
   "bank_account_changed",
+  "bank_account_pending",
 ]);
 
 /** [en, de, fr, es] */

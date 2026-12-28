@@ -93,6 +93,8 @@ const NAV: {
     permission: [
       "hq.billing.manage",
       "hq.bank.manage",
+      "hq.bank.approve",
+      "hq.accounting.export",
       "hq.bank.statements",
       "hq.refunds.open",
       "hq.refunds.approve",

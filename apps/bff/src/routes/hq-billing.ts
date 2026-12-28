@@ -38,7 +38,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /**
  * A firm's card subscription for HQ (bearer: an HQ session). GET /v1/hq/tenants/:id/card reads its payments live
- * from Polar; POST /v1/hq/tenants/:id/card/end { end, reason } ends it after the paid period or takes that back.
+ * from Polar (GET /v1/hq/payments/card/export?month=yyyy-mm for the accounting file); POST /v1/hq/tenants/:id/card/end { end, reason } ends it after the paid period or takes that back.
  * POST /v1/hq/coupons defines a discount coupon; POST /v1/hq/tenants/:id/coupon { couponId, reason } gives it to a firm
  * or takes it away (null). A running card subscription gets it in Polar first.
  */
@@ -74,6 +74,24 @@ export function hqBillingRoutes(
       return c.json({ orders: await polar.recentOrders() });
     } catch (err) {
       return c.json(failure("list", err), 502);
+    }
+  });
+
+  // One Istanbul month (UTC+3) of card sales and refunds for the accounting file.
+  app.get("/payments/card/export", async (c) => {
+    if (!polar || !can) return c.json({ error: "unavailable" }, 503);
+    if (
+      !(await allowed(c.req.header("authorization"), ["hq.accounting.export", "hq.tenants.view"]))
+    )
+      return c.json({ error: "forbidden" }, 403);
+    const month = c.req.query("month") ?? "";
+    if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return c.json({ error: "validation" }, 400);
+    const [y, m] = month.split("-").map(Number) as [number, number];
+    const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+    try {
+      return c.json(await polar.period(`${month}-01T00:00:00+03:00`, `${next}-01T00:00:00+03:00`));
+    } catch (err) {
+      return c.json(failure("export", err), 502);
     }
   });
 

@@ -1,4 +1,4 @@
-import { type CouponInput, TERMS_VERSION } from "@motivera/shared";
+import { type CardExport, type CouponInput, TERMS_VERSION } from "@motivera/shared";
 
 /** One Polar product of a package: one billing interval, one seat-based price in TRY. */
 export interface PolarProduct {
@@ -124,6 +124,8 @@ export interface Polar {
   ): Promise<void>;
   /** The newest card payments of every firm, for HQ's ledger. */
   recentOrders(): Promise<(CardOrder & { subscriptionId: string })[]>;
+  /** Every card sale and finished refund between two instants; throws rather than returning a part. */
+  period(from: string, to: string): Promise<CardExport>;
 }
 
 interface PolarOrder {
@@ -136,6 +138,21 @@ interface PolarOrder {
   refunded_tax_amount: number;
   invoice_number?: string | null;
   next_payment_attempt_at?: string | null;
+  subscription_id: string | null;
+  net_amount: number;
+  tax_amount: number;
+  currency: string;
+  billing_name?: string | null;
+  tax_id?: [string, string] | null;
+}
+
+interface PolarRefund {
+  created_at: string;
+  status: string;
+  amount: number;
+  tax_amount: number;
+  currency: string;
+  order_id: string;
   subscription_id: string | null;
 }
 
@@ -204,6 +221,17 @@ export function createPolar(
       );
     }
     return (await res.json()) as T;
+  }
+
+  /** All pages of a list, up to 50; more than that is an error, since a part would pass for the whole. */
+  async function pages<T>(path: string, done?: (item: T) => boolean): Promise<T[]> {
+    const all: T[] = [];
+    for (let page = 1; page <= 50; page++) {
+      const { items } = await call<{ items: T[] }>("GET", `${path}&limit=100&page=${page}`);
+      all.push(...items);
+      if (items.length < 100 || (done && items.some(done))) return all;
+    }
+    throw new Error("too many pages");
   }
 
   return {
@@ -283,6 +311,54 @@ export function createPolar(
       return list.items
         .filter((o) => o.status !== "draft" && o.subscription_id)
         .map((o) => ({ ...cardOrder(o), subscriptionId: o.subscription_id! }));
+    },
+
+    async period(from, to) {
+      const window = new URLSearchParams({ created_after: from, created_before: to });
+      const sold = await pages<PolarOrder>(`/v1/orders/?sorting=created_at&${window}`);
+      // Refunds take no date filter: newest first until one is older than the month.
+      const back = await pages<PolarRefund>(
+        "/v1/refunds/?sorting=-created_at&succeeded=true",
+        (r) => Date.parse(r.created_at) < Date.parse(from),
+      );
+      const inside = (at: string) =>
+        Date.parse(at) >= Date.parse(from) && Date.parse(at) < Date.parse(to);
+      const refunds = back.filter((r) => r.status === "succeeded" && inside(r.created_at));
+      const orders = sold.filter(
+        (o) =>
+          inside(o.created_at) && ["paid", "refunded", "partially_refunded"].includes(o.status),
+      );
+      // A refund of an earlier month's sale still needs that invoice's number.
+      const known = new Set(sold.map((o) => o.id));
+      const earlier = await Promise.all(
+        [...new Set(refunds.map((r) => r.order_id))]
+          .filter((id) => !known.has(id))
+          .map((id) => call<PolarOrder>("GET", `/v1/orders/${id}`)),
+      );
+      const row = (o: PolarOrder) => ({
+        id: o.id,
+        at: o.created_at,
+        subscriptionId: o.subscription_id,
+        invoice: o.invoice_number ?? null,
+        billingName: o.billing_name ?? null,
+        taxId: o.tax_id?.[0] ?? null,
+        currency: o.currency,
+        net: o.net_amount,
+        tax: o.tax_amount,
+        total: o.total_amount,
+      });
+      return {
+        orders: orders.map(row),
+        earlier: earlier.map(row),
+        refunds: refunds.map((r) => ({
+          at: r.created_at,
+          orderId: r.order_id,
+          subscriptionId: r.subscription_id,
+          currency: r.currency,
+          amount: r.amount,
+          tax: r.tax_amount,
+        })),
+      };
     },
 
     async cardBilling(ids, currentId) {

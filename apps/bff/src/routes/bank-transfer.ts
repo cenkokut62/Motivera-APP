@@ -33,14 +33,14 @@ export interface BankTransferBackend {
     args: Record<string, unknown>,
   ): Promise<{ data: unknown } | { code: string; message: string }>;
   /** E-mail addresses of the HQ people who hold the key. */
-  hqEmails(key: "hq.billing.manage" | "hq.bank.manage"): Promise<string[]>;
+  hqEmails(key: "hq.billing.manage" | "hq.bank.manage" | "hq.bank.approve"): Promise<string[]>;
   /** The caller's own address. */
   email(accessToken: string): Promise<string | null>;
   /** A file from billing-files as base64; null when it cannot be read. */
   file(path: string): Promise<string | null>;
 }
 
-const STATUS = { "42501": 403, "55000": 409, "22023": 400, P0002: 404 } as const;
+const STATUS = { "42501": 403, "55000": 409, "23505": 409, "22023": 400, P0002: 404 } as const;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 const tl = (kurus: number) =>
@@ -54,6 +54,7 @@ const dayText = (day: string) =>
  * POST /v1/hq/transfers/:id/approve|reject|invoice  HQ decides and sends the invoice
  * POST /v1/hq/refunds/:id/sent                       HQ marks a refund sent
  * POST /v1/hq/bank-accounts                          HQ adds or changes an account
+ * POST /v1/hq/bank-accounts/changes/:id/approve      a second person approves a new IBAN
  */
 export function bankTransferRoutes(
   backend: BankTransferBackend | null,
@@ -260,12 +261,12 @@ export function bankTransferRoutes(
       p_active: v.active,
     });
     if ("response" in res) return res.response;
-    // Only a new or different IBAN moves where the money goes.
+    // True: a new or different IBAN waits, and those who can approve it hear of it.
     if (res.data === true) {
       const changedBy = (await res.backend.email(res.token)) ?? "HQ";
-      for (const to of await res.backend.hqEmails("hq.bank.manage"))
-        await mail("bank account", (send) =>
-          send(to, "bank_account_changed", {
+      for (const to of await res.backend.hqEmails("hq.bank.approve"))
+        await mail("bank account request", (send) =>
+          send(to, "bank_account_pending", {
             bankName: v.bankName,
             ibanEnd: v.iban.slice(-4),
             changedBy,
@@ -273,6 +274,25 @@ export function bankTransferRoutes(
           }),
         );
     }
+    return c.json({ ok: true, pending: res.data === true });
+  });
+
+  app.post("/hq/bank-accounts/changes/:id/approve", async (c) => {
+    const id = c.req.param("id");
+    if (!UUID.test(id)) return c.json({ error: "validation" }, 400);
+    const res = await call(c, "hq_approve_bank_change", { p_id: id });
+    if ("response" in res) return res.response;
+    const done = res.data as { bank_name: string; iban_end: string; requested_by: string | null };
+    // Now the money goes elsewhere: the whole bank team hears of it.
+    for (const to of await res.backend.hqEmails("hq.bank.manage"))
+      await mail("bank account", (send) =>
+        send(to, "bank_account_changed", {
+          bankName: done.bank_name,
+          ibanEnd: done.iban_end,
+          changedBy: done.requested_by ?? "HQ",
+          hqUrl: `${hqUrl}/odemeler`,
+        }),
+      );
     return c.json({ ok: true });
   });
 

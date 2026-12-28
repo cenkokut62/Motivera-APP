@@ -423,7 +423,10 @@ export function Statement({
                     : "duplicate",
             },
           }}
-          onClose={() => setRefund(undefined)}
+          onClose={() => {
+            setRefund(undefined);
+            void load();
+          }}
         />
       )}
     </div>
