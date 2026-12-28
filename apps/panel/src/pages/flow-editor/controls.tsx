@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
   cn,
+  MoneyInput,
 } from "@motivera/ui";
 import { Plus, X } from "@motivera/ui/icons";
 import type { ReactNode } from "react";
@@ -307,17 +308,30 @@ export function LimitField({
       />
       {(mode === "fixed" || (mode === "none" && !none)) && (
         <div className="flex items-center gap-2">
-          <Input
-            aria-label={label}
-            type={date ? "date" : "number"}
-            className="max-w-48"
-            value={value === undefined || value === null ? "" : String(value)}
-            onChange={(e) =>
-              onChange(
-                e.target.value === "" ? undefined : date ? e.target.value : Number(e.target.value),
-              )
-            }
-          />
+          {unit === "TL" && !date ? (
+            <MoneyInput
+              aria-label={label}
+              className="max-w-48"
+              value={value as number | undefined}
+              onChange={(v) => onChange(v === "" ? undefined : Number(v))}
+            />
+          ) : (
+            <Input
+              aria-label={label}
+              type={date ? "date" : "number"}
+              className="max-w-48"
+              value={value === undefined || value === null ? "" : String(value)}
+              onChange={(e) =>
+                onChange(
+                  e.target.value === ""
+                    ? undefined
+                    : date
+                      ? e.target.value
+                      : Number(e.target.value),
+                )
+              }
+            />
+          )}
           {unit && <span className="text-sm text-foreground-muted">{unit}</span>}
         </div>
       )}

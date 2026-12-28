@@ -9,6 +9,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  MoneyInput,
 } from "@motivera/ui";
 import { Plus, Trash2 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
@@ -158,15 +159,7 @@ export function ExpenseLinesInput({
             <div className="grid grid-cols-[1fr_6.5rem] gap-3">
               <Field label={t("Tutar")}>
                 {(p) => (
-                  <Input
-                    {...p}
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    inputMode="decimal"
-                    value={l.amount ?? ""}
-                    onChange={(e) => put(i, { amount: e.target.value })}
-                  />
+                  <MoneyInput {...p} value={l.amount} onChange={(amount) => put(i, { amount })} />
                 )}
               </Field>
               <Field label={t("Birim", undefined, "currency")}>
@@ -181,17 +174,7 @@ export function ExpenseLinesInput({
               </Field>
             </div>
             <Field label={t("Tutarın içindeki KDV (isteğe bağlı)")}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  inputMode="decimal"
-                  value={l.vat ?? ""}
-                  onChange={(e) => put(i, { vat: e.target.value })}
-                />
-              )}
+              {(p) => <MoneyInput {...p} value={l.vat} onChange={(vat) => put(i, { vat })} />}
             </Field>
             {l.currency !== "TRY" && l.date && rate !== undefined && (
               <p className="text-[0.8125rem] text-foreground-muted">

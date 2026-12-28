@@ -6,7 +6,6 @@ import {
   parseTl,
   periodTotal,
   planSchema,
-  tlText,
   yearlyFrom,
 } from "@motivera/shared";
 import {
@@ -31,6 +30,7 @@ import {
   formatKurus,
   toast,
   Rows,
+  MoneyInput,
 } from "@motivera/ui";
 import {
   ArrowLeft,
@@ -76,8 +76,8 @@ function toForm(p: Plan | null): Form {
     tagline: p?.tagline ?? "",
     description: p?.description ?? "",
     badge: p?.badge ?? "",
-    monthly: p ? tlText(p.monthlyPrice) : "",
-    yearly: p ? tlText(p.yearlyPrice) : "",
+    monthly: p ? String(p.monthlyPrice / 100) : "",
+    yearly: p ? String(p.yearlyPrice / 100) : "",
     discount: percentText(p ? discountOf(p.monthlyPrice, p.yearlyPrice) : 0),
     minSeats: String(p?.minSeats ?? 1),
     sortOrder: String(p?.sortOrder ?? 0),
@@ -482,7 +482,7 @@ function Pricing({
 
   const yearlyText = (m: number, d: number) =>
     Number.isFinite(m) && Number.isFinite(d) && d <= 100
-      ? { yearly: tlText(yearlyFrom(m, d)) }
+      ? { yearly: String(yearlyFrom(m, d) / 100) }
       : {};
 
   return (
@@ -490,13 +490,10 @@ function Pricing({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Aylık fiyat (₺)" error={errors.monthlyPrice} hint="Örn. 89,90">
           {(p) => (
-            <Input
+            <MoneyInput
               {...p}
-              inputMode="decimal"
               value={form.monthly}
-              onChange={(e) =>
-                patch({ monthly: e.target.value, ...yearlyText(parseTl(e.target.value), discount) })
-              }
+              onChange={(v) => patch({ monthly: v, ...yearlyText(parseTl(v), discount) })}
             />
           )}
         </Field>
@@ -528,14 +525,13 @@ function Pricing({
           hint="Bir çalışanın on iki aylık ücreti. Elle yazarsanız indirim yeniden hesaplanır."
         >
           {(p) => (
-            <Input
+            <MoneyInput
               {...p}
-              inputMode="decimal"
               value={form.yearly}
-              onChange={(e) => {
-                const y = parseTl(e.target.value);
+              onChange={(v) => {
+                const y = parseTl(v);
                 patch({
-                  yearly: e.target.value,
+                  yearly: v,
                   ...(Number.isFinite(y) &&
                     Number.isFinite(monthly) && { discount: percentText(discountOf(monthly, y)) }),
                 });
@@ -555,7 +551,7 @@ function Pricing({
             className="mt-2 flex"
             onClick={() =>
               patch({
-                yearly: tlText(yearly * 12),
+                yearly: String((yearly * 12) / 100),
                 discount: percentText(discountOf(monthly, yearly * 12)),
               })
             }

@@ -28,7 +28,7 @@ import {
   above,
   freeName,
 } from "./model";
-import { use, Face, AddLine, Text, Choice, PersonPick, Manager, everyone } from "./ui";
+import { use, Face, AddLine, Text, Choice, PersonPick, Manager, everyone, Money } from "./ui";
 
 /* ---------------------------------------------------------------- one unit */
 
@@ -591,9 +591,8 @@ export function Panel({ u }: { u: Unit }) {
               {u.kind !== "executive" && (
                 <label className="flex flex-col gap-1">
                   {t("Aylık masraf bütçesi (TL)")}
-                  <Text
+                  <Money
                     label={t("Bütçe")}
-                    type="number"
                     value={String(u.budget ?? "")}
                     onSave={(v) => patch({ budget: Number(v) || undefined })}
                   />

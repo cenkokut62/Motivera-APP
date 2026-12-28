@@ -5,11 +5,12 @@ import {
   Button,
   Dialog,
   DialogContent,
-  Input,
   Textarea,
   blockBodyClass,
   toast,
+  IbanInput,
 } from "@motivera/ui";
+import { formatIban, maskedIban } from "@motivera/shared";
 import { CreditCard } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
@@ -81,7 +82,9 @@ export function MyIban({ panel }: { panel: PanelState }) {
         </Button>
       }
     >
-      <p className="text-sm tabular-nums">{mine.current ?? t("IBAN kayıtlı değil.")}</p>
+      <p className="text-sm tabular-nums">
+        {mine.current ? maskedIban(mine.current) : t("IBAN kayıtlı değil.")}
+      </p>
       {request?.status === "pending" && (
         <p className="flex items-center justify-between gap-3 text-sm text-foreground-muted">
           {t("Sonu {iban} olan IBAN onay bekliyor.", { iban: request.iban ?? "" })}
@@ -105,16 +108,7 @@ export function MyIban({ panel }: { panel: PanelState }) {
           >
             <form onSubmit={own(send)}>
               <Field label={t("Yeni IBAN")} error={error}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    autoComplete="off"
-                    maxLength={40}
-                    placeholder={t("TR..")}
-                    value={iban}
-                    onChange={(e) => setIban(e.target.value)}
-                  />
-                )}
+                {(props) => <IbanInput {...props} value={iban} onChange={setIban} />}
               </Field>
             </form>
           </DialogContent>
@@ -170,7 +164,9 @@ export function IbanDetail({ item, onDone }: { item: IbanWaiting; onDone: () => 
         <Button onClick={() => void decide(true)}>{t("Onayla")}</Button>
       </header>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="font-medium tabular-nums">{opened ?? item.masked}</span>
+        <span className="font-medium tabular-nums">
+          {opened ? formatIban(opened) : maskedIban(item.masked)}
+        </span>
         {!opened && (
           <Button variant="ghost" size="sm" onClick={() => void reveal()}>
             {t("Göster")}

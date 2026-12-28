@@ -4,7 +4,6 @@ import {
   couponText,
   lastPaidDay,
   parseTl,
-  tlText,
   transferAmount,
   transferDiscount,
 } from "@motivera/shared";
@@ -23,6 +22,7 @@ import {
   cn,
   formatKurus,
   toast,
+  MoneyInput,
 } from "@motivera/ui";
 import { Check, Wallet } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -195,7 +195,7 @@ export function TransferDialog({
       : null;
   const discount = coupon && price && months ? transferDiscount(coupon, price, months, from) : 0;
   const expected = price && price - discount;
-  const amountText = typed ?? (expected ? tlText(expected) : "");
+  const amountText = typed ?? (expected ? String(expected / 100) : "");
   const amount = parseTl(amountText);
   const closes = plan
     ? billing.open.filter(
@@ -394,15 +394,7 @@ export function TransferDialog({
                     : "Bu süre için hazır fiyat yok"
                 }
               >
-                {(p) => (
-                  <Input
-                    {...p}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={amountText}
-                    onChange={(e) => setTyped(e.target.value)}
-                  />
-                )}
+                {(p) => <MoneyInput {...p} value={amountText} onChange={setTyped} />}
               </Field>
               <Field label="Hesaba geldiği gün" error={errors.paidOn}>
                 {(p) => (

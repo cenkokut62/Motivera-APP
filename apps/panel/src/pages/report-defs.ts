@@ -29,6 +29,8 @@ export interface ReportColumn {
   blank?: string;
   /** Hidden until picked under "Sütunlar". */
   hidden?: boolean;
+  /** Number columns in lira: filtered as money. */
+  money?: boolean;
 }
 
 export interface ReportDef {
@@ -384,7 +386,7 @@ export const REPORTS: ReportDef[] = [
       pick("kind", t("Tür"), {
         options: { salary: t("Maaş"), travel: t("Seyahat"), emergency: t("Acil durum") },
       }),
-      number("amount", t("Tutar (TL)")),
+      number("amount", t("Tutar (TL)"), { money: true }),
       number("installments", t("Taksit")),
       pick("status", t("Durum"), {
         options: {
@@ -395,7 +397,7 @@ export const REPORTS: ReportDef[] = [
         },
       }),
       date("paid_on", t("Ödeme tarihi")),
-      number("remaining", t("Kalan")),
+      number("remaining", t("Kalan"), { money: true }),
     ],
     figures: [
       [t("Avans"), count],
@@ -423,7 +425,7 @@ export const REPORTS: ReportDef[] = [
         options: { installment: t("Taksit"), settlement: t("Mahsup") },
       }),
       date("due_on", t("Vade")),
-      number("amount", t("Tutar (TL)")),
+      number("amount", t("Tutar (TL)"), { money: true }),
       date("done_on", t("Kesinti tarihi")),
       pick("state", t("Durum"), {
         options: { due: t("Bekliyor"), deducted: t("Kesildi"), settled: t("Mahsup edildi") },
@@ -454,7 +456,7 @@ export const REPORTS: ReportDef[] = [
       pick("flow_name", t("Talep")),
       pick("detail", t("Tür")),
       pick("field_label", t("Tutar alanı"), { hidden: true }),
-      number("amount", t("Tutar (TL)")),
+      number("amount", t("Tutar (TL)"), { money: true }),
       requestState(),
       date("ended_at", t("Sonuç tarihi")),
     ],
@@ -479,10 +481,10 @@ export const REPORTS: ReportDef[] = [
     columns: [
       col("month")("month", t("Ay")),
       department,
-      number("budget", t("Bütçe (TL)")),
-      number("approved", t("Onaylanan")),
-      number("waiting", t("Onay bekleyen")),
-      number("remaining", t("Kalan")),
+      number("budget", t("Bütçe (TL)"), { money: true }),
+      number("approved", t("Onaylanan"), { money: true }),
+      number("waiting", t("Onay bekleyen"), { money: true }),
+      number("remaining", t("Kalan"), { money: true }),
     ],
     figures: [
       [t("Bütçe (TL)"), sum("budget")],

@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
   Switch,
+  MoneyInput,
 } from "@motivera/ui";
 import { ExpenseLinesInput } from "./expense-lines";
 import { type ExpenseLine, type FormField, isVisible } from "./request-form";
@@ -119,11 +120,18 @@ export function RequestFields({
                 </div>
               );
             }
+            if (f.type === "money")
+              return (
+                <MoneyInput
+                  {...p}
+                  value={v as string | number | undefined}
+                  onChange={(x) => set(f.key, x)}
+                />
+              );
             return (
               <Input
                 {...p}
                 type={f.type === "text" ? "text" : f.type === "date" ? "date" : "number"}
-                step={f.type === "money" ? "0.01" : undefined}
                 value={(v as string | number | undefined) ?? ""}
                 onChange={(e) => set(f.key, e.target.value)}
               />

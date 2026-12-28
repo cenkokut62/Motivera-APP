@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
   Switch,
+  MoneyInput,
 } from "@motivera/ui";
 import { Plus, X } from "@motivera/ui/icons";
 import { useMemo } from "react";
@@ -281,21 +282,30 @@ export function AtomInput({
           )
         ) : (
           <div className="flex items-center gap-2">
-            <Input
-              aria-label={label}
-              type={number ? "number" : "text"}
-              className={number ? "max-w-48" : undefined}
-              value={
-                value?.kind === "number" ? (value.v ?? "") : value?.kind === "text" ? value.v : ""
-              }
-              onChange={(e) =>
-                onChange(
-                  number
-                    ? { kind: "number", v: e.target.value === "" ? null : Number(e.target.value) }
-                    : { kind: "text", v: e.target.value },
-                )
-              }
-            />
+            {number && (kind === "money" || of?.unit === "TL") ? (
+              <MoneyInput
+                aria-label={label}
+                className="max-w-48"
+                value={value?.kind === "number" ? value.v : null}
+                onChange={(v) => onChange({ kind: "number", v: v === "" ? null : Number(v) })}
+              />
+            ) : (
+              <Input
+                aria-label={label}
+                type={number ? "number" : "text"}
+                className={number ? "max-w-48" : undefined}
+                value={
+                  value?.kind === "number" ? (value.v ?? "") : value?.kind === "text" ? value.v : ""
+                }
+                onChange={(e) =>
+                  onChange(
+                    number
+                      ? { kind: "number", v: e.target.value === "" ? null : Number(e.target.value) }
+                      : { kind: "text", v: e.target.value },
+                  )
+                }
+              />
+            )}
             {number && (kind === "money" || of?.unit) && (
               <span className="text-sm text-foreground-muted">
                 {kind === "money" ? "TL" : t(of!.unit!, undefined, "unit") /* i18n-stored */}

@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   cn,
-  formatPhone,
+  PhoneText,
 } from "@motivera/ui";
 import { ArrowLeft, Camera, Check, Mail, Phone, Trash2 } from "@motivera/ui/icons";
 import { useRef } from "react";
@@ -177,7 +177,7 @@ export function CardHeader({
                   >
                     <Phone />
                     <span className="sm:hidden">{t("Ara", undefined, "call")}</span>
-                    <span className="hidden sm:inline">{formatPhone(form.mobile_phone)}</span>
+                    <PhoneText value={form.mobile_phone} className="hidden sm:inline-flex" />
                   </a>
                 </Button>
               )}

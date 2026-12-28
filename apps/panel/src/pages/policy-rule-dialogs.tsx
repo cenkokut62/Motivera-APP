@@ -15,9 +15,10 @@ import {
   Textarea,
   cn,
   toast,
+  MoneyInput,
 } from "@motivera/ui";
 import { Check, ChevronDown, Plus, X, PencilLine } from "@motivera/ui/icons";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState, type ComponentProps } from "react";
 import { supabase } from "../lib/supabase";
 import { parseOptions } from "./employee-form";
 import { own } from "./payroll-section";
@@ -784,6 +785,29 @@ function SentenceField({
 
 const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s.replace(",", ".")));
 
+/** A lira rule is typed as money; days, counts and percentages stay plain. */
+function AmountInput({
+  money,
+  value,
+  onChange,
+  ...props
+}: Omit<ComponentProps<typeof Input>, "value" | "onChange" | "size"> & {
+  money: boolean;
+  value: number | null | undefined;
+  onChange: (v: number | null) => void;
+}) {
+  if (money)
+    return <MoneyInput {...props} value={value} onChange={(v) => onChange(numOrNull(v))} />;
+  return (
+    <Input
+      {...props}
+      inputMode="decimal"
+      value={typeof value === "number" ? String(value) : ""}
+      onChange={(e) => onChange(numOrNull(e.target.value))}
+    />
+  );
+}
+
 function ValueInput({
   id,
   label,
@@ -807,13 +831,13 @@ function ValueInput({
     case "number":
       return (
         <div className="flex items-center gap-2.5">
-          <Input
+          <AmountInput
             id={id}
             {...aria}
-            inputMode="decimal"
+            money={shape.unit === "TL"}
             className="max-w-48 tabular-nums"
-            value={typeof value === "number" ? String(value) : ""}
-            onChange={(e) => onChange(numOrNull(e.target.value))}
+            value={typeof value === "number" ? value : null}
+            onChange={onChange}
           />
           {unit}
         </div>
@@ -876,18 +900,18 @@ function ValueInput({
     case "range": {
       const r = (value ?? {}) as { min?: number | null; max?: number | null };
       const part = (k: "min" | "max", text: string) => (
-        <Input
+        <AmountInput
+          money={shape.unit === "TL"}
           id={k === "min" ? id : undefined}
           aria-label={
             k === "min"
               ? t("{label}: en az", { label: label ?? t("Değer") })
               : t("{label}: en çok", { label: label ?? t("Değer") })
           }
-          inputMode="decimal"
           className="max-w-28 tabular-nums"
           placeholder={text}
-          value={typeof r[k] === "number" ? String(r[k]) : ""}
-          onChange={(e) => onChange({ ...r, [k]: numOrNull(e.target.value) })}
+          value={r[k]}
+          onChange={(v) => onChange({ ...r, [k]: v })}
         />
       );
       return (
