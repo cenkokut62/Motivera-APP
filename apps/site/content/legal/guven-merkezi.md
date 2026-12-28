@@ -1,6 +1,6 @@
 ---
 title: Güven Merkezi
-version: 2.1
+version: 2.2
 updated: 25 Aralık 2026
 ---
 

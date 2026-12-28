@@ -1,7 +1,7 @@
 ---
 title: İletişim
-version: 2.1
-updated: 25 Aralık 2026
+version: 2.2
+updated: 28 Aralık 2026
 ---
 
 Motivera, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi tarafından işletilir.
@@ -30,7 +30,7 @@ Motivera, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi tarafından işle
 | Genel sorular, destek, abonelik ve iade | hello@motivera.app |
 | Kişisel veriler ve KVKK başvuruları | kvkk@motivera.app |
 | Güvenlik açığı bildirimi | hello@motivera.app, konu: "Güvenlik bildirimi" ([kurallar](/guvenlik)) |
-| Ödeme, kart ve fatura | support@polar.sh (ödemeyi alan Polar) |
+| Ödeme, kart ve fatura | Kartla ödemede support@polar.sh (ödemeyi alan Polar); havaleyle ödemede hello@motivera.app |
 
 E-postayla şifre, doğrulama kodu veya kart bilgisi göndermeyin. Motivera bunları sizden istemez.
 
