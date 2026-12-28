@@ -59,6 +59,7 @@ import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { Chip, type Kind, LedgerList, Overview, useLedger } from "./payments-ledger";
 import { RefundDialog, Refunds } from "./refunds";
+import { Statement } from "./payments-statement";
 import { bffPost, fieldErrors, supabase } from "../lib/supabase";
 
 const BankIcon = Landmark as unknown as AnimatedIcon;
@@ -198,7 +199,9 @@ export function PaymentsPage() {
   const refunds =
     hq.permissions.has("hq.tenants.view") &&
     (hq.permissions.has("hq.refunds.open") || hq.permissions.has("hq.refunds.approve"));
-  if (!billing && !banks && !refunds)
+  const statements =
+    hq.permissions.has("hq.bank.statements") && hq.permissions.has("hq.tenants.view");
+  if (!billing && !banks && !refunds && !statements)
     return (
       <Page title="Ödemeler">
         <p className="text-sm text-foreground-muted">Ödemeleri görme yetkiniz yok.</p>
@@ -210,13 +213,19 @@ export function PaymentsPage() {
       description="Tahsilatlar, havale bildirimleri, iadeler ve banka hesapları."
     >
       {billing ? (
-        <Billing refunds={refunds} />
+        <Billing refunds={refunds} statements={statements} />
       ) : (
-        <Tabs defaultValue={refunds ? "refunds" : "accounts"}>
+        <Tabs defaultValue={statements ? "statement" : refunds ? "refunds" : "accounts"}>
           <TabsList>
+            {statements && <StatementTab />}
             {refunds && <RefundsTab />}
             {banks && <AccountsTab />}
           </TabsList>
+          {statements && (
+            <TabsContent value="statement" className="pt-5">
+              <Statement />
+            </TabsContent>
+          )}
           {refunds && (
             <TabsContent value="refunds" className="pt-5">
               <Refunds />
@@ -233,6 +242,12 @@ export function PaymentsPage() {
   );
 }
 
+const StatementTab = () => (
+  <TabsTrigger value="statement">
+    <FileText />
+    Ekstre eşleştirme
+  </TabsTrigger>
+);
 const RefundsTab = () => (
   <TabsTrigger value="refunds">
     <Send />
@@ -256,7 +271,7 @@ const LEDGER_FILTERS: [Kind | "notices" | undefined, string][] = [
 ];
 
 /** The tabs of who may see billing: overview and ledger read the same data. */
-function Billing({ refunds }: { refunds: boolean }) {
+function Billing({ refunds, statements }: { refunds: boolean; statements: boolean }) {
   const ledger = useLedger();
   const [tab, setTab] = useState("overview");
   const [kind, setKind] = useState<Kind | "notices">();
@@ -285,6 +300,7 @@ function Billing({ refunds }: { refunds: boolean }) {
           <CreditCard />
           Tahsilatlar
         </TabsTrigger>
+        {statements && <StatementTab />}
         {refunds && <RefundsTab />}
         <AccountsTab />
       </TabsList>
@@ -318,6 +334,17 @@ function Billing({ refunds }: { refunds: boolean }) {
           />
         )}
       </TabsContent>
+      {statements && (
+        <TabsContent value="statement" className="pt-5">
+          <Statement
+            review={(filter, id) => {
+              setStart({ filter, id });
+              setKind("notices");
+              setTab("ledger");
+            }}
+          />
+        </TabsContent>
+      )}
       {refunds && (
         <TabsContent value="refunds" className="pt-5">
           <Refunds />
