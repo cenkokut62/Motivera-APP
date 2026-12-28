@@ -39,7 +39,7 @@ export interface Bulk {
 }
 
 /** "Ege Lojistik, Toros Yapı ve 4 firma daha" */
-const names = (firms: Tenant[]) =>
+const names = (firms: Pick<Tenant, "name">[]) =>
   firms.length <= 3
     ? firms.map((f) => f.name).join(", ")
     : `${firms[0]!.name}, ${firms[1]!.name} ve ${firms.length - 2} firma daha`;
@@ -386,7 +386,13 @@ function TaskDialog({ firms, onClose }: Props) {
   );
 }
 
-function MailDialog({ firms, onClose }: Props) {
+export function MailDialog({
+  firms,
+  onClose,
+}: {
+  firms: Pick<Tenant, "id" | "name">[];
+  onClose: Props["onClose"];
+}) {
   const { templates, failed } = useFirmTemplates(true);
   if (!templates)
     return (

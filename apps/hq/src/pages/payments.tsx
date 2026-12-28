@@ -23,6 +23,8 @@ import {
   IconTile,
   Input,
   Page,
+  Row,
+  Rows,
   SearchSelect,
   Switch,
   Tabs,
@@ -55,6 +57,7 @@ import { Landmark } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
+import { Chip, type Kind, LedgerList, Overview, useLedger } from "./payments-ledger";
 import { RefundDialog, Refunds } from "./refunds";
 import { bffPost, fieldErrors, supabase } from "../lib/supabase";
 
@@ -204,55 +207,135 @@ export function PaymentsPage() {
   return (
     <Page
       title="Ödemeler"
-      description="Havale bildirimleri, iadeler ve ödeme alınan banka hesapları."
+      description="Tahsilatlar, havale bildirimleri, iadeler ve banka hesapları."
     >
-      <Tabs defaultValue={billing ? "notices" : refunds ? "refunds" : "accounts"}>
-        <TabsList>
-          {billing && (
-            <TabsTrigger value="notices">
-              <Clock />
-              Bildirimler
-            </TabsTrigger>
-          )}
+      {billing ? (
+        <Billing refunds={refunds} />
+      ) : (
+        <Tabs defaultValue={refunds ? "refunds" : "accounts"}>
+          <TabsList>
+            {refunds && <RefundsTab />}
+            {banks && <AccountsTab />}
+          </TabsList>
           {refunds && (
-            <TabsTrigger value="refunds">
-              <Send />
-              İadeler
-            </TabsTrigger>
+            <TabsContent value="refunds" className="pt-5">
+              <Refunds />
+            </TabsContent>
           )}
-          {(billing || banks) && (
-            <TabsTrigger value="accounts">
-              <CreditCard />
-              Banka hesapları
-            </TabsTrigger>
+          {banks && (
+            <TabsContent value="accounts" className="pt-5">
+              <Accounts />
+            </TabsContent>
           )}
-        </TabsList>
-        {billing && (
-          <TabsContent value="notices" className="flex flex-col gap-5 pt-5">
-            <Notices />
-          </TabsContent>
-        )}
-        {refunds && (
-          <TabsContent value="refunds" className="pt-5">
-            <Refunds />
-          </TabsContent>
-        )}
-        {(billing || banks) && (
-          <TabsContent value="accounts" className="pt-5">
-            <Accounts />
-          </TabsContent>
-        )}
-      </Tabs>
+        </Tabs>
+      )}
     </Page>
   );
 }
 
-function Notices() {
+const RefundsTab = () => (
+  <TabsTrigger value="refunds">
+    <Send />
+    İadeler
+  </TabsTrigger>
+);
+const AccountsTab = () => (
+  <TabsTrigger value="accounts">
+    <Users />
+    Banka hesapları
+  </TabsTrigger>
+);
+
+const LEDGER_FILTERS: [Kind | "notices" | undefined, string][] = [
+  [undefined, "Tümü"],
+  ["paid", "Ödendi"],
+  ["waiting", "Bekleniyor"],
+  ["late", "Gecikti"],
+  ["uninvoiced", "Faturası eksik"],
+  ["notices", "Havale bildirimleri"],
+];
+
+/** The tabs of who may see billing: overview and ledger read the same data. */
+function Billing({ refunds }: { refunds: boolean }) {
+  const ledger = useLedger();
+  const [tab, setTab] = useState("overview");
+  const [kind, setKind] = useState<Kind | "notices">();
+  // The report a ledger line asked for.
+  const [start, setStart] = useState<{ filter: Filter; id: string }>();
+  const filterBy = (next: Kind | "notices" | undefined) => {
+    setStart(undefined);
+    setKind(next);
+    // Reports and refunds are decided on other screens of this page.
+    void ledger.load();
+  };
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(next) => {
+        setTab(next);
+        void ledger.load();
+      }}
+    >
+      <TabsList>
+        <TabsTrigger value="overview">
+          <CircleCheck />
+          Genel bakış
+        </TabsTrigger>
+        <TabsTrigger value="ledger">
+          <CreditCard />
+          Tahsilatlar
+        </TabsTrigger>
+        {refunds && <RefundsTab />}
+        <AccountsTab />
+      </TabsList>
+      <TabsContent value="overview" className="pt-5">
+        <Overview
+          ledger={ledger}
+          open={(to, filter) => {
+            filterBy(filter);
+            setTab(to);
+          }}
+        />
+      </TabsContent>
+      <TabsContent value="ledger" className="flex flex-col gap-5 pt-5">
+        <div role="radiogroup" aria-label="Süzgeç" className="flex flex-wrap gap-2">
+          {LEDGER_FILTERS.map(([v, text]) => (
+            <Chip key={text} on={v === kind} onClick={() => filterBy(v)}>
+              {text}
+            </Chip>
+          ))}
+        </div>
+        {kind === "notices" ? (
+          <Notices key={start?.id} start={start} />
+        ) : (
+          <LedgerList
+            ledger={ledger}
+            kind={kind}
+            open={(filter, id) => {
+              setStart({ filter, id });
+              setKind("notices");
+            }}
+          />
+        )}
+      </TabsContent>
+      {refunds && (
+        <TabsContent value="refunds" className="pt-5">
+          <Refunds />
+        </TabsContent>
+      )}
+      <TabsContent value="accounts" className="pt-5">
+        <Accounts />
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+function Notices({ start }: { start?: { filter: Filter; id: string } }) {
   const { revision } = useHq();
-  const [filter, setFilter] = useState<Filter>("open");
+  const [filter, setFilter] = useState<Filter>(start?.filter ?? "open");
   const [data, setData] = useState<Transfers & { filter: Filter }>();
   const [failed, setFailed] = useState(false);
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPicked] = useState(start?.id);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc("hq_transfers", { p_status: filter });
@@ -799,38 +882,33 @@ function Accounts() {
       {accounts && !accounts.length && (
         <EmptyState illustration="inbox" title="Henüz banka hesabı yok" />
       )}
-      <ul>
-        {accounts?.map((a) => (
-          <li
-            key={a.id}
-            className="flex flex-wrap items-center gap-4 border-b border-border/60 py-4"
-          >
-            <BankMark short={short(a.bank_name)} />
-            <div className="min-w-0 flex-1 basis-56">
-              <p className="text-sm font-semibold">
-                {a.bank_name}
-                {a.branch && <span className="font-normal"> · {a.branch}</span>}
-              </p>
-              <p className="text-sm text-foreground-muted">{a.holder}</p>
-              <p className="text-sm tabular-nums [overflow-wrap:anywhere]">{formatIban(a.iban)}</p>
-            </div>
-            {manage ? (
-              <>
-                <label className="flex items-center gap-2 text-sm">
-                  <Switch checked={a.active} onCheckedChange={(v) => void toggle(a, v)} />
-                  {a.active ? "Açık" : "Kapalı"}
-                </label>
-                <Button size="sm" variant="secondary" onClick={() => setEdit(input(a))}>
-                  <Pencil />
-                  Düzenle
-                </Button>
-              </>
-            ) : (
-              <Badge>{a.active ? "Açık" : "Kapalı"}</Badge>
-            )}
-          </li>
-        ))}
-      </ul>
+      {!!accounts?.length && (
+        <Rows framed>
+          {accounts.map((a) => (
+            <Row
+              key={a.id}
+              lead={<BankMark short={short(a.bank_name)} />}
+              title={[a.bank_name, a.branch].filter(Boolean).join(" · ")}
+              detail={`${formatIban(a.iban)} · ${a.holder}`}
+            >
+              {manage ? (
+                <>
+                  <label className="flex items-center gap-2 text-sm">
+                    <Switch checked={a.active} onCheckedChange={(v) => void toggle(a, v)} />
+                    {a.active ? "Açık" : "Kapalı"}
+                  </label>
+                  <Button size="sm" variant="secondary" onClick={() => setEdit(input(a))}>
+                    <Pencil />
+                    Düzenle
+                  </Button>
+                </>
+              ) : (
+                <Badge>{a.active ? "Açık" : "Kapalı"}</Badge>
+              )}
+            </Row>
+          ))}
+        </Rows>
+      )}
       {edit && <AccountDialog start={edit} onClose={() => setEdit(undefined)} reload={load} />}
     </section>
   );

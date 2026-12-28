@@ -122,6 +122,8 @@ export interface Polar {
       archived?: boolean;
     },
   ): Promise<void>;
+  /** The newest card payments of every firm, for HQ's ledger. */
+  recentOrders(): Promise<(CardOrder & { subscriptionId: string })[]>;
 }
 
 interface PolarOrder {
@@ -136,6 +138,19 @@ interface PolarOrder {
   next_payment_attempt_at?: string | null;
   subscription_id: string | null;
 }
+
+/** A Polar order as HQ sees it: no name, address or card of the customer. */
+const cardOrder = (o: PolarOrder): CardOrder => ({
+  id: o.id,
+  at: o.created_at,
+  status: o.status,
+  reason: o.billing_reason,
+  amount: o.total_amount,
+  // Polar counts the refunded tax apart.
+  refunded: o.refunded_amount + o.refunded_tax_amount,
+  invoice: o.invoice_number ?? null,
+  retryAt: o.next_payment_attempt_at ?? null,
+});
 
 /** Polar product name: the package name plus its interval. */
 export function productName(name: string, interval: "month" | "year") {
@@ -259,6 +274,17 @@ export function createPolar(
       };
     },
 
+    async recentOrders() {
+      // shortcut: the newest 100 payments of all firms; page when a month holds more.
+      const list = await call<{ items: PolarOrder[] }>(
+        "GET",
+        "/v1/orders/?limit=100&sorting=-created_at",
+      );
+      return list.items
+        .filter((o) => o.status !== "draft" && o.subscription_id)
+        .map((o) => ({ ...cardOrder(o), subscriptionId: o.subscription_id! }));
+    },
+
     async cardBilling(ids, currentId) {
       if (ids.length === 0) return { orders: [], declined: null, leaving: null };
       // shortcut: the newest 100 payments, eight years of monthly ones; page when a firm has more.
@@ -292,17 +318,7 @@ export function createPolar(
       }
       const ends = sub && (sub.cancel_at_period_end || sub.status === "canceled");
       return {
-        orders: orders.map((o) => ({
-          id: o.id,
-          at: o.created_at,
-          status: o.status,
-          reason: o.billing_reason,
-          amount: o.total_amount,
-          // Polar counts the refunded tax apart.
-          refunded: o.refunded_amount + o.refunded_tax_amount,
-          invoice: o.invoice_number ?? null,
-          retryAt: o.next_payment_attempt_at ?? null,
-        })),
+        orders: orders.map(cardOrder),
         declined,
         leaving:
           ends && (sub.customer_cancellation_reason || sub.customer_cancellation_comment)

@@ -65,6 +65,18 @@ export function hqBillingRoutes(
     return { error: err instanceof PolarError && err.status < 500 ? "polar" : "polar_unknown" };
   };
 
+  // Every firm's newest card payments, by subscription id only; the panel names the firms from its own database.
+  app.get("/payments/card", async (c) => {
+    if (!polar || !can) return c.json({ error: "unavailable" }, 503);
+    if (!(await allowed(c.req.header("authorization"), ["hq.billing.manage", "hq.tenants.view"])))
+      return c.json({ error: "forbidden" }, 403);
+    try {
+      return c.json({ orders: await polar.recentOrders() });
+    } catch (err) {
+      return c.json(failure("list", err), 502);
+    }
+  });
+
   app.get("/tenants/:id/card", async (c) => {
     if (!backend || !polar || !can) return c.json({ error: "unavailable" }, 503);
     if (!(await allowed(c.req.header("authorization"), ["hq.tenants.view"])))

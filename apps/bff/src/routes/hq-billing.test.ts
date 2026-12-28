@@ -179,6 +179,24 @@ describe("HQ reads a firm's card payments", () => {
   });
 });
 
+describe("HQ lists the card payments of all firms", () => {
+  it("returns them by subscription id without customer data, only with both keys", async () => {
+    const answers = {
+      "GET orders": { body: { items: [order, { ...order, subscription_id: null }] } },
+    };
+    const headers = { authorization: "Bearer at" };
+    const res = await setup(answers).app.request("/v1/hq/payments/card", { headers });
+    expect(res.status).toBe(200);
+    const body = JSON.stringify(await res.json());
+    expect(JSON.parse(body).orders).toHaveLength(1);
+    expect(body).toContain('"subscriptionId":"s2"');
+    expect(body).not.toContain("example.com");
+    const some = setup(answers, {}, ["hq.tenants.view"]);
+    expect((await some.app.request("/v1/hq/payments/card", { headers })).status).toBe(403);
+    expect(some.calls).toHaveLength(0);
+  });
+});
+
 describe("HQ ends a card subscription after the paid period", () => {
   const answers = { "PATCH subscriptions": { body: sub } };
 
