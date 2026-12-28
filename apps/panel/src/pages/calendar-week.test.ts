@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formToWeek, summarize, weekError, weekToForm, type Week } from "./calendar-week";
+import {
+  dayHours,
+  exceptionFor,
+  formToWeek,
+  summarize,
+  weekError,
+  weekToForm,
+  workHours,
+  type Week,
+} from "./calendar-week";
 
 const MON_FRI: Week = Object.fromEntries(
   ["1", "2", "3", "4", "5"].map((d) => [d, [["09:00", "18:00"]]]),
@@ -46,5 +55,30 @@ describe("calendar week form", () => {
     expect(summarize({ ...MON_FRI, "6": [["09:00", "13:00"]] })).toBe(
       "Pzt–Cum 09:00–18:00 · Cmt 09:00–13:00",
     );
+  });
+});
+
+describe("day hours", () => {
+  const rules = [
+    { calendar_id: null, day: "2027-05-14", hours: null },
+    { calendar_id: "a", day: "2027-05-14", hours: [["09:00", "13:00"]] as [string, string][] },
+  ];
+
+  it("prefers the calendar's own exception over the firm-wide one", () => {
+    expect(exceptionFor(rules, "a", "2027-05-14")?.hours).toEqual([["09:00", "13:00"]]);
+    expect(exceptionFor(rules, "b", "2027-05-14")?.hours).toBeNull();
+    expect(
+      dayHours(MON_FRI, exceptionFor(rules, "b", "2027-05-14"), undefined, "2027-05-14"),
+    ).toEqual([]);
+  });
+
+  it("closes holidays, stops at 13:00 on half days and follows the week otherwise", () => {
+    const day = "2027-03-08"; // Monday
+    expect(workHours(dayHours(MON_FRI, undefined, undefined, day))).toBe(9);
+    expect(dayHours(MON_FRI, undefined, { day, half_day: false }, day)).toEqual([]);
+    expect(dayHours(MON_FRI, undefined, { day, half_day: true }, day)).toEqual([
+      ["09:00", "13:00"],
+    ]);
+    expect(dayHours(MON_FRI, undefined, undefined, "2027-03-07")).toEqual([]); // Sunday
   });
 });

@@ -32,6 +32,7 @@ import {
 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { type PanelState, mayGrant, usePanel } from "../lib/panel";
+import { every } from "../lib/every";
 import { supabase } from "../lib/supabase";
 import {
   Compare,
@@ -60,19 +61,6 @@ const UNITS = {
   department: "departments",
   team: "teams",
 } as const;
-
-/** Every row: the API stops at 1000, which a few dozen roles already pass. */
-async function every<T>(
-  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
-) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await page(from, from + 999);
-    if (error) throw error;
-    rows.push(...(data ?? []));
-    if ((data?.length ?? 0) < 1000) return rows;
-  }
-}
 
 async function loadRoles(panel: PanelState) {
   const tenant = panel.tenantId;

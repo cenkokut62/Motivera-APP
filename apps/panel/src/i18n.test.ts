@@ -61,6 +61,7 @@ const DONE = [
   "src/lib/tour.ts",
   "src/pages/advance-documents-state.ts",
   "src/pages/calendar-week.ts",
+  "src/pages/calendar-views.tsx",
   "src/pages/setup-wizard.tsx",
   "src/pages/setup-wizard-art.tsx",
   "src/pages/setup-wizard-data.ts",

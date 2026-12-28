@@ -3872,8 +3872,6 @@ export default {
   "Tüm takvimler": "Todos los calendarios",
   "{name} gününü sil": "Eliminar {name}",
   "Özel gün silinsin mi?": "¿Eliminar el día especial?",
-  "O gün için çalışma düzeni, takvimin haftalık düzenine döner.":
-    "Ese día vuelve al horario semanal del calendario.",
   "Günü sil": "Eliminar día",
   "Tarih seçin": "Elija una fecha",
   "Güne bir ad verin": "Ponga nombre al día",
@@ -6827,4 +6825,29 @@ export default {
   "Yalnızca farklı olanlar": "Solo las diferencias",
   "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
     "Todas las personas con este rol pierden sus permisos.",
+  "Firmaya özel gün": "Día propio de la empresa",
+  "Bir çalışanın takvimi personel kartından seçilir.":
+    "El calendario de un empleado se elige en su ficha.",
+  "Çalışan ara": "Buscar empleado",
+  "Bu takvimde çalışan yok.": "No hay empleados en este calendario.",
+  "Daha fazla göster": "Mostrar más",
+  "Sıradaki tatil": "Próximo festivo",
+  "Bugün tatil": "Hoy es festivo",
+  "Sıradaki tatil, {count} gün sonra": "Próximo festivo en {count} días",
+  "iş günü ({year})": "días laborables ({year})",
+  "çalışma saati": "horas de trabajo",
+  "resmi tatil günü": "días festivos",
+  Takvimler: "Calendarios",
+  "Yıl görünümü": "Vista anual",
+  "Haftalık düzen": "Semana tipo",
+  "Tatil ve özel günler": "Festivos y días especiales",
+  "Bağlı çalışanlar": "Empleados asignados",
+  "Yıl|calendar": "Año",
+  Çalışılmıyor: "No se trabaja",
+  "Özel günü sil": "Eliminar día especial",
+  "Bu güne özel gün ekle": "Añadir un día especial",
+  "Bu gün tüm takvimlerden silinir.": "El día se elimina de todos los calendarios.",
+  "O gün, resmi tatil ve haftalık düzene göre sayılır.":
+    "Ese día se cuenta según los festivos y la semana tipo.",
+  "Yarın tatil": "Mañana es festivo",
 } satisfies Catalog;

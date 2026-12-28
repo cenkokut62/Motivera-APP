@@ -3905,8 +3905,6 @@ export default {
   "Tüm takvimler": "Tous les calendriers",
   "{name} gününü sil": "Supprimer {name}",
   "Özel gün silinsin mi?": "Supprimer le jour particulier ?",
-  "O gün için çalışma düzeni, takvimin haftalık düzenine döner.":
-    "Ce jour reprend le rythme hebdomadaire du calendrier.",
   "Günü sil": "Supprimer le jour",
   "Tarih seçin": "Choisissez une date",
   "Güne bir ad verin": "Donnez un nom au jour",
@@ -6881,4 +6879,29 @@ export default {
   "Yalnızca farklı olanlar": "Seulement les différences",
   "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
     "Toutes les personnes ayant ce rôle perdent ses autorisations.",
+  "Firmaya özel gün": "Jour propre à l'entreprise",
+  "Bir çalışanın takvimi personel kartından seçilir.":
+    "Le calendrier d'un salarié se choisit sur sa fiche.",
+  "Çalışan ara": "Rechercher un salarié",
+  "Bu takvimde çalışan yok.": "Aucun salarié sur ce calendrier.",
+  "Daha fazla göster": "Afficher plus",
+  "Sıradaki tatil": "Prochain jour férié",
+  "Bugün tatil": "Jour férié aujourd'hui",
+  "Sıradaki tatil, {count} gün sonra": "Prochain jour férié dans {count} jours",
+  "iş günü ({year})": "jours ouvrés ({year})",
+  "çalışma saati": "heures de travail",
+  "resmi tatil günü": "jours fériés",
+  Takvimler: "Calendriers",
+  "Yıl görünümü": "Vue annuelle",
+  "Haftalık düzen": "Semaine type",
+  "Tatil ve özel günler": "Jours fériés et spéciaux",
+  "Bağlı çalışanlar": "Salariés rattachés",
+  "Yıl|calendar": "Année",
+  Çalışılmıyor: "Non travaillé",
+  "Özel günü sil": "Supprimer le jour spécial",
+  "Bu güne özel gün ekle": "Ajouter un jour spécial",
+  "Bu gün tüm takvimlerden silinir.": "Le jour est retiré de tous les calendriers.",
+  "O gün, resmi tatil ve haftalık düzene göre sayılır.":
+    "Ce jour suit les jours fériés et la semaine type.",
+  "Yarın tatil": "Jour férié demain",
 } satisfies Catalog;

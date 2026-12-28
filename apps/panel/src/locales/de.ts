@@ -3944,8 +3944,6 @@ export default {
   "Tüm takvimler": "Alle Kalender",
   "{name} gününü sil": "{name} löschen",
   "Özel gün silinsin mi?": "Sondertag löschen?",
-  "O gün için çalışma düzeni, takvimin haftalık düzenine döner.":
-    "Für den Tag gilt wieder das Wochenmuster des Kalenders.",
   "Günü sil": "Tag löschen",
   "Tarih seçin": "Datum wählen",
   "Güne bir ad verin": "Geben Sie dem Tag einen Namen",
@@ -6931,4 +6929,29 @@ export default {
   "Yalnızca farklı olanlar": "Nur Unterschiede",
   "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
     "Alle mit dieser Rolle verlieren deren Berechtigungen.",
+  "Firmaya özel gün": "Betriebstag",
+  "Bir çalışanın takvimi personel kartından seçilir.":
+    "Der Kalender einer Person wird auf ihrer Personalkarte gewählt.",
+  "Çalışan ara": "Mitarbeitende suchen",
+  "Bu takvimde çalışan yok.": "Niemand nutzt diesen Kalender.",
+  "Daha fazla göster": "Mehr anzeigen",
+  "Sıradaki tatil": "Nächster Feiertag",
+  "Bugün tatil": "Heute ist Feiertag",
+  "Sıradaki tatil, {count} gün sonra": "Nächster Feiertag in {count} Tagen",
+  "iş günü ({year})": "Arbeitstage ({year})",
+  "çalışma saati": "Arbeitsstunden",
+  "resmi tatil günü": "gesetzliche Feiertage",
+  Takvimler: "Kalender",
+  "Yıl görünümü": "Jahresansicht",
+  "Haftalık düzen": "Wochenplan",
+  "Tatil ve özel günler": "Feiertage und besondere Tage",
+  "Bağlı çalışanlar": "Mitarbeitende",
+  "Yıl|calendar": "Jahr",
+  Çalışılmıyor: "Arbeitsfrei",
+  "Özel günü sil": "Besonderen Tag löschen",
+  "Bu güne özel gün ekle": "Besonderen Tag hinzufügen",
+  "Bu gün tüm takvimlerden silinir.": "Der Tag wird aus allen Kalendern entfernt.",
+  "O gün, resmi tatil ve haftalık düzene göre sayılır.":
+    "Der Tag zählt dann nach Feiertagen und Wochenplan.",
+  "Yarın tatil": "Morgen ist Feiertag",
 } satisfies Catalog;
