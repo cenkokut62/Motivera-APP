@@ -10,7 +10,6 @@ import {
   columnHelper,
   type DataTableFilter,
   facetFilter,
-  formatPhone,
   textFilter,
   rangeFilter,
   cn,
