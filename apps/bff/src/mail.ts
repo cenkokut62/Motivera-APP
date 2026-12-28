@@ -16,6 +16,8 @@ export interface MailOptions {
   idempotencyKey?: string;
   /** The firm's logo, shown at the top; it travels inside the mail, so the logo bucket stays private. */
   logo?: MailLogo;
+  /** Files sent along (an invoice); content is base64. */
+  attachments?: MailLogo[];
   /** Read the language of this address instead (a new address has no profile yet). */
   localeOf?: string;
   /** The language, when the caller knows it (a deleted account has no profile left). */
@@ -68,7 +70,12 @@ export function createMailer(
   localeOf: LoadLocale = async () => null,
 ): SendMail | null {
   if (!apiKey) return null;
-  return async (to, key, vars, { content, html: page, idempotencyKey, logo, ...rest } = {}) => {
+  return async (
+    to,
+    key,
+    vars,
+    { content, html: page, idempotencyKey, logo, attachments, ...rest } = {},
+  ) => {
     const lang = content
       ? null
       : (rest.lang ?? (await localeOf(rest.localeOf ?? to).catch(() => null)));
@@ -99,7 +106,12 @@ export function createMailer(
         subject,
         html: logo ? withLogo(page ?? html) : (page ?? html),
         text,
-        ...(logo && { attachments: [{ ...logo, content_id: "firm-logo" }] }),
+        ...((logo || attachments) && {
+          attachments: [
+            ...(logo ? [{ ...logo, content_id: "firm-logo" }] : []),
+            ...(attachments ?? []),
+          ],
+        }),
       }),
     });
     // Never log the recipient (CLAUDE.md rule 10).

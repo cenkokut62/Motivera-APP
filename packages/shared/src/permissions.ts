@@ -155,6 +155,10 @@ export const HQ_PERMISSIONS = {
     module: "tenants",
     label: "Firmanın aboneliğini yönet (havale ödemesi, bitiş tarihi, ek modül, indirim kuponu)",
   },
+  "hq.bank.manage": {
+    module: "tenants",
+    label: "Havale alınan banka hesaplarını yönet (IBAN ekleme, değiştirme)",
+  },
   "hq.tenants.care": {
     module: "tenants",
     label: "Firma takibini yönet (sorumlu, etiket, ekip içi not, görev)",

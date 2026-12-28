@@ -656,6 +656,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-28** — Havale ile ödeme bildirimi (yalnızca web ve HQ). Mobil API değişmez. Tek etki: bildirim incelenirken dönem sonu kilidi en fazla 3 iş günü gecikebilir; firma durumu alanı aynı kalır.
 - **2026-12-28** — Yazılı savunma: yeni bildirim türü `defence_requested`, RPC `my_discipline_cases`, `my_discipline_case`, `submit_defence`, özel depo `discipline`. Yeni uçlar; geriye uyumlu (eski uygulama bildirimi tanımadığı tür olarak görür).
 - **2026-12-28** — Yeni yetki `chat.groups` (Sohbette grup kur): `chat_start` ile grup açmak bu yetkiyi ister (`42501`). Bugün panele girebilen her rol bu yetkiyi aldı; firma kaldırabilir. Birebir sohbet ve mevcut gruplar etkilenmez.
 

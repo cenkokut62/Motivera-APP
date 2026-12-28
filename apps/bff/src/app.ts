@@ -7,6 +7,7 @@ import type { SendMail } from "./mail";
 import { type AccountsBackend, accountsRoutes } from "./routes/accounts";
 import { type AuthBackend, authRoutes, tenantPublicRoutes } from "./routes/auth";
 import type { Polar } from "./polar";
+import { type BankTransferBackend, bankTransferRoutes } from "./routes/bank-transfer";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
 import type { refreshRates } from "./exchange-rates";
 import { refreshLists } from "./reference-lists";
@@ -45,6 +46,7 @@ export interface AppDeps {
   polar?: Polar | null;
   billing?: BillingBackend | null;
   hqBilling?: HqBillingBackend | null;
+  bankTransfer?: BankTransferBackend | null;
   polarWebhookSecret?: string;
   lifecycle?: LifecycleBackend | null;
   updateRates?: typeof refreshRates;
@@ -177,6 +179,11 @@ export function createApp(deps: AppDeps) {
   app.use(
     "/v1/hq/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST", "PUT"], maxAge: 600 }),
+  );
+  // Both sides of a bank transfer; after the CORS of /v1/tenants and /v1/hq.
+  app.route(
+    "/v1",
+    bankTransferRoutes(deps.bankTransfer ?? null, deps.sendMail, deps.panelUrl, hqUrl),
   );
   app.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app.route(

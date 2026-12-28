@@ -14,6 +14,7 @@ import { HqAuditPage } from "./pages/hq-audit";
 import { HqLayout } from "./pages/layout";
 import { ForgotPasswordPage, LoginPage } from "./pages/login";
 import { OverviewPage } from "./pages/overview";
+import { PaymentsPage } from "./pages/payments";
 import { PlanEditorPage } from "./pages/plan-editor";
 import { PlansPage } from "./pages/plans";
 import { RolesPage } from "./pages/roles";
@@ -91,6 +92,7 @@ const router = createBrowserRouter([
           </Page>
         ),
       },
+      { path: "odemeler", element: <PaymentsPage /> },
       { path: "paketler", element: <PlansPage /> },
       { path: "paketler/:planId", element: <PlanEditorPage /> },
       { path: "mobil", element: <MobilePage /> },
