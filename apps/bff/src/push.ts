@@ -153,6 +153,7 @@ const TEXT: Record<string, (flow: string, d: TextData, s: S) => [string, string]
   ],
   advance_payment: (_f, _d, s) => [s("Avans ödemesi bekliyor"), s("Ayrıntı panelde")],
   performance_stage: (t, _d, s) => [s("Performans döneminde yeni aşama"), t],
+  performance_reminder: (t, _d, s) => [s("Performans döneminde sizi bekleyen iş var"), t],
   survey_open: (t, _d, s) => [s("Yanıtınızı bekleyen bir anket var"), t],
   survey_reminder: (t, _d, s) => [s("Anket yanıtınızı bekliyor"), t],
   training_expiring: (t, _d, s) => [s("Sertifika süresini kontrol edin"), t],

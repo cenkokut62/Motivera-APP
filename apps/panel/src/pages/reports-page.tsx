@@ -158,6 +158,14 @@ export function ReportsPage() {
     setQuery({}, { replace: true });
   }, [asked, saved, setQuery, show]);
 
+  // A module's summary button opens /raporlar?rapor=<id>.
+  const wanted = query.get("rapor");
+  useEffect(() => {
+    if (!wanted) return;
+    show(wanted);
+    setQuery({}, { replace: true });
+  }, [wanted, setQuery, show]);
+
   const report = mine.find((r) => r.id === open?.id) ?? mine[0];
   const readable = saved.filter((s) => mine.some((r) => r.id === s.report));
   const q = find.trim().toLocaleLowerCase("tr");

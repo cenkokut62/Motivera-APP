@@ -27,6 +27,7 @@ export type NotificationKind =
   | "survey_open"
   | "survey_reminder"
   | "performance_stage"
+  | "performance_reminder"
   | "quota_over"
   | "iban_requested"
   | "iban_decided"
@@ -247,6 +248,13 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
         ? { title: what, to: "" }
         : { title: `${n.data.subject_name}, ${what}`, to: "egitimler" };
     }
+    case "performance_reminder":
+      return {
+        title: t("Performans döneminde sizi bekleyen iş var: {title}", {
+          title: n.data.title ?? "",
+        }),
+        to: "performans",
+      };
     case "performance_stage":
       return {
         title: `${n.data.title}: ${n.data.stage === "shared" ? t("sonuçlar paylaşıldı") : t("değerlendirme başladı")}`,

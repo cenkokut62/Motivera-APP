@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000051a0', 'pf-owner-a@example.invalid'),
@@ -66,7 +66,7 @@ select throws_ok($$select public.perf_submit(current_setting('motivera.period'):
 select set_config('motivera.scores', (select jsonb_object_agg(x ->> 'id', 4) from (
   select jsonb_array_elements(public.perf_view(current_setting('motivera.period')::uuid, current_setting('motivera.st')::uuid) -> 'goals') x union all select jsonb_array_elements(public.perf_view(current_setting('motivera.period')::uuid, current_setting('motivera.st')::uuid) -> 'competencies')) z)::text, true);
 select pg_temp.as_user('00000000-0000-4000-a000-0000000051a0');
-select public.perf_advance(current_setting('motivera.period')::uuid);
+select public.perf_advance(current_setting('motivera.period')::uuid, true);
 select public.perf_set_peers(current_setting('motivera.period')::uuid, current_setting('motivera.st')::uuid, array[pg_temp.emp('GM'), pg_temp.emp('MD'), current_setting('motivera.st')::uuid]);
 select pg_temp.as_user('00000000-0000-4000-a000-0000000051a2');
 select lives_ok($$select public.perf_submit(current_setting('motivera.period')::uuid, current_setting('motivera.st')::uuid, 'manager', current_setting('motivera.scores')::jsonb, 'İyi')$$, 'the manager reviews');
@@ -89,6 +89,59 @@ select is(public.perf_view(current_setting('motivera.period')::uuid, current_set
 select is(public.perf_view(current_setting('motivera.period')::uuid, current_setting('motivera.st')::uuid) -> 'manager' ->> 'comment', 'İyi', 'and the manager''s review');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000051b0');
 select throws_ok($$select public.perf_view(current_setting('motivera.period')::uuid, current_setting('motivera.st')::uuid)$$, '42501', null, 'another firm sees nothing');
+
+
+-- Rules added later: missing data, one step back, exemption, handover, 360 and calibration switches.
+select pg_temp.as_user('00000000-0000-4000-a000-0000000051a0');
+select set_config('motivera.p2', public.perf_create(current_setting('motivera.tenant')::uuid, '2027 ikinci yarı', 60,
+  '[{"name":"İletişim","weight":100}]', '{"use_peers":false}')::text, true);
+select throws_ok($$select public.perf_advance(current_setting('motivera.p2')::uuid)$$, '22023', null, 'people without goals are noticed');
+select lives_ok($$select public.perf_exempt(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, true)$$, 'HR exempts');
+select public.perf_advance(current_setting('motivera.p2')::uuid, true);
+select throws_ok($$select public.perf_set_peers(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, array[current_setting('motivera.gm')::uuid])$$,
+  '22023', null, '360 off: no colleagues');
+select set_config('motivera.s2', (select jsonb_object_agg(x ->> 'id', 4) from jsonb_array_elements(
+  public.perf_view(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid) -> 'competencies') x)::text, true);
+select pg_temp.as_user('00000000-0000-4000-a000-0000000051a2');
+select public.perf_submit(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, 'manager', current_setting('motivera.s2')::jsonb, null);
+select pg_temp.as_user('00000000-0000-4000-a000-0000000051a0');
+select public.perf_advance(current_setting('motivera.p2')::uuid);
+select is((select raw_score from public.perf_overview(current_setting('motivera.p2')::uuid)
+  where employee_id = current_setting('motivera.st')::uuid), 4.00, 'exempt: competencies only');
+select is((select count(*)::int from public.perf_overview(current_setting('motivera.p2')::uuid) where raw_score = 0), 0, 'never a zero');
+select throws_ok($$select public.perf_calibrate(current_setting('motivera.p2')::uuid, current_setting('motivera.gm')::uuid, 3, 'x')$$,
+  '22023', null, 'no calibration without data');
+select public.perf_calibrate(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, 3.5, 'Ekip ortalaması');
+select throws_ok($$select public.perf_back(current_setting('motivera.p2')::uuid, ' ')$$, '22023', null, 'going back needs a reason');
+select is(public.perf_back(current_setting('motivera.p2')::uuid, 'Eksik değerlendirme'), 'review', 'one step back');
+select is(public.perf_view(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid) -> 'manager' -> 'scores',
+  current_setting('motivera.s2')::jsonb, 'reviews survive the step back');
+select throws_ok($$select public.perf_handover(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, current_setting('motivera.st')::uuid, 'x')$$,
+  '22023', null, 'nobody evaluates themselves');
+select public.perf_handover(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, current_setting('motivera.gm')::uuid, 'Ekip değişti');
+select is(public.perf_view(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid) -> 'manager', 'null'::jsonb,
+  'the earlier evaluator''s review no longer counts');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000051a2');
+select throws_ok($$select public.perf_submit(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, 'manager', current_setting('motivera.s2')::jsonb, null)$$,
+  '42501', null, 'nor can they submit');
+select throws_ok($$select public.perf_overview(current_setting('motivera.p2')::uuid)$$, '42501', null, 'the overview is HR only');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000051a0');
+select public.perf_handover(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, pg_temp.emp('MD'), 'Geri alındı');
+select public.perf_advance(current_setting('motivera.p2')::uuid);
+select public.perf_advance(current_setting('motivera.p2')::uuid);
+select throws_ok($$select public.perf_back(current_setting('motivera.p2')::uuid, 'x')$$, '22023', null, 'shared stays shared');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000051a3');
+select is((public.perf_view(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid) -> 'score')::text::numeric, 3.50,
+  'the calibration survives the step back');
+select lives_ok($$select public.perf_ack(current_setting('motivera.p2')::uuid)$$, 'the person confirms reading');
+select throws_ok($$select public.perf_save_plan(current_setting('motivera.p2')::uuid, current_setting('motivera.st')::uuid, array['a'])$$,
+  '42501', null, 'not one''s own plan');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000051b0');
+select throws_ok($$select public.perf_back(current_setting('motivera.p2')::uuid, 'x')$$, '42501', null, 'another firm cannot step back');
+select throws_ok($$select public.perf_remind(current_setting('motivera.p2')::uuid)$$, '42501', null, 'nor remind');
+reset role;
+select ok(exists (select 1 from public.audit_log where tenant_id = current_setting('motivera.tenant')::uuid
+  and table_name = 'perf_periods' and detail -> 'changed' ? 'stage'), 'stage changes are in the audit log');
 
 select * from finish();
 rollback;

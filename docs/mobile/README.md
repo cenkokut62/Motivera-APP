@@ -399,9 +399,18 @@ Akış bir PDF üretince çalışanın `employee_documents` listesine `kind: "Be
 - Eski `my_surveys` ve `answer_survey(p_id, p_score, p_comment)` değişmedi, ama yalnızca tek soruluk tavsiye anketini (puan + yorum) döner ve yanıtlar. Yeni ekran `my_survey_forms` kullanmalı.
 - Bildirim türleri: `survey_open` ve `survey_reminder` (yanıtlamayana, anket başına günde en çok bir), `data: { title, survey_id }`, push tercihi `tasks` grubunda.
 
-### Performans (2026-12-25)
+### Performans (2026-12-25, kurallar 2026-12-28)
 
-`my_features` yeni değerler `performance` ve `api` (`api` yalnızca web panel; mobilde ekranı yok). Ekranı mobil için istenirse: `perf_periods(p_tenant_id)`, `perf_people(p_period_id)` (`role`: `self`, `manager`, `peer`, `hr`), `perf_view(p_period_id, p_employee_id)` (yalnızca kişinin görebileceği alanlar döner), `perf_save_goals`, `perf_submit` (`p_kind` = rol, `p_scores` = `{hedef veya yetkinlik id: 1..5}`). Yeni `notifications.kind`: `performance_stage` (`data: {title, stage}`), push tercihi `tasks` grubunda. Ekran zorunlu değil, geriye uyumlu.
+`my_features` yeni değerler `performance` ve `api` (`api` yalnızca web panel; mobilde ekranı yok). Ekran zorunlu değil; tüm değişiklikler geriye uyumlu.
+
+- `perf_periods(p_tenant_id)`: `id, name, stage (goals|review|calibration|shared), goal_weight, goals_due, review_due, calibration_due, use_peers, use_calibration`. Tarihler boş olabilir.
+- `perf_people(p_period_id)`: `employee_id, full_name, role (self|manager|peer|hr), done, score`. `score` yalnızca kalibrasyon/paylaşımda ve görme hakkı olana gelir; eksik veride boştur ("puan yok" deyin, 0 göstermeyin).
+- `perf_view(p_period_id, p_employee_id)`: yalnızca kişinin görebileceği alanlar. Yeni alanlar: `exempt` (hedeften muaf), `manager_name`, `acknowledged_on`, `plan` (en çok 3 metin: 30, 60, 90. gün; yalnızca paylaşımda), `history` (`[{name, score}]`).
+- `perf_save_goals`, `perf_submit` (`p_kind` = rol, `p_scores` = `{hedef veya yetkinlik id: 1..5}`; her hedef ve yetkinlik zorunlu). Aşama geri alınıp hedefler değişirse aynı değerlendirme eksik puanlarla yeniden gönderilir.
+- `perf_ack(p_period_id)`: çalışan paylaşılan sonucunu "okudum" diye işaretler (tekrar çağrı tarihi değiştirmez).
+- `perf_save_plan(p_period_id, p_employee_id, p_plan)`: değerlendirici ya da yetkili, paylaşımdan sonra.
+- Aşama artık değerlendirme ve kalibrasyondan bir adım geri gidebilir; ekran `stage` değerine göre çizilmeli, ileri gittiğini varsaymamalı.
+- Bildirimler: `performance_stage` (`data: {title, stage}`) ve yeni `performance_reminder` (`data: {title, period_id}`, metin "Performans döneminde sizi bekleyen iş var: {title}"). İkisinin push tercihi `tasks` grubunda.
 
 ### Yıllık izin bakiyesi
 
@@ -893,3 +902,4 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **2026-12-26** — `GET /v1/messages/:lang` listesine güvenlik doğrulaması ve SMS reddi mesajları eklendi. Geriye uyumlu.
 - **2026-12-26** — Personel listesi: `rpc('unnotified_account_ids')` eklendi; `POST /v1/tenants/{slug}/account-notices` isteğe bağlı `{ ids }` alır. Yalnızca web paneli kullanır; mobil etkilenmez. Geriye uyumlu.
 - **2026-12-27** — Zimmet: `employee_assets` yanıtına `return_condition` eklendi (yukarıda, "Zimmet"); `my_assets` ve `confirm_asset` değişmedi. `overview` yanıtındaki `firm.assets_with_leavers` artık işten ayrılacak (`leaving`) kişileri de sayar. Geriye uyumlu.
+- **2026-12-28** — Performans: yeni dönem alanları, `perf_ack`, `perf_save_plan`, aşama geri alma, yeni bildirim türü `performance_reminder` (yukarıda, "Performans"). Geriye uyumlu.

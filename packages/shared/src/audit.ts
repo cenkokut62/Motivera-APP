@@ -105,6 +105,11 @@ export const AUDIT_TABLES: Record<string, string> = {
   policy_templates: "Yönetmelik şablonu",
   sector_departments: "Sektör departman önerisi",
   discipline_cases: "Disiplin dosyası",
+  perf_periods: "Performans dönemi",
+  perf_goals: "Performans hedefi",
+  perf_participants: "Performans kaydı",
+  perf_reviews: "Performans değerlendirmesi",
+  perf_peers: "Performans görüş verenleri",
   calendar_exceptions: "Takvim istisnası",
   leave_entries: "İzin hareketi",
   absences: "Devamsızlık",
@@ -197,6 +202,20 @@ const FIELDS: Record<string, string> = {
   discipline: "Açıklama",
 };
 
+/** Performance rows name what changed; a competency keeps the name the firm gave it. */
+const PERF_FIELDS: Record<string, string> = {
+  stage: "Aşama",
+  goal: "Hedef",
+  goals: "Hedefler",
+  comment: "Yorum",
+  exempt_goals: "Hedeften muafiyet",
+  manager_employee_id: "Değerlendirici",
+  calibrated_score: "Düzeltilen puan",
+  calibration_reason: "Gerekçe",
+  plan: "Gelişim planı",
+  peers: "Görüş verenler",
+};
+
 /** Extra line under a row; empty when there is nothing to add. */
 export function auditDetail(r: AuditEntry): string {
   if (r.table_name === "tenant_list") return phrase("{count} firma", { count: r.files ?? 0 });
@@ -216,6 +235,11 @@ export function auditDetail(r: AuditEntry): string {
       .map((f) => (PANEL_PAGES[f] ? phrase(PANEL_PAGES[f]) : f))
       .join(", ");
   if (r.count > 1) return phrase("{count} kayıt", { count: r.count });
+  if (r.table_name.startsWith("perf_") && r.changed?.length) {
+    const names = r.changed.map((f) => (PERF_FIELDS[f] ? phrase(PERF_FIELDS[f]) : f)).join(", ");
+    // The reason typed for a step back or a handover.
+    return r.field ? `${names} · ${[r.field].flat().join(", ")}` : names;
+  }
   return r.changed?.length ? phrase("{count} alan", { count: r.changed.length }) : "";
 }
 
