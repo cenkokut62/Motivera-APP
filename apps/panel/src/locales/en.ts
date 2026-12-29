@@ -7116,4 +7116,41 @@ export default {
     "The tax number has 10 digits. For the Turkish ID number, choose Sole proprietorship as company type",
   "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
     "From the official hazard class list, by NACE code.",
+  "İşten ayır": "End employment",
+  "İşe geri al": "Rehire",
+  "Ayrılıştan vazgeç": "Call off the leave",
+  "Son çalışma günü {date}. Erişim ertesi gün kendiliğinden kapanır.":
+    "Last working day is {date}. Access closes by itself the next day.",
+  "Önce karttaki değişiklikleri kaydedin": "Save your changes on the card first",
+  "Üzerinde {count} zimmet var; iadesi istenir.": "Holds {count} assets; ask for them back.",
+  "{count} açık avansı var.": "Has {count} open advances.",
+  "Kalan izni {days} gün.": "{days} days of leave left.",
+  "Ona bağlı {count} kişinin yöneticisi değişmeli.":
+    "{count} people reporting to them need a new manager.",
+  "Ayrılış planlandı": "Leave planned",
+  "Çıkış kodu seçin": "Choose an exit code",
+  "Kişi “Ayrılış sürecinde” görünür; erişimi son günün ertesinde kendiliğinden kapanır.":
+    "The person shows as “Leaving”; access closes by itself the day after the last one.",
+  "Kaydettiğiniz anda panel ve mobil erişimi kapanır.":
+    "Panel and mobile access close as soon as you save.",
+  "Rolleri silinir; bekleyen onayları yerine geçecek kişiye devredilir.":
+    "Roles are removed; pending approvals move to whoever takes over.",
+  "Ayrılışı planla": "Plan the leave",
+  "İşe geri alındı": "Rehired",
+  "Ayrılıştan vazgeçildi": "Leave called off",
+  "Kişi işe geri alınsın mı?": "Rehire this person?",
+  "Ayrılıştan vazgeçilsin mi?": "Call off the leave?",
+  "Kart yeniden “Aktif” olur ve ücretli kişi sayısına girer.":
+    "The card becomes “Active” again and counts as a paid seat.",
+  "Silinen rolleri geri gelmez; gerekiyorsa yeniden verin.":
+    "Removed roles do not come back; assign them again if needed.",
+  "Ayrılış tarihi ve çıkış kodu karttan silinir.":
+    "The leaving date and exit code are removed from the card.",
+  "Kart yeniden “Aktif” olur.": "The card becomes “Active” again.",
+  "Başlamış işten çıkış listesi açık kalır; Süreçler’den kapatın.":
+    "A started exit list stays open; close it in Processes.",
+  "Vazgeçildi olarak işaretle": "Call it off",
+  "Personel kartını düzenle (pozisyon, istihdam, avatar)":
+    "Edit the employee card (position, employment, avatar)",
+  "İşten ayır, ayrılışı geri al": "End employment and take it back",
 } satisfies Catalog;

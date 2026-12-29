@@ -71,6 +71,8 @@ select private.run_scheduled_reports('2027-03-01');
 select is((select count(*)::int from private.outbox where template = 'report_ready' and tenant_id = pg_temp.tid('sr-test-a')), 2, 'a second run sends nothing');
 select private.run_scheduled_reports('2027-03-08');
 select is((select count(*)::int from private.outbox where template = 'report_ready' and tenant_id = pg_temp.tid('sr-test-a')), 3, 'the weekly one goes again a week later');
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', leave_date = current_date, leave_reason = '03' where user_id = '00000000-0000-4000-a000-0000000054a1';
 select private.run_scheduled_reports('2027-03-15');
 select is((select count(*)::int from private.outbox where template = 'report_ready' and tenant_id = pg_temp.tid('sr-test-a')), 3, 'not to someone who left');

@@ -57,6 +57,8 @@ from public.departments d where d.tenant_id = pg_temp.tid('oc-test-a') and d.nam
 insert into public.employees (position_id, employee_no, first_name, last_name, hire_date, contract_type) values
   ('50000000-0000-4000-a000-0000000062a4', 'PR', 'Ayşe', 'Kaya', date '2025-01-01', 'indefinite'),
   ('50000000-0000-4000-a000-0000000062a3', 'LV', 'Selin', 'Koç', date '2025-01-01', 'indefinite');
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', leave_reason = '03', leave_date = (date_trunc('month', current_date) - interval '40 days')::date
 where employee_no = 'LV' and tenant_id = pg_temp.tid('oc-test-a');
 insert into public.roles (tenant_id, name) values (pg_temp.tid('oc-test-a'), 'Satış sorumlusu');

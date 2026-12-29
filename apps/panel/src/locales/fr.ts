@@ -7206,4 +7206,42 @@ export default {
     "Le numéro fiscal comporte 10 chiffres. Pour le numéro d'identité turc, choisissez Entreprise individuelle comme type",
   "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
     "D'après la liste officielle des classes de danger, selon le code NACE.",
+  "İşten ayır": "Mettre fin au contrat",
+  "İşe geri al": "Réintégrer",
+  "Ayrılıştan vazgeç": "Annuler le départ",
+  "Son çalışma günü {date}. Erişim ertesi gün kendiliğinden kapanır.":
+    "Dernier jour de travail : {date}. L’accès se ferme automatiquement le lendemain.",
+  "Önce karttaki değişiklikleri kaydedin": "Enregistrez d’abord les modifications de la fiche",
+  "Üzerinde {count} zimmet var; iadesi istenir.":
+    "Détient {count} équipements ; demandez leur restitution.",
+  "{count} açık avansı var.": "A {count} avances en cours.",
+  "Kalan izni {days} gün.": "Solde de congés : {days} jours.",
+  "Ona bağlı {count} kişinin yöneticisi değişmeli.":
+    "{count} personnes rattachées ont besoin d’un nouveau responsable.",
+  "Ayrılış planlandı": "Départ programmé",
+  "Çıkış kodu seçin": "Choisissez un code de sortie",
+  "Kişi “Ayrılış sürecinde” görünür; erişimi son günün ertesinde kendiliğinden kapanır.":
+    "La personne apparaît « En cours de départ » ; son accès se ferme le lendemain du dernier jour.",
+  "Kaydettiğiniz anda panel ve mobil erişimi kapanır.":
+    "L’accès au panneau et au mobile se ferme dès l’enregistrement.",
+  "Rolleri silinir; bekleyen onayları yerine geçecek kişiye devredilir.":
+    "Les rôles sont supprimés ; les validations en attente passent à la personne remplaçante.",
+  "Ayrılışı planla": "Programmer le départ",
+  "İşe geri alındı": "Réintégré",
+  "Ayrılıştan vazgeçildi": "Départ annulé",
+  "Kişi işe geri alınsın mı?": "Réintégrer cette personne ?",
+  "Ayrılıştan vazgeçilsin mi?": "Annuler le départ ?",
+  "Kart yeniden “Aktif” olur ve ücretli kişi sayısına girer.":
+    "La fiche redevient « Actif » et compte dans les places payées.",
+  "Silinen rolleri geri gelmez; gerekiyorsa yeniden verin.":
+    "Les rôles supprimés ne reviennent pas ; réattribuez-les si nécessaire.",
+  "Ayrılış tarihi ve çıkış kodu karttan silinir.":
+    "La date de départ et le code de sortie sont retirés de la fiche.",
+  "Kart yeniden “Aktif” olur.": "La fiche redevient « Actif ».",
+  "Başlamış işten çıkış listesi açık kalır; Süreçler’den kapatın.":
+    "Une liste de départ commencée reste ouverte ; fermez-la dans Processus.",
+  "Vazgeçildi olarak işaretle": "Annuler",
+  "Personel kartını düzenle (pozisyon, istihdam, avatar)":
+    "Modifier la fiche (poste, emploi, avatar)",
+  "İşten ayır, ayrılışı geri al": "Mettre fin au contrat et l’annuler",
 } satisfies Catalog;

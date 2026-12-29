@@ -390,3 +390,12 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 
 - Kart ve karşılaştırma tablosu HQ paketlerinden gelir, beş dakikada bir yenilenir. HQ'nda Türkçe yazılan paket sloganı ve öne çıkanlar diğer dillerde gösterilmez; çevirisi gerekirse HQ'ya dil alanı eklenir.
 - Canlıda bakılacak: HQ'da fiyat değişince sitede 5 dakika içinde görünüyor mu.
+
+## İşten ayırma (2026-12-29)
+
+- Çıkış evrakları (ibraname, çalışma belgesi) firmanın belge tasarımıyla üretilecek; metinler avukat kontrolü bekliyor.
+- Süreçler modül sayfasında (kart dışında) "İşten ayır" girişi yok.
+- Onay penceresi bekleyen onay sayısını göstermiyor; yalnızca devredileceğini söylüyor.
+- Canlıda bakılacak: test firmasında bir kişiyi ileri tarihle ayırıp gece kendiliğinden kapandığını görmek.
+
+- Veritabanı testi (2026-12-29): `celebrations`, `demo_firms`, `in_app_notifications`, `push_preferences` canlı veritabanında işten ayırma migration’ı olmadan da düşüyor (toplam 6 kontrol); nedeni bakılacak. `advance_emergency` süre sınırı kontrolü ara sıra düşüyor.

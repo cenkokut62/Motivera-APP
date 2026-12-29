@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Avatar,
@@ -37,6 +38,7 @@ export function CardHeader({
   form,
   listUrl,
   attention,
+  exit,
   unverified,
   onPickPhoto,
   onRemovePhoto,
@@ -56,6 +58,8 @@ export function CardHeader({
   /** Something wrong with the sign-in account, and where to fix it. */
   attention?: { label: string; tone: BadgeTone; onOpen: () => void };
   unverified: boolean;
+  /** Ending the employment, or taking an ending back; missing when the viewer may not. */
+  exit?: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean };
   /** Missing when the viewer may not change the photo. */
   onPickPhoto?: (file: File | undefined) => void;
   onRemovePhoto: () => void;
@@ -163,7 +167,7 @@ export function CardHeader({
               </ul>
             )}
           </div>
-          {(form.mobile_phone || form.work_email) && (
+          {(form.mobile_phone || form.work_email || exit) && (
             <div className="flex w-full min-w-0 gap-2 sm:w-auto sm:flex-col">
               {form.mobile_phone && (
                 <Button
@@ -192,6 +196,19 @@ export function CardHeader({
                     <span className="sm:hidden">{t("E-posta")}</span>
                     <span className="hidden truncate sm:inline">{form.work_email}</span>
                   </a>
+                </Button>
+              )}
+              {exit && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={exit.onClick}
+                  disabled={exit.disabled}
+                  title={exit.disabled ? t("Önce karttaki değişiklikleri kaydedin") : undefined}
+                  className="flex-1 sm:flex-none sm:justify-start"
+                >
+                  {exit.icon}
+                  {exit.label}
                 </Button>
               )}
             </div>

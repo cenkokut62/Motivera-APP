@@ -145,6 +145,8 @@ select throws_ok($$select public.withdraw_request(pg_temp.run('e'))$$, '22023', 
 reset role;
 -- a hand over is not a decision
 select pg_temp.start('g', '1');
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', leave_date = current_date, leave_reason = '03' where id = pg_temp.emp('MD');
 select private.flow_hand_over(pg_temp.emp('MD'));
 set local role authenticated;

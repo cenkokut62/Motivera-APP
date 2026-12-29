@@ -1455,6 +1455,24 @@ const TEXTS: Record<string, [string, string, string, string]> = {
     "L'entreprise n'a pas ouvert l'accès de l'assistance",
     "La empresa no ha abierto el acceso de soporte",
   ],
+  "İşten ayırma yetkiniz yok.": [
+    "You are not allowed to end employment.",
+    "Sie dürfen kein Arbeitsverhältnis beenden.",
+    "Vous n’êtes pas autorisé à mettre fin à un contrat.",
+    "No tiene permiso para dar de baja.",
+  ],
+  "Ayrılış tarihi ve SGK çıkış kodu gerekli.": [
+    "The leaving date and the SGK exit code are required.",
+    "Austrittsdatum und SGK-Austrittscode sind erforderlich.",
+    "La date de départ et le code de sortie SGK sont obligatoires.",
+    "Se requieren la fecha de baja y el código de salida SGK.",
+  ],
+  "İleri tarihli ayrılışta durum “Ayrılış sürecinde” olur.": [
+    "For a leaving date still to come the status is “Leaving”.",
+    "Bei einem künftigen Austrittsdatum lautet der Status „Im Austritt“.",
+    "Pour un départ à venir, le statut est « En cours de départ ».",
+    "Si la baja es futura, el estado es “En proceso de baja”.",
+  ],
   "Firma sahibi ayrıldı olarak işaretlenemez. Önce sahipliği devredin.": [
     "The company owner cannot be marked as left. Transfer the ownership first.",
     "Die Inhaberin oder der Inhaber kann nicht als ausgeschieden markiert werden. Übertragen Sie zuerst die Inhaberschaft.",

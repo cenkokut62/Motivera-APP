@@ -909,3 +909,8 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 ## 2026-12-29: herkese açık paket listesi
 
 `GET https://api.motivera.app/v1/plans` (oturumsuz): tanıtım sitesi için yayındaki paketlerin adı, fiyatı (kuruş), sınırları ve modülleri. Yalnızca ekleme; mobil uygulamanın bir değişiklik yapması gerekmez.
+
+## 2026-12-29: işten ayırma
+
+- Yeni yetki anahtarı `employees.offboard` (`my_permissions` listesinde görünür). Yalnızca ekleme.
+- "Ayrılış sürecinde" (`leaving`) olan kişi, son günün ertesinde sunucuda kendiliğinden `left` olur ve erişimi kapanır. Uygulama bunu zaten "ayrılmış hesap" gibi karşılar; yeni bir ekran gerekmez.

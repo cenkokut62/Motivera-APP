@@ -7259,4 +7259,42 @@ export default {
     "Die Steuernummer hat 10 Ziffern. Für die türkische ID-Nummer als Unternehmensform Einzelunternehmen wählen",
   "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
     "Aus der amtlichen Gefahrenklassenliste, nach NACE-Code.",
+  "İşten ayır": "Arbeitsverhältnis beenden",
+  "İşe geri al": "Wieder einstellen",
+  "Ayrılıştan vazgeç": "Austritt zurücknehmen",
+  "Son çalışma günü {date}. Erişim ertesi gün kendiliğinden kapanır.":
+    "Letzter Arbeitstag ist der {date}. Der Zugang wird am Folgetag automatisch geschlossen.",
+  "Önce karttaki değişiklikleri kaydedin": "Speichern Sie zuerst die Änderungen an der Karte",
+  "Üzerinde {count} zimmet var; iadesi istenir.":
+    "Hat {count} Inventargegenstände; fordern Sie sie zurück.",
+  "{count} açık avansı var.": "Hat {count} offene Vorschüsse.",
+  "Kalan izni {days} gün.": "Resturlaub: {days} Tage.",
+  "Ona bağlı {count} kişinin yöneticisi değişmeli.":
+    "{count} unterstellte Personen brauchen eine neue Führungskraft.",
+  "Ayrılış planlandı": "Austritt geplant",
+  "Çıkış kodu seçin": "Wählen Sie einen Austrittscode",
+  "Kişi “Ayrılış sürecinde” görünür; erişimi son günün ertesinde kendiliğinden kapanır.":
+    "Die Person wird als „Im Austritt“ angezeigt; der Zugang wird am Tag nach dem letzten Arbeitstag geschlossen.",
+  "Kaydettiğiniz anda panel ve mobil erişimi kapanır.":
+    "Panel- und App-Zugang enden mit dem Speichern.",
+  "Rolleri silinir; bekleyen onayları yerine geçecek kişiye devredilir.":
+    "Rollen werden entfernt; offene Genehmigungen gehen an die Vertretung.",
+  "Ayrılışı planla": "Austritt planen",
+  "İşe geri alındı": "Wieder eingestellt",
+  "Ayrılıştan vazgeçildi": "Austritt zurückgenommen",
+  "Kişi işe geri alınsın mı?": "Diese Person wieder einstellen?",
+  "Ayrılıştan vazgeçilsin mi?": "Austritt zurücknehmen?",
+  "Kart yeniden “Aktif” olur ve ücretli kişi sayısına girer.":
+    "Die Karte wird wieder „Aktiv“ und zählt als bezahlter Platz.",
+  "Silinen rolleri geri gelmez; gerekiyorsa yeniden verin.":
+    "Entfernte Rollen kommen nicht zurück; vergeben Sie sie bei Bedarf neu.",
+  "Ayrılış tarihi ve çıkış kodu karttan silinir.":
+    "Austrittsdatum und Austrittscode werden von der Karte entfernt.",
+  "Kart yeniden “Aktif” olur.": "Die Karte wird wieder „Aktiv“.",
+  "Başlamış işten çıkış listesi açık kalır; Süreçler’den kapatın.":
+    "Eine begonnene Austrittsliste bleibt offen; schließen Sie sie unter Abläufe.",
+  "Vazgeçildi olarak işaretle": "Zurücknehmen",
+  "Personel kartını düzenle (pozisyon, istihdam, avatar)":
+    "Personalkarte bearbeiten (Position, Anstellung, Avatar)",
+  "İşten ayır, ayrılışı geri al": "Arbeitsverhältnis beenden und zurücknehmen",
 } satisfies Catalog;

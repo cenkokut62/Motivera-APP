@@ -83,6 +83,8 @@ update public.tenants set status = 'trial' where id = (select tenant_a from ids)
 
 -- 15: a card that has left is not own any more
 reset role;
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', leave_date = current_date, leave_reason = '04'
   where id = (select own from cards);
 set local role authenticated;

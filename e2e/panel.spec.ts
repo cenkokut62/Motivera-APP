@@ -3464,3 +3464,96 @@ test("profile: an IBAN is typed in groups and sent without spaces", async ({ pag
   await expect.poll(() => calls.request_iban_change?.length).toBe(1);
   expect(calls.request_iban_change![0]).toMatchObject({ p_iban: "TR330006100519786457841326" });
 });
+
+test("employment is ended from the personnel list", async ({ page }) => {
+  const id = "00000000-0000-4000-a000-0000000000e1";
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view", "employees.edit", "employees.offboard"],
+      employee_assets: [{ name: "Dizüstü bilgisayar", returned_at: null }],
+    },
+    tables: {
+      employees: [
+        {
+          id,
+          first_name: "Mert",
+          last_name: "Aydın",
+          employee_no: "17",
+          status: "active",
+          hire_date: "2024-03-01",
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  // The card says it in plain sight.
+  await page.goto(`/ornek-tekstil/personel/${id}`);
+  await expect(page.getByRole("button", { name: "İşten ayır" })).toBeVisible();
+  await page.screenshot({ path: "test-results/offboard-card.png" });
+  await page.goto("/ornek-tekstil/personel");
+  await page.getByRole("button", { name: "Mert Aydın için işlemler" }).click();
+  await page.getByRole("menuitem", { name: "İşten ayır" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Üzerinde 1 zimmet var")).toBeVisible();
+  await dialog.getByLabel("Son çalışma günü").fill("2024-05-31");
+  await dialog.getByRole("combobox").click();
+  await page.getByRole("option", { name: /^03 / }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/offboard.png" });
+  await dialog.getByRole("button", { name: "İşten ayır" }).click();
+  await expect
+    .poll(() => calls["PATCH employees"])
+    .toEqual([{ status: "left", leave_date: "2024-05-31", leave_reason: "03" }]);
+});
+
+test("leaving is planned from the card, called off, and a refused write is not called a success", async ({
+  page,
+}) => {
+  const id = "00000000-0000-4000-a000-0000000000e2";
+  const person = {
+    id,
+    first_name: "Ayşe",
+    last_name: "Demir",
+    employee_no: "18",
+    status: "active",
+    hire_date: "2024-03-01",
+    position_id: null,
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view", "employees.edit", "employees.offboard"],
+    },
+    tables: { employees: [person] },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/personel/${id}`);
+  const open = async () => {
+    await page.getByRole("button", { name: "İşten ayır" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Son çalışma günü").fill("2099-05-31");
+    await dialog.getByRole("combobox").click();
+    await page.getByRole("option", { name: /^03 / }).click();
+    await dialog.getByRole("button", { name: "Ayrılışı planla" }).click();
+    return dialog;
+  };
+  // The update policy filters the row out: no error, no row.
+  const refuse = (route: import("@playwright/test").Route) =>
+    route.request().method() === "PATCH"
+      ? route.fulfill({ json: [], headers: { "access-control-allow-origin": "*" } })
+      : route.fallback();
+  await page.route("http://supabase.test/rest/v1/employees*", refuse);
+  const dialog = await open();
+  await expect(dialog.getByText("yetkiniz yok")).toBeVisible();
+  await page.unroute("http://supabase.test/rest/v1/employees*", refuse);
+  await dialog.getByRole("button", { name: "Vazgeç" }).click();
+
+  person.status = "leaving";
+  Object.assign(person, { leave_date: "2099-05-31", leave_reason: "03" });
+  await page.reload();
+  await expect(page.getByText("Erişim ertesi gün kendiliğinden kapanır")).toBeVisible();
+  await page.getByRole("button", { name: "Ayrılıştan vazgeç" }).click();
+  await page.getByRole("button", { name: "Vazgeçildi olarak işaretle" }).click();
+  await expect
+    .poll(() => calls["PATCH employees"])
+    .toContainEqual({ status: "active", leave_date: null, leave_reason: null });
+});

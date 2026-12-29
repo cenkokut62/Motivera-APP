@@ -63,6 +63,8 @@ values ((select v from ids where k = 'org'), pg_temp.tid('ss-test-a'), '51000000
 insert into public.employees (id, position_id, employee_no, first_name, last_name, hire_date, contract_type, user_id) values
   ('53000000-0000-4000-a000-0000000061a1', '52000000-0000-4000-a000-0000000061a1', '101', 'Ayşe', 'Kaplan', current_date, 'indefinite', '00000000-0000-4000-a000-0000000061a1'),
   ('53000000-0000-4000-a000-0000000061a2', '52000000-0000-4000-a000-0000000061a2', '102', 'Emre', 'Doğan', current_date, 'indefinite', '00000000-0000-4000-a000-0000000061a2');
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 insert into public.employees (id, position_id, employee_no, first_name, last_name, hire_date, contract_type, status, leave_date, leave_reason, user_id) values
   ('53000000-0000-4000-a000-0000000061a3', '52000000-0000-4000-a000-0000000061a2', '103', 'Can', 'Öz', current_date - 100, 'indefinite', 'left', current_date, '03', '00000000-0000-4000-a000-0000000061a3');
 

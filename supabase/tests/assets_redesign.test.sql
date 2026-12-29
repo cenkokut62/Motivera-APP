@@ -80,6 +80,8 @@ select is(public.assign_assets(array[(select a1 from ctx), (select a2 from ctx)]
 
 select throws_ok($$select public.return_assets((select jsonb_agg(jsonb_build_object('id', assignment_id, 'condition', 'damaged', 'note', ' ')) from public.list_assets(pg_temp.tid('ar-test-a')) where assignment_id is not null))$$, '22023', null, 'damaged needs a note');
 reset role;
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'leaving', leave_date = current_date + 10 where id = pg_temp.emp('ST');
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000045a0');
