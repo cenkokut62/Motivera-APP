@@ -7,6 +7,7 @@ it("builds a contact with work details and the mobile number, escaping separator
       firstName: "Ayşe",
       lastName: "Demir",
       employeeNo: "7",
+      hireDate: "2023-04-03",
       title: "Satış; Pazarlama, Uzmanı",
       department: "Satış",
       email: "",

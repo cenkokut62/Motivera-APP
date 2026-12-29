@@ -3715,7 +3715,8 @@ test("the personnel card prints an ID card", async ({ page }) => {
   await page.goto(`/ornek-tekstil/personel/${id}`);
   await page.getByRole("button", { name: "Kimlik kartı" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("Sicil no 31")).toBeVisible();
+  await expect(dialog.getByText("Sicil no")).toBeVisible();
+  await expect(dialog.getByText("31", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("img", { name: "Rehbere ekleme QR kodu" })).toBeVisible();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/id-card.png" });
