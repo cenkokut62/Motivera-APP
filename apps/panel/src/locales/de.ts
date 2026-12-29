@@ -7370,4 +7370,6 @@ export default {
   "İşaretlenebilen modüller": "Markierbare Module",
   "Önemli evrak: sayfalara “{x}” etiketi basılır":
     "Wichtiges Dokument: „{x}“ wird auf jede Seite gedruckt",
+  "Önemli evrak: çalışana “{x}” etiketiyle gösterilir; yüklediğiniz PDF’e basılmaz":
+    "Wichtiges Dokument: Mitarbeitende sehen die Kennzeichnung „{x}“; auf Ihr hochgeladenes PDF wird nichts gedruckt",
 } satisfies Catalog;

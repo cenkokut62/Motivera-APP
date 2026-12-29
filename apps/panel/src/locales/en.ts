@@ -7224,4 +7224,6 @@ export default {
   "İşaretlenebilen modüller": "Modules that can be marked",
   "Önemli evrak: sayfalara “{x}” etiketi basılır":
     "Important document: “{x}” is printed on every page",
+  "Önemli evrak: çalışana “{x}” etiketiyle gösterilir; yüklediğiniz PDF’e basılmaz":
+    "Important document: the employee sees the “{x}” label; it is not printed on your uploaded PDF",
 } satisfies Catalog;

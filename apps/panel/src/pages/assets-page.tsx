@@ -39,6 +39,7 @@ import {
 import { ImportDialog } from "./assets-import-dialog";
 import { ItemDialog } from "./assets-item-dialog";
 import { type HandoverItem, handoverPdf } from "./assets-pdf";
+import { ImportantSwitch } from "./important";
 import { RECORD_LOCALE } from "./pdf-frame";
 import { docPath } from "./documents";
 import { Pager } from "./pager";
@@ -794,6 +795,7 @@ function ItemDetail({
       cancelled = true;
     };
   }, [item.id, item.status, item.confirmed_at]);
+  const panel = usePanel();
   const run = (task: () => Promise<unknown>) => () => {
     setBusy(true);
     void task().finally(() => setBusy(false));
@@ -835,6 +837,13 @@ function ItemDetail({
               </Button>
             )}
           </div>
+          {item.assignment_id && (
+            <ImportantSwitch
+              module="assets"
+              recordId={item.assignment_id}
+              disabled={!panel.permissions.has("assets.manage")}
+            />
+          )}
         </div>
       ) : (
         <p className="border-b border-border pb-5 text-sm text-foreground-muted">

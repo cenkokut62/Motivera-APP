@@ -7260,4 +7260,6 @@ export default {
   "İşaretlenebilen modüller": "Módulos que se pueden marcar",
   "Önemli evrak: sayfalara “{x}” etiketi basılır":
     "Documento importante: se imprime «{x}» en cada página",
+  "Önemli evrak: çalışana “{x}” etiketiyle gösterilir; yüklediğiniz PDF’e basılmaz":
+    "Documento importante: el empleado ve la etiqueta «{x}»; no se imprime en el PDF que subes",
 } satisfies Catalog;

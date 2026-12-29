@@ -37,7 +37,7 @@ import { supabase } from "../lib/supabase";
 import { audienceText } from "./audience";
 import { DocumentEditor } from "./document-editor";
 import { type DocSource, pictureDataUrl, renderPdf } from "./document-pdf";
-import { ImportantSwitch, moduleLabel, setImportant } from "./important";
+import { ImportantSwitch, importantLabel, moduleLabel, setImportant } from "./important";
 import { loadFrame } from "./pdf-firm";
 import { logoUrl } from "../lib/tenant";
 import {
@@ -190,7 +190,8 @@ function Publish({ doc, source, sourceLost }: Loaded) {
   const [mode, setMode] = useState<Mode>(doc && !source ? "upload" : "write");
   const [settings, setSettings] = useState<DocSettings>(doc ? { ...NEW, title: doc.title } : NEW);
   const [letterhead, setLetterhead] = useState(source?.letterhead ?? true);
-  const [important, setMarked] = useState(false);
+  // Undefined until chosen or read: an unknown mark is never written back.
+  const [important, setMarked] = useState<boolean>();
   const [text, setText] = useState<{ doc: JSONContent; empty: boolean }>({
     doc: source?.doc ?? { type: "doc", content: [] },
     empty: !source,
@@ -227,7 +228,11 @@ function Publish({ doc, source, sourceLost }: Loaded) {
       firm: panel.tenantName,
       frame: {
         ...(await loadFrame(panel.tenantId, panel.tenantName)),
-        label: important ? await moduleLabel(panel.tenantId, "documents") : undefined,
+        label: important
+          ? await moduleLabel(panel.tenantId, "documents")
+          : important === undefined && doc
+            ? await importantLabel(panel.tenantId, "documents", [doc.id])
+            : undefined,
       },
       signers: ["Çalışan", "Firma yetkilisi"] /* i18n-stored */,
       letterhead,
@@ -287,7 +292,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
               // The mark follows the record; a new record's id comes back from the call.
               return saved.then(async (result) => {
                 const id = doc?.id ?? (result.data as string | null);
-                if (!result.error && id && (important || doc))
+                if (!result.error && id && important !== undefined && (important || doc))
                   await setImportant("documents", id, important);
                 return result;
               });
@@ -477,7 +482,8 @@ function Publish({ doc, source, sourceLost }: Loaded) {
           <ImportantSwitch
             module="documents"
             recordId={doc?.id}
-            value={important}
+            value={important ?? false}
+            stored={mode === "upload"}
             onChange={setMarked}
           />
           {mode === "write" && (

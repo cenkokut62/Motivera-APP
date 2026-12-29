@@ -41,13 +41,28 @@ as $$
   end
 $$;
 
+-- A disciplinary mark says a case exists: only those who may see the case read it.
+create function private.sees_case_mark(p_record_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from private.discipline_cases c
+    where c.id = p_record_id and private.can_on_employee(c.employee_id, 'employees.discipline.view'))
+$$;
+revoke all on function private.sees_case_mark(uuid) from public, anon, authenticated;
+grant execute on function private.sees_case_mark(uuid) to authenticated;
+
 alter table public.document_marks enable row level security;
 revoke all on public.document_marks from anon, authenticated;
 grant all on public.document_marks to service_role;
 grant select on public.document_marks to authenticated;
 create policy document_marks_read on public.document_marks for select to authenticated
   -- Anyone who works in the panel: a viewer who prints the paper must print the label too.
-  using (private.has_permission(tenant_id, 'panel.access'));
+  using (private.has_permission(tenant_id, 'panel.access')
+    and (module <> 'discipline' or private.sees_case_mark(record_id)));
 create trigger audit_document_marks after insert or delete on public.document_marks
   for each row execute function private.write_audit_log_redacted();
 

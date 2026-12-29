@@ -60,12 +60,15 @@ export function ImportantSwitch({
   value,
   onChange,
   disabled,
+  stored,
 }: {
   module: MarkModule;
   recordId?: string | undefined;
   value?: boolean;
   onChange?: (on: boolean) => void;
   disabled?: boolean;
+  /** The file is the user's own PDF: it gets no printed label. */
+  stored?: boolean;
 }) {
   const { tenantId } = usePanel();
   const [label, setLabel] = useState<string>();
@@ -82,7 +85,8 @@ export function ImportantSwitch({
         if (!live) return;
         setLabel(found);
         setMarked(!!mark);
-        if (mark) onChange?.(true);
+        // The caller must know the current choice before it may write it back.
+        if (recordId) onChange?.(!!mark);
       },
       () => {},
     );
@@ -104,7 +108,11 @@ export function ImportantSwitch({
           if (recordId && !(await setImportant(module, recordId, on))) setMarked(!on);
         }}
       />
-      {t("Önemli evrak: sayfalara “{x}” etiketi basılır", { x: label })}
+      {stored
+        ? t("Önemli evrak: çalışana “{x}” etiketiyle gösterilir; yüklediğiniz PDF’e basılmaz", {
+            x: label,
+          })
+        : t("Önemli evrak: sayfalara “{x}” etiketi basılır", { x: label })}
     </label>
   );
 }

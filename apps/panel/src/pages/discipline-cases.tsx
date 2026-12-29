@@ -575,13 +575,15 @@ function Detail({
         )}
       </section>
 
+      {/* Set before the papers are printed: the defence request is stored as it was. */}
+      <ImportantSwitch module="discipline" recordId={item.id} disabled={!canEdit} />
+
       {(item.status === "decided" || item.status === "served") && (
         <section className="flex flex-col gap-3 border-t border-border pt-5">
           <h3 className="font-semibold">{t("Belgeler")}</h3>
           <p className="text-sm text-foreground-muted">
             {t("Firmanızın belge tasarımıyla hazırlanır.")}
           </p>
-          <ImportantSwitch module="discipline" recordId={item.id} />
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" onClick={() => void print("decision")}>
               <Download />
