@@ -71,10 +71,6 @@
   [data-slot="figures"] > * + * {
     border-left: 1px solid var(--border);
   }
-  [data-slot="block"] + [data-slot="block"] {
-    border-left-width: 1px;
-    padding-left: 2rem;
-  }
 }
 /* Headings and figures carry a bare icon; a status keeps its colour. */
 [data-slot="block"] > :first-child [data-slot="icon-tile"],
