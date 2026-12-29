@@ -7149,4 +7149,6 @@ export default {
     "10 cifras. Un autónomo elige ese tipo de empresa; entonces aparece el campo del número de identidad.",
   "Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz":
     "El número fiscal tiene 10 cifras. El número de identidad turco no va aquí",
+  "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
+    "De la lista oficial de clases de peligro, según el código NACE.",
 } satisfies Catalog;

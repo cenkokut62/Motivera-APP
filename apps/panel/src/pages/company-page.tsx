@@ -662,6 +662,8 @@ function ProfileForm({
     panel.tenantId,
   );
   const codes = useList({ list: "nace", parent: "" }, panel.tenantId);
+  const hazards = useList({ list: "hazard", parent: "" }, panel.tenantId);
+  const listed = hazards.options.find((o) => o.value === draft.nace_code)?.detail;
   // The district's own offices first; the city's central ones serve districts that have none.
   const rank = (detail?: string) =>
     detail && fold(detail) === fold(district) ? 0 : detail ? 2 : 1;
@@ -676,6 +678,9 @@ function ProfileForm({
     if (f === "province")
       for (const k of ["district", "neighborhood", "tax_office"] as const) set(k, "");
     if (f === "district") set("neighborhood", "");
+    // The official class of the activity; a code the list lacks is left for the firm to choose.
+    if (f === "nace_code" && value)
+      set("hazard_class", hazards.options.find((o) => o.value === value)?.detail ?? "");
     const code = f === "neighborhood" && hoods.options.find((o) => o.value === value)?.detail;
     if (code) set("postal_code", code);
   }
@@ -827,6 +832,8 @@ function ProfileForm({
   }
 
   function hint(f: TenantProfileField) {
+    if (f === "hazard_class" && listed && listed === draft.hazard_class)
+      return t("Resmî tehlike sınıfı listesinden, NACE koduna göre.");
     if (f !== "tax_no") return HINTS[f];
     return draft.company_type === "sole"
       ? t("10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.")

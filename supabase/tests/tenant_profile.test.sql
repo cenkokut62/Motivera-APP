@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(40);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000055a0', 'tp-owner-a@example.invalid'),
@@ -39,6 +39,7 @@ select throws_ok($$select public.save_national_id(pg_temp.tid('tp-test-b'), '100
 update public.tenant_profiles set company_type = 'sole' where tenant_id = pg_temp.tid('tp-test-a');
 update public.tenant_profiles set company_type = 'limited' where tenant_id = pg_temp.tid('tp-test-a');
 select is((public.my_transfer(pg_temp.tid('tp-test-a')) -> 'invoice' ->> 'national_id_mask'), null, 'leaving sole trader drops the T.C. number');
+select is((select count(*) from public.reference_items where list = 'hazard' and detail in ('low', 'medium', 'high')), 2141::bigint, 'hazard classes are loaded');
 select lives_ok($$update public.tenant_profiles set neighborhood = 'Taşyaka'$$, 'the neighbourhood is saved');
 select is((select count(*) from public.reference_items where list = 'nace'), 2142::bigint, 'every activity code is listed');
 select is((select count(*) from public.reference_items where list = 'tax_office'), 1093::bigint, 'every tax office is listed');
