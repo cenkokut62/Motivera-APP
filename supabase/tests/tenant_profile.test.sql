@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(39);
+select plan(40);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000055a0', 'tp-owner-a@example.invalid'),
@@ -36,6 +36,9 @@ select is((select count(*)::int from public.tenant_profiles), 1, 'only their own
 select is(public.save_national_id(pg_temp.tid('tp-test-a'), '10000000146'), '*********46', 'the owner stores a T.C. number, masked');
 select throws_ok($$select public.save_national_id(pg_temp.tid('tp-test-a'), '11111111111')$$, '22023', null, 'a wrong T.C. number is refused');
 select throws_ok($$select public.save_national_id(pg_temp.tid('tp-test-b'), '10000000146')$$, '42501', null, 'not for another firm');
+update public.tenant_profiles set company_type = 'sole' where tenant_id = pg_temp.tid('tp-test-a');
+update public.tenant_profiles set company_type = 'limited' where tenant_id = pg_temp.tid('tp-test-a');
+select is((public.my_transfer(pg_temp.tid('tp-test-a')) -> 'invoice' ->> 'national_id_mask'), null, 'leaving sole trader drops the T.C. number');
 select lives_ok($$update public.tenant_profiles set neighborhood = 'Taşyaka'$$, 'the neighbourhood is saved');
 select is((select count(*) from public.reference_items where list = 'nace'), 2142::bigint, 'every activity code is listed');
 select is((select count(*) from public.reference_items where list = 'tax_office'), 1093::bigint, 'every tax office is listed');

@@ -7251,4 +7251,10 @@ export default {
   "Faturada kullanılır. Şifreli saklanır.":
     "Wird auf der Rechnung verwendet. Verschlüsselt gespeichert.",
   "Yok, metinden çıkar": "Keine, aus dem Text entfernen",
+  "10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.":
+    "10 Ziffern. Ohne Steuernummer leer lassen; die türkische ID-Nummer genügt.",
+  "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
+    "10 Ziffern. Einzelunternehmen wählen diese Unternehmensform; dann erscheint das Feld für die ID-Nummer.",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz":
+    "Die Steuernummer hat 10 Ziffern. Die türkische ID-Nummer gehört nicht in dieses Feld",
 } satisfies Catalog;

@@ -7198,4 +7198,10 @@ export default {
     "Enregistré : {mask}. Saisissez-en un nouveau pour le modifier.",
   "Faturada kullanılır. Şifreli saklanır.": "Utilisé sur la facture. Conservé chiffré.",
   "Yok, metinden çıkar": "Aucun, retirer du texte",
+  "10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.":
+    "10 chiffres. Laissez vide sans numéro fiscal ; le numéro d'identité turc suffit.",
+  "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
+    "10 chiffres. Une entreprise individuelle choisit ce type ; le champ du numéro d'identité s'affiche alors.",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz":
+    "Le numéro fiscal comporte 10 chiffres. Le numéro d'identité turc ne va pas ici",
 } satisfies Catalog;

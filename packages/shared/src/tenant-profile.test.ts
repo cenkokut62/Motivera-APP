@@ -57,3 +57,11 @@ describe("profileDigits", () => {
     expect(profileDigits("mersis_no", "0123456789012345")).toBe("0123456789012345");
   });
 });
+
+describe("tax number", () => {
+  it("refuses ten digits with a wrong check digit", () => {
+    const ok = (tax_no: string) => tenantProfileSchema.shape.tax_no.safeParse(tax_no).success;
+    expect(ok("1234567890")).toBe(true);
+    expect(ok("1234567891")).toBe(false);
+  });
+});

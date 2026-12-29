@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fillPlaceholders, placeholders, toBlocks } from "./legal-fill";
+import {
+  fillPlaceholders,
+  optional,
+  placeholders,
+  removePlaceholders,
+  toBlocks,
+} from "./legal-fill";
 
 describe("legal-fill", () => {
   it("lists each placeholder once", () => {
@@ -12,5 +18,15 @@ describe("legal-fill", () => {
     const b = toBlocks("BAŞLIK\n\nGiriş metni.\n\n1. Veri sorumlusu\nFirma\nAdres");
     expect(b.map((x) => x.kind)).toEqual(["title", "text", "heading", "text"]);
     expect(b[3]?.text).toBe("Firma\nAdres");
+  });
+});
+
+describe("optional blanks", () => {
+  it("removes only what HR says there is none of", () => {
+    const text = "A [Başka alıcılar varsa burada belirtin.] B [Şirket adresi]";
+    expect(placeholders(text).filter(optional)).toEqual(["Başka alıcılar varsa burada belirtin."]);
+    expect(removePlaceholders(text, placeholders(text).filter(optional))).toBe(
+      "A B [Şirket adresi]",
+    );
   });
 });

@@ -440,7 +440,7 @@ function TeamFields({ panel, data, d, set, onImport }: FieldsProps & { onImport:
 }
 
 function LegalFields({ panel, data, d, set }: FieldsProps) {
-  const { fields, body } = legalDraft(data.legalName ?? panel.tenantName, d.values);
+  const { fields, body } = legalDraft(panel.tenantName, data.company, d.values);
   const more = (
     <Link
       to={`/${panel.slug}/yasal-metinler`}

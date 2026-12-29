@@ -7143,4 +7143,10 @@ export default {
     "Guardado: {mask}. Escriba uno nuevo para cambiarlo.",
   "Faturada kullanılır. Şifreli saklanır.": "Se usa en la factura. Se guarda cifrado.",
   "Yok, metinden çıkar": "Ninguno, quitar del texto",
+  "10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.":
+    "10 cifras. Sin número fiscal déjelo vacío; basta el número de identidad turco.",
+  "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
+    "10 cifras. Un autónomo elige ese tipo de empresa; entonces aparece el campo del número de identidad.",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz":
+    "El número fiscal tiene 10 cifras. El número de identidad turco no va aquí",
 } satisfies Catalog;

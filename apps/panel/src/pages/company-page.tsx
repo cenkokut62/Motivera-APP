@@ -53,7 +53,7 @@ import {
 } from "@motivera/ui/tenant-profile";
 import { ImageUp } from "lucide-react";
 import { BookText, House, Link2, ShieldCheck, Trash2 } from "@motivera/ui/icons";
-import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type FormEvent, Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useList } from "../lib/lists";
 import { usePanel } from "../lib/panel";
@@ -570,7 +570,6 @@ const OPTIONS: Partial<Record<TenantProfileField, Record<string, string>>> = {
 };
 const HINTS: Partial<Record<TenantProfileField, string>> = {
   about: t("En çok 500 karakter."),
-  tax_no: t("10 rakam. Şahıs firmasında vergi numaranız yoksa boş bırakın."),
   mersis_no: t("16 rakam."),
   sgk_workplace_no: t("26 rakam. SGK işyeri bildirgenizde yazar."),
 };
@@ -629,7 +628,8 @@ function ProfileForm({
       );
   }, [panel.isOwner, panel.tenantId]);
   const changed = (Object.keys(draft) as (keyof Draft)[]).filter((k) => draft[k] !== base[k]);
-  const dirty = changed.length > 0 || phoneText || Boolean(nationalId);
+  const dirty =
+    changed.length > 0 || phoneText || (draft.company_type === "sole" && Boolean(nationalId));
 
   // A reload (logo change, a colleague's save) must not wipe what is being typed.
   const dirtyRef = useRef(dirty);
@@ -707,16 +707,24 @@ function ProfileForm({
     const sole = draft.company_type === "sole";
     if (sole && nationalId && !isValidNationalId(nationalId))
       next.national_id = t("T.C. kimlik numarası hatalı");
-    for (const i of parsed.error?.issues ?? []) next[String(i.path[0])] ??= t(i.message);
+    // An old number that fails the check digit must not block saving the other fields.
+    const issues = (parsed.error?.issues ?? []).filter(
+      (i) => i.path[0] !== "tax_no" || changed.includes("tax_no"),
+    );
+    for (const i of issues) next[String(i.path[0])] ??= t(i.message);
     setErrors(next);
-    if (!parsed.success || Object.keys(next).length) {
+    if (Object.keys(next).length) {
       const first = ["name", ...TENANT_PROFILE_FIELDS, "national_id"].find((f) => next[f]);
       if (first) focusField(first);
       return;
     }
+    // Every field passed, or only the untouched tax number did not.
+    const clean = parsed.success
+      ? parsed.data
+      : tenantProfileSchema.parse({ ...draft, tax_no: "" });
     setBusy(true);
     const values = Object.fromEntries(
-      TENANT_PROFILE_FIELDS.filter((f) => changed.includes(f)).map((f) => [f, parsed.data[f]]),
+      TENANT_PROFILE_FIELDS.filter((f) => changed.includes(f)).map((f) => [f, clean[f]]),
     );
     // Without the permission RLS changes no row and reports no error.
     const saves = [
@@ -746,13 +754,56 @@ function ProfileForm({
     if (saves.some((s) => s && (s.error || !s.data?.length)))
       return toast.error(t("Kaydedilemedi. Bilgileri ve yetkinizi kontrol edip tekrar deneyin."));
     // Show the cleaned values ("https://", digits only).
-    const saved = toDraft(name, { ...profile, ...parsed.data });
+    const saved = toDraft(name, {
+      ...profile,
+      ...clean,
+      ...(parsed.success ? {} : { tax_no: base.tax_no }),
+    });
+    setNationalId("");
+    if (draft.company_type !== "sole") setMask(null);
     setBase(saved);
     setDraft(saved);
     setPhoneText(false);
     toast.success(t("Firma profili kaydedildi"));
     if (changed.includes("name")) panel.refresh();
     await onSaved();
+  }
+
+  function nationalIdField() {
+    return (
+      <Field
+        label={t("T.C. kimlik numarası")}
+        error={errors.national_id}
+        hint={
+          !panel.isOwner
+            ? t("Faturada kullanılır. Firma sahibi girer.")
+            : mask
+              ? t("Kayıtlı: {mask}. Değiştirmek için yenisini yazın.", { mask })
+              : t("Faturada kullanılır. Şifreli saklanır.")
+        }
+      >
+        {(p) => (
+          <Input
+            {...p}
+            data-field="national_id"
+            inputMode="numeric"
+            autoComplete="off"
+            disabled={!panel.isOwner}
+            value={nationalId}
+            onChange={(e) => {
+              const next = e.target.value.replace(/\D/g, "");
+              if (next.length > 11)
+                return setErrors((x) => ({
+                  ...x,
+                  national_id: t("En çok {count} rakam", { count: 11 }),
+                }));
+              setNationalId(next);
+              setErrors((x) => ({ ...x, national_id: "" }));
+            }}
+          />
+        )}
+      </Field>
+    );
   }
 
   function search(f: TenantProfileField) {
@@ -775,6 +826,15 @@ function ProfileForm({
     return f in lists ? lists[f as keyof typeof lists] : undefined;
   }
 
+  function hint(f: TenantProfileField) {
+    if (f !== "tax_no") return HINTS[f];
+    return draft.company_type === "sole"
+      ? t("10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.")
+      : t(
+          "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.",
+        );
+  }
+
   function control(f: TenantProfileField) {
     const options = OPTIONS[f];
     const list = search(f);
@@ -786,8 +846,8 @@ function ProfileForm({
         label={t(TENANT_PROFILE_LABELS[f])}
         hint={
           digits && draft[f]
-            ? [HINTS[f], `${draft[f].length}/${digits}`].filter(Boolean).join(" · ")
-            : HINTS[f]
+            ? [hint(f), `${draft[f].length}/${digits}`].filter(Boolean).join(" · ")
+            : hint(f)
         }
         error={errors[f]}
         className={cn(WIDE.includes(f) && "sm:col-span-2")}
@@ -869,7 +929,7 @@ function ProfileForm({
                   ...x,
                   [f]:
                     f === "tax_no"
-                      ? t("Vergi kimlik numarası 10 rakamdır. TCKN yazmayın")
+                      ? t("Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz")
                       : t("En çok {count} rakam", { count: digits }),
                 }));
               }}
@@ -908,40 +968,15 @@ function ProfileForm({
               )}
             </Field>
           )}
-          {s.fields.map(control)}
-          {s.id === "ticari" && draft.company_type === "sole" && (
-            <Field
-              label={t("T.C. kimlik numarası")}
-              error={errors.national_id}
-              hint={
-                !panel.isOwner
-                  ? t("Faturada kullanılır. Firma sahibi girer.")
-                  : mask
-                    ? t("Kayıtlı: {mask}. Değiştirmek için yenisini yazın.", { mask })
-                    : t("Faturada kullanılır. Şifreli saklanır.")
-              }
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  data-field="national_id"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  disabled={!panel.isOwner}
-                  value={nationalId}
-                  onChange={(e) => {
-                    const next = e.target.value.replace(/\D/g, "");
-                    if (next.length > 11)
-                      return setErrors((x) => ({
-                        ...x,
-                        national_id: t("En çok {count} rakam", { count: 11 }),
-                      }));
-                    setNationalId(next);
-                    setErrors((x) => ({ ...x, national_id: "" }));
-                  }}
-                />
-              )}
-            </Field>
+          {s.fields.map((f) =>
+            f === "tax_no" && draft.company_type === "sole" ? (
+              <Fragment key={f}>
+                {control(f)}
+                {nationalIdField()}
+              </Fragment>
+            ) : (
+              control(f)
+            ),
           )}
         </Block>
       ))}

@@ -1,6 +1,12 @@
 // What the setup wizard reads and writes. Every step saves through the same tables and rules as
 // the page that owns it, and can be run again without making duplicates.
-import { legalTemplate, offeredTemplate, templateFeature } from "@motivera/shared";
+import {
+  type TenantProfileFields,
+  legalDefaults,
+  legalTemplate,
+  offeredTemplate,
+  templateFeature,
+} from "@motivera/shared";
 import { t } from "@motivera/ui/i18n";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -28,7 +34,7 @@ export interface WizardData {
   calendar: { id: string; week: WeekForm } | null;
   unnotified: number;
   legal: { version: number; body: string } | null;
-  legalName: string | null;
+  company: Partial<TenantProfileFields>;
   templates: Template[];
   policies: ReadonlySet<string>;
   flows: { id: string; name: string; published: boolean }[];
@@ -50,7 +56,7 @@ export async function loadWizard(panel: PanelState): Promise<WizardData> {
   const id = panel.tenantId;
   const [profile, owner, people, calendars, unnotified, legal, templates, policies, versions] =
     await Promise.all([
-      supabase.from("tenant_profiles").select("sector, logo_path, legal_name").eq("tenant_id", id),
+      supabase.from("tenant_profiles").select("*").eq("tenant_id", id),
       supabase
         .from("employees")
         .select("id, hire_date, hire_date_verified")
@@ -98,7 +104,7 @@ export async function loadWizard(panel: PanelState): Promise<WizardData> {
     calendar: calendar ? { id: calendar.id, week: weekToForm(calendar.week as never) } : null,
     unnotified: (unnotified.data as number | null) ?? 0,
     legal: (read(legal)?.[0] as WizardData["legal"]) ?? null,
-    legalName: (read(profile)?.[0]?.legal_name as string | null) ?? null,
+    company: (read(profile)?.[0] as Partial<TenantProfileFields> | undefined) ?? {},
     templates: (read(templates) ?? []).filter(
       (x) =>
         offeredTemplate(x, sector) &&
@@ -211,9 +217,14 @@ export async function sendNotices(panel: PanelState) {
     throw new Error(ACCOUNT_ERRORS[String(status)] ?? t("Bildirimler gönderilemedi"));
 }
 
-export const legalDraft = (tenantName: string, values: Record<string, string>) => {
-  const base = legalTemplate("privacy_notice", tenantName);
-  return { fields: placeholders(base), body: dropOptional(fillPlaceholders(base, values)) };
+export const legalDraft = (
+  tenantName: string,
+  company: Partial<TenantProfileFields>,
+  values: Record<string, string>,
+) => {
+  const base = legalTemplate("privacy_notice", tenantName, company);
+  const filled = { ...legalDefaults(company), ...values };
+  return { fields: placeholders(base), body: dropOptional(fillPlaceholders(base, filled)) };
 };
 
 /** Publishes only a first text: each publish is a new version the staff must accept again. */
@@ -224,7 +235,7 @@ export async function saveLegal(
   accepted: boolean,
 ) {
   if (data.legal) return;
-  const { body } = legalDraft(data.legalName ?? panel.tenantName, values);
+  const { body } = legalDraft(panel.tenantName, data.company, values);
   if (placeholders(body).length) throw new Error(t("Metindeki boş alanları doldurun"));
   if (!accepted) throw new Error(t("Yayınlamak için metni okuduğunuzu işaretleyin ya da atlayın"));
   const { error } = await supabase.rpc("publish_legal_text", {

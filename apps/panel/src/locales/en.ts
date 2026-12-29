@@ -7108,4 +7108,10 @@ export default {
     "Stored: {mask}. Type a new one to change it.",
   "Faturada kullanılır. Şifreli saklanır.": "Used on the invoice. Stored encrypted.",
   "Yok, metinden çıkar": "None, remove from the text",
+  "10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.":
+    "10 digits. Leave empty without a tax number; the Turkish ID number is enough.",
+  "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
+    "10 digits. A sole trader picks that company type; the Turkish ID number field then opens.",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz":
+    "The tax number has 10 digits. The Turkish ID number does not go here",
 } satisfies Catalog;

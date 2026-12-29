@@ -13,6 +13,21 @@ alter table public.reference_items add constraint reference_items_list_check
 
 -- A sole trader's invoice goes out on the owner's T.C. number. The firm profile takes it too; it is stored as on
 -- the invoice form (private.invoice_details: sealed with the firm's key, shown masked), by the owner only.
+-- Only a sole trader's invoice may carry a person's number: whoever changes the company type, it goes.
+create function private.drop_national_id() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  update private.invoice_details set national_id = null, national_id_mask = null, updated_at = now()
+  where tenant_id = new.tenant_id;
+  return null;
+end
+$$;
+revoke all on function private.drop_national_id() from public, anon, authenticated;
+create trigger drop_national_id after update of company_type on public.tenant_profiles
+  for each row when (old.company_type = 'sole' and new.company_type is distinct from 'sole')
+  execute function private.drop_national_id();
+
 create function private.save_national_id(p_tenant_id uuid, p_value text)
 returns text
 language plpgsql security definer set search_path = ''
