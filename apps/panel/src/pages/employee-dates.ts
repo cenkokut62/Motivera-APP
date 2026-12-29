@@ -9,6 +9,8 @@ export interface CardDate {
   tab: string;
   /** Lapses and must be renewed: also listed after its day has passed. */
   renews?: boolean;
+  /** What can be done about it from the overview. */
+  kind?: "probation" | "contract";
 }
 export interface UpcomingDate extends CardDate {
   /** Days from today; negative when it has passed. */
@@ -93,12 +95,12 @@ export function lifeline(form: Form, today: string): Stop[] {
 /** Dates of the card itself; the viewer's hidden fields are empty in `form`. */
 export function cardDates(form: Form, today: string): CardDate[] {
   const dates: CardDate[] = [];
-  const add = (label: string, on: string, tab: string, renews?: boolean) =>
-    on && dates.push({ label, on, tab, renews });
-  add(t("Deneme süresi bitiyor"), form.probation_end_date, "istihdam");
+  const add = (label: string, on: string, tab: string, renews?: boolean, kind?: CardDate["kind"]) =>
+    on && dates.push({ label, on, tab, renews, ...(kind && { kind }) });
+  add(t("Deneme süresi bitiyor"), form.probation_end_date, "istihdam", false, "probation");
   // The old end date stays on the card when the contract becomes an open-ended one.
   if (form.contract_type === "fixed_term")
-    add(t("Sözleşme bitişi"), form.contract_end_date, "istihdam", true);
+    add(t("Sözleşme bitişi"), form.contract_end_date, "istihdam", true, "contract");
   add(t("Ehliyet geçerliliği"), form.licence_expiry_date, "yasal", true);
   if (form.birth_date) add(t("Doğum günü"), nextYearly(form.birth_date, today), "kisisel");
   if (form.hire_date && form.hire_date < today) {
@@ -115,4 +117,17 @@ export function upcoming(dates: CardDate[], today: string): UpcomingDate[] {
     .map((x) => ({ ...x, days: Math.round((day(x.on) - day(today)) / DAY) }))
     .filter((x) => x.days <= 90 && (x.days >= 0 || x.renews))
     .sort((a, b) => a.days - b.days);
+}
+
+/** Dated steps of the working life for the history list; a date still ahead says so by its date. */
+export function milestones(form: Form) {
+  return [
+    { label: t("İşe giriş"), on: form.hire_date },
+    { label: t("Deneme süresi bitişi"), on: form.probation_end_date },
+    {
+      label: t("Sözleşme bitişi"),
+      on: form.contract_type === "fixed_term" ? form.contract_end_date : "",
+    },
+    { label: t("İşten ayrılış"), on: form.status === "left" ? form.leave_date : "" },
+  ].filter((x) => x.on);
 }

@@ -420,3 +420,9 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Muayene için otomatik hatırlatma yok: tarih şifreli özel nitelikli veridir; gece işinin bunu açması yeni bir veri işleme olur, KVKK görüşü olmadan yapılmadı.
 - Çocuk, genç ve gebe çalışanlardaki 6 aylık sınır yalnız metinle belirtilir, kişiye göre hesaplanmaz.
 - İşe başlama eğitimi ve ders saati süreleri izlenmiyor.
+
+## Personel kartı kısayolları (2026-12-30)
+
+- Yaklaşan tarihlerde sözleşme için "Uzat" (yeni tarih ya da süresize çevirme), sözleşme ve deneme süresinde "İşten ayır". "Eksik bilgiler"de "Kişiden mesajla iste" sohbeti hazır metinle açar; gönderen İK'dır.
+- Kariyer çizelgesi "Görev geçmişi" listesidir: görev değişiklikleri ile işe giriş, deneme süresi, sözleşme ve ayrılış tarihleri. Ücret değişiklikleri listede yok.
+- Mobilde çalışanın kendi bilgisini girdiği ekran yok; eksik bilgi sohbetten istenir ve karta İK yazar.

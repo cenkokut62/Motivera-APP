@@ -12,6 +12,7 @@ import {
   Rows,
   cn,
   figureLinkClass,
+  Button,
 } from "@motivera/ui";
 import { CalendarClock, CalendarDays, ClipboardList, UsersRound } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
@@ -142,6 +143,9 @@ export function EmployeeOverview({
   onOpen,
   initial,
   access,
+  onContract,
+  onOffboard,
+  onAskMissing,
 }: {
   /** Sign-in account and roles of the person, with their actions. */
   access?: ReactNode;
@@ -154,6 +158,10 @@ export function EmployeeOverview({
   onOpen: (tab: string, edit?: Key) => void;
   /** Dev preview: sample data instead of a load. */
   initial?: OverviewData;
+  /** Each is left out when the viewer may not do it, or cannot just now. */
+  onContract?: ((endsOn: string) => void) | undefined;
+  onOffboard?: (() => void) | undefined;
+  onAskMissing?: ((labels: string[]) => void) | undefined;
 }) {
   const { form, data } = ctx;
   const id = data.employee!.id;
@@ -381,6 +389,29 @@ export function EmployeeOverview({
                         }
                         detail={dateFmt.format(new Date(`${d.on}T00:00:00`))}
                       >
+                        {/* Above the title's stretched hit area. */}
+                        {d.kind === "contract" && onContract && (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="relative z-10"
+                            onClick={() => onContract(d.on)}
+                          >
+                            {t("Uzat")}
+                          </Button>
+                        )}
+                        {d.kind && onOffboard && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="relative z-10"
+                            onClick={onOffboard}
+                          >
+                            {t("İşten ayır")}
+                          </Button>
+                        )}
                         <Badge
                           tone={
                             d.days < 0 ? "danger" : d.renews && d.days <= 30 ? "warning" : undefined
@@ -430,6 +461,17 @@ export function EmployeeOverview({
                     </li>
                   ))}
                 </ul>
+                {onAskMissing && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="mx-3 mb-3 self-start"
+                    onClick={() => onAskMissing(missing.map(([, , label]) => label))}
+                  >
+                    {t("Kişiden mesajla iste")}
+                  </Button>
+                )}
               </Block>
             )}
           </div>
