@@ -15,10 +15,14 @@ import {
   cn,
   toast,
   PhoneText,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@motivera/ui";
 import { SlidingNumber } from "@animate-ui/react/primitives/texts/sliding-number";
 import { ListPlus, UserPlus } from "lucide-react";
-import { Download, Send, Upload } from "@motivera/ui/icons";
+import { Download, Send, Upload, LogOut, Ellipsis } from "@motivera/ui/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
@@ -42,6 +46,7 @@ import { unitPath } from "./org/data";
 import { type OrgData, loadOrg } from "./organization";
 import { CustomFieldsDialog } from "./custom-fields";
 import { EmployeeImportDialog } from "./employee-import-dialog";
+import { OffboardDialog } from "./offboard";
 
 export interface EmployeeRow {
   id: string;
@@ -271,6 +276,9 @@ export function EmployeesView({
   sendNotices?: (ids: string[], done: (count: number) => void) => Promise<void>;
 }) {
   const base = `/${panel.slug}/personel`;
+  const [leaver, setLeaver] = useState<EmployeeRow>();
+  const mayExit =
+    panel.permissions.has("employees.edit") && panel.permissions.has("employees.offboard");
   // The list's filters live in the address, so a filtered list can be shared (and the start page can ask one):
   // ?departman=, ?durum=calisan (everyone still here), ?lokasyon=, ?panel=, ?ara=, ?deneme=1, ?bildirim=1.
   const [query, setQuery] = useSearchParams();
@@ -464,8 +472,37 @@ export function EmployeesView({
         },
       }),
       ...catalog,
+      ...(mayExit
+        ? [
+            h.display({
+              id: "actions",
+              header: () => <span className="sr-only">{t("İşlemler")}</span>,
+              enableHiding: false,
+              cell: ({ row }) =>
+                row.original.status === "left" || row.original.status === "leaving" ? null : (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={t("{name} için işlemler", { name: row.original.name })}
+                      >
+                        <Ellipsis />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem tone="danger" onSelect={() => setLeaver(row.original)}>
+                        <LogOut />
+                        {t("İşten ayır")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ),
+            }),
+          ]
+        : []),
     ];
-  }, [base, fields, labels]);
+  }, [base, fields, labels, mayExit]);
 
   const filters = useMemo(() => {
     const facet = (column: string, title: string, values: string[]): DataTableFilter => ({
@@ -728,6 +765,15 @@ export function EmployeesView({
               }
         }
       />
+      {leaver && (
+        <OffboardDialog
+          person={{ id: leaver.id, name: leaver.name }}
+          onClose={(changed) => {
+            setLeaver(undefined);
+            if (changed) panel.refresh();
+          }}
+        />
+      )}
     </Page>
   );
 }

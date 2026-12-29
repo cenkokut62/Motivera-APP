@@ -94,7 +94,7 @@ select throws_ok($$select public.create_employee(
 select throws_ok($$update public.employees set contract_type = 'fixed_term' where employee_no = 'S-003'$$,
   '23514', null, 'fixed-term contract needs an end date');
 select throws_ok($$update public.employees set status = 'left' where employee_no = 'S-003'$$,
-  '23514', null, 'leaving needs a date and an SGK reason');
+  '22023', null, 'leaving needs a date and an SGK reason');
 select throws_ok($$update public.employee_personal set mobile_phone = '05321110003'
   where employee_id = (select id from e where no = 'S-003')$$, '23514', null, 'phone is E.164');
 

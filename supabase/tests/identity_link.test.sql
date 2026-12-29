@@ -97,6 +97,8 @@ select public.create_employee(
   '{"mobile_phone":"+905321119003"}'::jsonb)
 from public.positions p join public.tenants t on t.id = p.tenant_id where t.slug = 'id-test-a';
 update public.employees set user_id = '00000000-0000-4000-a000-000000000bc0' where employee_no = '2';
+-- From here the database itself writes: no signed-in user is left over.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', leave_date = current_date, leave_reason = '03'
 where employee_no = '2';
 select ok(not exists (select 1 from public.tenant_members where user_id = '00000000-0000-4000-a000-000000000bc0'),

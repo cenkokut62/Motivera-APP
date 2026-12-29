@@ -397,14 +397,18 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         label: t("Durum"),
         kind: "select",
         required: true,
-        options: () => Object.entries(STATUS).map(([k, s]) => [k, s.label]),
-        show: (c) => !c.isNew,
+        // Leaving is its own action (offboard.tsx), not a value picked here.
+        options: () =>
+          Object.entries(STATUS)
+            .filter(([k]) => k !== "leaving" && k !== "left")
+            .map(([k, s]) => [k, s.label]),
+        show: (c) => !c.isNew && !leaving(c),
       },
       {
         key: "leave_date",
         label: t("Ayrılış tarihi"),
         kind: "date",
-        required: (f) => f.status === "left",
+        required: (f) => f.status === "left" || f.status === "leaving",
         show: leaving,
       },
       {
@@ -412,7 +416,7 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         label: t("SGK çıkış kodu"),
         kind: "select",
         wide: true,
-        required: (f) => f.status === "left",
+        required: (f) => f.status === "left" || f.status === "leaving",
         options: () => SGK_LEAVE_REASONS.map(([k, v]) => [k, `${k} · ${v}`]),
         none: () => t("Seçilmedi"),
         show: leaving,

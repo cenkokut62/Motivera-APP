@@ -79,6 +79,8 @@ select is(pg_temp.runs('N3', 'onboarding'), 0, 'existing staff added later does 
 
 -- the manager (MD) leaves: exit list starts with the leave date, and their tasks go to HR
 select is((select count(*)::int from public.checklist_tasks where assignee_id = pg_temp.emp('MD')), 2, 'the manager owns two tasks');
+-- From here the database itself writes: no signed-in user is left over.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'leaving' where id = pg_temp.emp('MD');
 select is(pg_temp.runs('MD', 'offboarding'), 0, 'no exit list without a leave date');
 update public.employees set leave_date = current_date + 3 where id = pg_temp.emp('MD');

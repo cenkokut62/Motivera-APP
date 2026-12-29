@@ -7151,4 +7151,41 @@ export default {
     "El número fiscal tiene 10 cifras. Para el número de identidad turco, elija Autónomo como tipo de empresa",
   "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
     "De la lista oficial de clases de peligro, según el código NACE.",
+  "İşten ayır": "Dar de baja",
+  "İşe geri al": "Readmitir",
+  "Ayrılıştan vazgeç": "Anular la baja",
+  "Son çalışma günü {date}. Erişim ertesi gün kendiliğinden kapanır.":
+    "Último día de trabajo: {date}. El acceso se cierra solo al día siguiente.",
+  "Önce karttaki değişiklikleri kaydedin": "Guarde primero los cambios de la ficha",
+  "Üzerinde {count} zimmet var; iadesi istenir.": "Tiene {count} equipos; pida su devolución.",
+  "{count} açık avansı var.": "Tiene {count} anticipos pendientes.",
+  "Kalan izni {days} gün.": "Le quedan {days} días de vacaciones.",
+  "Ona bağlı {count} kişinin yöneticisi değişmeli.":
+    "{count} personas a su cargo necesitan un nuevo responsable.",
+  "Ayrılış planlandı": "Baja programada",
+  "Çıkış kodu seçin": "Elija un código de salida",
+  "Kişi “Ayrılış sürecinde” görünür; erişimi son günün ertesinde kendiliğinden kapanır.":
+    "La persona aparece “En proceso de baja”; su acceso se cierra al día siguiente del último.",
+  "Kaydettiğiniz anda panel ve mobil erişimi kapanır.":
+    "El acceso al panel y al móvil se cierra al guardar.",
+  "Rolleri silinir; bekleyen onayları yerine geçecek kişiye devredilir.":
+    "Se eliminan sus roles; las aprobaciones pendientes pasan a quien le sustituya.",
+  "Ayrılışı planla": "Programar la baja",
+  "İşe geri alındı": "Readmitido",
+  "Ayrılıştan vazgeçildi": "Baja anulada",
+  "Kişi işe geri alınsın mı?": "¿Readmitir a esta persona?",
+  "Ayrılıştan vazgeçilsin mi?": "¿Anular la baja?",
+  "Kart yeniden “Aktif” olur ve ücretli kişi sayısına girer.":
+    "La ficha vuelve a “Activo” y cuenta como plaza de pago.",
+  "Silinen rolleri geri gelmez; gerekiyorsa yeniden verin.":
+    "Los roles eliminados no vuelven; asígnelos de nuevo si hace falta.",
+  "Ayrılış tarihi ve çıkış kodu karttan silinir.":
+    "La fecha de baja y el código de salida se borran de la ficha.",
+  "Kart yeniden “Aktif” olur.": "La ficha vuelve a “Activo”.",
+  "Başlamış işten çıkış listesi açık kalır; Süreçler’den kapatın.":
+    "Una lista de salida iniciada queda abierta; ciérrela en Procesos.",
+  "Vazgeçildi olarak işaretle": "Anular",
+  "Personel kartını düzenle (pozisyon, istihdam, avatar)":
+    "Editar la ficha (puesto, empleo, avatar)",
+  "İşten ayır, ayrılışı geri al": "Dar de baja y anularlo",
 } satisfies Catalog;

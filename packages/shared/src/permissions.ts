@@ -21,7 +21,11 @@ export const PERMISSIONS = {
   "employees.create": { module: "employees", label: "Personel ekle" },
   "employees.edit": {
     module: "employees",
-    label: "Personel kartını düzenle (pozisyon, istihdam, avatar, ayrılış)",
+    label: "Personel kartını düzenle (pozisyon, istihdam, avatar)",
+  },
+  "employees.offboard": {
+    module: "employees",
+    label: "İşten ayır, ayrılışı geri al",
   },
   "employees.personal.view": {
     module: "employees",

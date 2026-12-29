@@ -26,7 +26,7 @@ import {
   Rows,
   cn,
 } from "@motivera/ui";
-import { Trash2, Users } from "@motivera/ui/icons";
+import { Trash2, Users, LogOut } from "@motivera/ui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
@@ -853,7 +853,16 @@ export function StartDialog({
 }
 
 /** The "Süreçler" tab of the personnel card. */
-export function ChecklistSection({ employeeId, name }: { employeeId: string; name: string }) {
+export function ChecklistSection({
+  employeeId,
+  name,
+  onOffboard,
+}: {
+  employeeId: string;
+  name: string;
+  /** Ends the employment; a list alone does not. */
+  onOffboard?: () => void;
+}) {
   const [runs, setRuns] = useState<Run[]>();
   const [starting, setStarting] = useState<Kind | null>(null);
   const [open, setOpen] = useState<Run | null>(null);
@@ -877,6 +886,12 @@ export function ChecklistSection({ employeeId, name }: { employeeId: string; nam
           <Button variant="secondary" onClick={() => setStarting("offboarding")}>
             {t("İşten çıkış listesi başlat")}
           </Button>
+          {onOffboard && (
+            <Button variant="secondary" onClick={onOffboard}>
+              <LogOut />
+              {t("İşten ayır")}
+            </Button>
+          )}
         </>
       }
     >

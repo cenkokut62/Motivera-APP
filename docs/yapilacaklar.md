@@ -385,3 +385,10 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Vergi dairesi, NACE ve tehlike sınıfı listeleri migration ile bir kez yüklendi (GİB, 2026). Yeni liste yayınlanınca yeni migration gerekir.
 - Tehlike sınıfı listesi de bir kez yüklendi (tebliğ Ek-1, son değişiklik RG 1/4/2026). 07.10.00 listede yok, elle seçilir.
 
+
+## İşten ayırma (2026-12-29)
+
+- Çıkış evrakları (ibraname, çalışma belgesi) firmanın belge tasarımıyla üretilecek; metinler avukat kontrolü bekliyor.
+- Süreçler modül sayfasında (kart dışında) "İşten ayır" girişi yok.
+- Onay penceresi bekleyen onay sayısını göstermiyor; yalnızca devredileceğini söylüyor.
+- Canlıda bakılacak: test firmasında bir kişiyi ileri tarihle ayırıp gece kendiliğinden kapandığını görmek.
