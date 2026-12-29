@@ -1,4 +1,4 @@
-import { type PlanRecord, planFromRecord } from "@motivera/shared";
+import { type PlanRecord, planFromRecord, publicPlan } from "@motivera/shared";
 import { createHash, randomBytes } from "node:crypto";
 import { type SupabaseClient, createClient } from "@supabase/supabase-js";
 import type { AccountsBackend, IssuedCode } from "./routes/accounts";
@@ -648,6 +648,17 @@ export function createSupabasePlansBackend(
         polarMonthlyProductId: r.polar_monthly_product_id,
         polarYearlyProductId: r.polar_yearly_product_id,
       };
+    },
+
+    async listPublic() {
+      const { data, error } = await admin
+        .from("plans")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order")
+        .order("monthly_price");
+      if (error) throw error;
+      return (data as unknown as PlanRecord[]).map(publicPlan);
     },
 
     async insert(plan) {

@@ -3015,4 +3015,25 @@ export default [
     "Téléchargez toutes vos données quand vous voulez.",
     "Descargue todos sus datos del panel cuando quiera.",
   ],
+  [
+    "Bir alt paketteki her şey, artı:",
+    "Everything in the plan below, plus:",
+    "Alles aus dem kleineren Paket, dazu:",
+    "Tout ce que contient l’offre inférieure, plus :",
+    "Todo lo del plan inferior, más:",
+  ],
+  [
+    "Güncel fiyatlar şu an gösterilemiyor. Biraz sonra yeniden deneyin.",
+    "Current prices cannot be shown right now. Try again shortly.",
+    "Die aktuellen Preise können gerade nicht angezeigt werden. Versuchen Sie es gleich noch einmal.",
+    "Les tarifs actuels ne peuvent pas être affichés pour le moment. Réessayez dans un instant.",
+    "Ahora no se pueden mostrar los precios. Inténtelo en un momento.",
+  ],
+  [
+    "Aktif çalışan sayısı üzerinden. Her paketin en az kişi sayısı vardır.",
+    "Based on the number of active employees. Each plan has a minimum headcount.",
+    "Nach Anzahl aktiver Mitarbeitender. Jedes Paket hat eine Mindestanzahl.",
+    "Selon le nombre de salariés actifs. Chaque offre a un effectif minimum.",
+    "Según el número de empleados activos. Cada plan tiene un mínimo de personas.",
+  ],
 ];
