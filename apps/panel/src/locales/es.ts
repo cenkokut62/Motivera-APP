@@ -7132,4 +7132,15 @@ export default {
   "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
     "No se ha introducido la razón social; el texto usa el nombre que aparece en el panel.",
   "Firma bilgileriyle yeni taslak": "Nuevo borrador con los datos de la empresa",
+  "Vergi kimlik numarası hatalı. Rakamları kontrol edin":
+    "El número fiscal es incorrecto. Revise las cifras",
+  "10 rakam. Şahıs firmasında vergi numaranız yoksa boş bırakın.":
+    "10 cifras. Un autónomo sin número fiscal deja el campo vacío.",
+  "T.C. kimlik numarası": "Número de identidad turco",
+  "Faturada kullanılır. Firma sahibi girer.":
+    "Se usa en la factura. Lo introduce el propietario de la empresa.",
+  "Kayıtlı: {mask}. Değiştirmek için yenisini yazın.":
+    "Guardado: {mask}. Escriba uno nuevo para cambiarlo.",
+  "Faturada kullanılır. Şifreli saklanır.": "Se usa en la factura. Se guarda cifrado.",
+  "Yok, metinden çıkar": "Ninguno, quitar del texto",
 } satisfies Catalog;

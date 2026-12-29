@@ -9,6 +9,7 @@ import {
 import {
   Badge,
   Button,
+  Checkbox,
   ConfirmDialog,
   Field,
   Input,
@@ -38,7 +39,13 @@ import { Link } from "react-router";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { fillPlaceholders, placeholders, toBlocks } from "./legal-fill";
+import {
+  fillPlaceholders,
+  optional,
+  placeholders,
+  removePlaceholders,
+  toBlocks,
+} from "./legal-fill";
 
 interface Published {
   kind: LegalTextKind;
@@ -187,13 +194,17 @@ function Workspace({
   const template = () => legalTemplate(kind, panel.tenantName, company);
   const [base, setBase] = useState(() => current?.body ?? template());
   const [values, setValues] = useState<Record<string, string>>(() => legalDefaults(company));
+  const [none, setNone] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [viewing, setViewing] = useState<Published | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const fields = useMemo(() => placeholders(base), [base]);
-  const body = useMemo(() => fillPlaceholders(base, values), [base, values]);
+  const body = useMemo(
+    () => removePlaceholders(fillPlaceholders(base, values), none),
+    [base, values, none],
+  );
   const remaining = placeholders(body).length;
   const filled = fields.length - remaining;
   const unchanged = current ? body.trim() === current.body : false;
@@ -215,6 +226,7 @@ function Workspace({
     });
     setBase(body);
     setValues(legalDefaults(company));
+    setNone([]);
     await onPublished();
   }
 
@@ -269,16 +281,30 @@ function Workspace({
               </p>
             ) : (
               fields.map((f) => (
-                <Field key={f} label={f}>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      value={values[f] ?? ""}
-                      onChange={(e) => setValues((v) => ({ ...v, [f]: e.target.value }))}
-                      placeholder={t("Yazdıkça metne işlenir")}
-                    />
+                <div key={f} className="flex flex-col gap-2">
+                  <Field label={f}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        value={values[f] ?? ""}
+                        disabled={none.includes(f)}
+                        onChange={(e) => setValues((v) => ({ ...v, [f]: e.target.value }))}
+                        placeholder={t("Yazdıkça metne işlenir")}
+                      />
+                    )}
+                  </Field>
+                  {optional(f) && (
+                    <label className="flex min-h-6 items-center gap-2 text-sm">
+                      <Checkbox
+                        checked={none.includes(f)}
+                        onCheckedChange={(on) =>
+                          setNone((n) => (on === true ? [...n, f] : n.filter((x) => x !== f)))
+                        }
+                      />
+                      {t("Yok, metinden çıkar")}
+                    </label>
                   )}
-                </Field>
+                </div>
               ))
             )}
             {!company.legal_name && (
@@ -297,6 +323,7 @@ function Workspace({
                 onClick={() => {
                   setBase(template());
                   setValues(legalDefaults(company));
+                  setNone([]);
                   setViewing(null);
                 }}
               >
@@ -329,6 +356,7 @@ function Workspace({
                   onChange={(e) => {
                     setBase(e.target.value);
                     setValues({});
+                    setNone([]);
                     setViewing(null);
                   }}
                   className="h-72 resize-y text-sm leading-relaxed"
@@ -340,6 +368,7 @@ function Workspace({
                   onClick={() => {
                     setBase(template());
                     setValues(legalDefaults(company));
+                    setNone([]);
                     setViewing(null);
                   }}
                 >

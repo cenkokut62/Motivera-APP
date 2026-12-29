@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidTaxNo } from "./bank-transfer";
 import { phrase } from "./say";
 import { SECTORS } from "./signup";
 
@@ -80,7 +81,10 @@ export const tenantProfileSchema = z.object({
   legal_name: text(250).refine((v) => !v || v.length >= 2, "En az 2 karakter"),
   company_type: choice(COMPANY_TYPES),
   tax_office: text(100),
-  tax_no: digits(10, "Vergi kimlik numarası 10 rakamdır. TCKN yazmayın"),
+  tax_no: digits(10, "Vergi kimlik numarası 10 rakamdır. TCKN yazmayın").refine(
+    (v) => !v || isValidTaxNo(v),
+    "Vergi kimlik numarası hatalı. Rakamları kontrol edin",
+  ),
   mersis_no: digits(16),
   trade_registry_office: text(100),
   trade_registry_no: text(30),

@@ -12,6 +12,7 @@ import {
   type TenantProfile,
   type TenantProfileField,
   fold,
+  isValidNationalId,
   profileDigits,
   suggestTenantSlug,
   tenantProfileSchema,
@@ -569,7 +570,7 @@ const OPTIONS: Partial<Record<TenantProfileField, Record<string, string>>> = {
 };
 const HINTS: Partial<Record<TenantProfileField, string>> = {
   about: t("En çok 500 karakter."),
-  tax_no: t("10 rakam. Şahıs firmasıysanız TCKN yazmayın, boş bırakın."),
+  tax_no: t("10 rakam. Şahıs firmasında vergi numaranız yoksa boş bırakın."),
   mersis_no: t("16 rakam."),
   sgk_workplace_no: t("26 rakam. SGK işyeri bildirgenizde yazar."),
 };
@@ -613,8 +614,22 @@ function ProfileForm({
   const [version, setVersion] = useState(0);
   const [phoneText, setPhoneText] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  // A sole trader's T.C. number: sealed apart from the profile, the owner's to give, never read back.
+  const [nationalId, setNationalId] = useState("");
+  const [mask, setMask] = useState<string | null>(null);
+  useEffect(() => {
+    if (!panel.isOwner) return;
+    void supabase
+      .rpc("my_transfer", { p_tenant_id: panel.tenantId })
+      .then(({ data }) =>
+        setMask(
+          (data as { invoice?: { national_id_mask?: string } } | null)?.invoice?.national_id_mask ??
+            null,
+        ),
+      );
+  }, [panel.isOwner, panel.tenantId]);
   const changed = (Object.keys(draft) as (keyof Draft)[]).filter((k) => draft[k] !== base[k]);
-  const dirty = changed.length > 0 || phoneText;
+  const dirty = changed.length > 0 || phoneText || Boolean(nationalId);
 
   // A reload (logo change, a colleague's save) must not wipe what is being typed.
   const dirtyRef = useRef(dirty);
@@ -678,6 +693,7 @@ function ProfileForm({
     setDraft(base);
     setErrors({});
     setPhoneText(false);
+    setNationalId("");
     setVersion((v) => v + 1);
   }
 
@@ -688,10 +704,13 @@ function ProfileForm({
     const name = draft.name.trim();
     if (!name) next.name = t("Firma adını yazın");
     if (phoneIncomplete()) next.phone = t("Telefon numarası eksik");
+    const sole = draft.company_type === "sole";
+    if (sole && nationalId && !isValidNationalId(nationalId))
+      next.national_id = t("T.C. kimlik numarası hatalı");
     for (const i of parsed.error?.issues ?? []) next[String(i.path[0])] ??= t(i.message);
     setErrors(next);
     if (!parsed.success || Object.keys(next).length) {
-      const first = ["name", ...TENANT_PROFILE_FIELDS].find((f) => next[f]);
+      const first = ["name", ...TENANT_PROFILE_FIELDS, "national_id"].find((f) => next[f]);
       if (first) focusField(first);
       return;
     }
@@ -712,6 +731,17 @@ function ProfileForm({
         ? await supabase.from("tenants").update({ name }).eq("id", panel.tenantId).select("id")
         : null,
     ];
+    if (sole && nationalId) {
+      const id = await supabase.rpc("save_national_id", {
+        p_tenant_id: panel.tenantId,
+        p_value: nationalId,
+      });
+      saves.push({ error: id.error, data: id.error ? null : [{}] } as (typeof saves)[number]);
+      if (!id.error) {
+        setMask(id.data as string);
+        setNationalId("");
+      }
+    }
     setBusy(false);
     if (saves.some((s) => s && (s.error || !s.data?.length)))
       return toast.error(t("Kaydedilemedi. Bilgileri ve yetkinizi kontrol edip tekrar deneyin."));
@@ -879,6 +909,40 @@ function ProfileForm({
             </Field>
           )}
           {s.fields.map(control)}
+          {s.id === "ticari" && draft.company_type === "sole" && (
+            <Field
+              label={t("T.C. kimlik numarası")}
+              error={errors.national_id}
+              hint={
+                !panel.isOwner
+                  ? t("Faturada kullanılır. Firma sahibi girer.")
+                  : mask
+                    ? t("Kayıtlı: {mask}. Değiştirmek için yenisini yazın.", { mask })
+                    : t("Faturada kullanılır. Şifreli saklanır.")
+              }
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  data-field="national_id"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  disabled={!panel.isOwner}
+                  value={nationalId}
+                  onChange={(e) => {
+                    const next = e.target.value.replace(/\D/g, "");
+                    if (next.length > 11)
+                      return setErrors((x) => ({
+                        ...x,
+                        national_id: t("En çok {count} rakam", { count: 11 }),
+                      }));
+                    setNationalId(next);
+                    setErrors((x) => ({ ...x, national_id: "" }));
+                  }}
+                />
+              )}
+            </Field>
+          )}
         </Block>
       ))}
       {dirty && (

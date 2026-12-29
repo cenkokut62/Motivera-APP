@@ -383,5 +383,5 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 ## Firma profili ve yasal metinler (2026-12-29)
 
 - Vergi dairesi ve NACE listeleri migration ile bir kez yüklendi (GİB, 2026). Yeni liste yayınlanınca yeni migration gerekir.
-- Öneri, yapılmadı: VKN kontrol hanesi doğrulaması; NACE'den tehlike sınıfı (resmi İSG tebliği gerekir, ekteki dosyada yok); yasal metinde isteğe bağlı boşluklar için "Yok" seçeneği.
+- Bekliyor: NACE'den tehlike sınıfı: İşyeri Tehlike Sınıfları Tebliği Ek-1 dosyası gerekiyor (mevzuat.gov.tr otomatik erişime yanıt vermedi).
 

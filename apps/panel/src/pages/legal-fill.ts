@@ -6,6 +6,14 @@ export function placeholders(text: string): string[] {
   return [...new Set((text.match(TOKEN) ?? []).map((t) => t.slice(1, -1)))];
 }
 
+/** A blank the text can do without ("varsa", "Gerekirse"): HR may answer that there is none. */
+export const optional = (label: string) => /varsa|Gerekirse/.test(label);
+
+/** Takes the chosen blanks out, with the space before them. */
+export function removePlaceholders(text: string, labels: string[]): string {
+  return labels.reduce((s, l) => s.replaceAll(` [${l}]`, "").replaceAll(`[${l}]`, ""), text);
+}
+
 /** Replace each placeholder that has a non-empty value; the others stay as they are. */
 export function fillPlaceholders(text: string, values: Record<string, string>): string {
   return text.replace(TOKEN, (t) => {

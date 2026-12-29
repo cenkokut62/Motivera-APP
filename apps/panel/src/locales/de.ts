@@ -7239,4 +7239,16 @@ export default {
   "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
     "Kein Handelsname eingetragen; der Text verwendet den Firmennamen aus dem Panel.",
   "Firma bilgileriyle yeni taslak": "Neuer Entwurf aus den Firmendaten",
+  "Vergi kimlik numarası hatalı. Rakamları kontrol edin":
+    "Die Steuernummer ist falsch. Bitte die Ziffern prüfen",
+  "10 rakam. Şahıs firmasında vergi numaranız yoksa boş bırakın.":
+    "10 Ziffern. Einzelunternehmen ohne Steuernummer lassen das Feld leer.",
+  "T.C. kimlik numarası": "Türkische ID-Nummer",
+  "Faturada kullanılır. Firma sahibi girer.":
+    "Wird auf der Rechnung verwendet. Der Firmeninhaber trägt sie ein.",
+  "Kayıtlı: {mask}. Değiştirmek için yenisini yazın.":
+    "Gespeichert: {mask}. Zum Ändern eine neue eingeben.",
+  "Faturada kullanılır. Şifreli saklanır.":
+    "Wird auf der Rechnung verwendet. Verschlüsselt gespeichert.",
+  "Yok, metinden çıkar": "Keine, aus dem Text entfernen",
 } satisfies Catalog;

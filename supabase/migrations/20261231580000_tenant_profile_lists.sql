@@ -11,6 +11,34 @@ alter table public.reference_items drop constraint reference_items_list_check;
 alter table public.reference_items add constraint reference_items_list_check
   check (list in ('province', 'district', 'neighborhood', 'university', 'tax_office', 'nace'));
 
+-- A sole trader's invoice goes out on the owner's T.C. number. The firm profile takes it too; it is stored as on
+-- the invoice form (private.invoice_details: sealed with the firm's key, shown masked), by the owner only.
+create function private.save_national_id(p_tenant_id uuid, p_value text)
+returns text
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_mask text;
+begin
+  if not private.owns_billing(p_tenant_id) then
+    raise exception 'owner only' using errcode = '42501';
+  end if;
+  if not coalesce(private.valid_national_id(p_value), false) then
+    raise exception 'national_id' using errcode = '22023';
+  end if;
+  insert into private.invoice_details as d (tenant_id, national_id, national_id_mask)
+  values (p_tenant_id, private.seal(p_tenant_id, p_value), '*********' || right(p_value, 2))
+  on conflict (tenant_id) do update set national_id = excluded.national_id,
+    national_id_mask = excluded.national_id_mask, updated_at = now()
+  returning d.national_id_mask into v_mask;
+  return v_mask;
+end
+$$;
+create function public.save_national_id(p_tenant_id uuid, p_value text) returns text
+language sql security invoker set search_path = '' as $$ select private.save_national_id(p_tenant_id, p_value) $$;
+revoke all on function private.save_national_id(uuid, text), public.save_national_id(uuid, text) from public, anon;
+grant execute on function private.save_national_id(uuid, text), public.save_national_id(uuid, text) to authenticated;
+
 insert into public.reference_items (list, parent, name, detail) values
   ('tax_office', 'Adana', 'Adana İhtisas Vergi Dairesi Müdürlüğü', null),
   ('tax_office', 'Adana', '5 Ocak Vergi Dairesi Müdürlüğü', null),

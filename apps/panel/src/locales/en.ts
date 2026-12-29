@@ -7098,4 +7098,14 @@ export default {
   "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
     "No trade name entered; the text uses the firm name shown in the panel.",
   "Firma bilgileriyle yeni taslak": "New draft from company details",
+  "Vergi kimlik numarası hatalı. Rakamları kontrol edin":
+    "The tax number is wrong. Check the digits",
+  "10 rakam. Şahıs firmasında vergi numaranız yoksa boş bırakın.":
+    "10 digits. A sole trader without a tax number leaves it empty.",
+  "T.C. kimlik numarası": "Turkish ID number",
+  "Faturada kullanılır. Firma sahibi girer.": "Used on the invoice. The firm owner enters it.",
+  "Kayıtlı: {mask}. Değiştirmek için yenisini yazın.":
+    "Stored: {mask}. Type a new one to change it.",
+  "Faturada kullanılır. Şifreli saklanır.": "Used on the invoice. Stored encrypted.",
+  "Yok, metinden çıkar": "None, remove from the text",
 } satisfies Catalog;
