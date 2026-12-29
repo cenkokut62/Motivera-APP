@@ -7123,4 +7123,32 @@ export default {
   "Ödeme formu bu sayfada açılır.": "El formulario de pago se abre en esta página.",
   Kartla: "Con tarjeta",
   Havaleyle: "Por transferencia",
+  "Firma bilgileri": "Datos de la empresa",
+  "Erişim ve güvenlik": "Acceso y seguridad",
+  Merkez: "Central",
+  "Önce il ve ilçe seçin": "Elija primero la provincia y el distrito",
+  "En çok {count} rakam": "Como máximo {count} dígitos",
+  "Firma bilgileri alınamadı": "No se pudieron cargar los datos de la empresa",
+  "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
+    "No se ha introducido la razón social; el texto usa el nombre que aparece en el panel.",
+  "Firma bilgileriyle yeni taslak": "Nuevo borrador con los datos de la empresa",
+  "Vergi kimlik numarası hatalı. Rakamları kontrol edin":
+    "El número fiscal es incorrecto. Revise las cifras",
+  "10 rakam. Şahıs firmasında vergi numaranız yoksa boş bırakın.":
+    "10 cifras. Un autónomo sin número fiscal deja el campo vacío.",
+  "T.C. kimlik numarası": "Número de identidad turco",
+  "Faturada kullanılır. Firma sahibi girer.":
+    "Se usa en la factura. Lo introduce el propietario de la empresa.",
+  "Kayıtlı: {mask}. Değiştirmek için yenisini yazın.":
+    "Guardado: {mask}. Escriba uno nuevo para cambiarlo.",
+  "Faturada kullanılır. Şifreli saklanır.": "Se usa en la factura. Se guarda cifrado.",
+  "Yok, metinden çıkar": "Ninguno, quitar del texto",
+  "10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.":
+    "10 cifras. Sin número fiscal déjelo vacío; basta el número de identidad turco.",
+  "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
+    "10 cifras. Un autónomo elige ese tipo de empresa; entonces aparece el campo del número de identidad.",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin":
+    "El número fiscal tiene 10 cifras. Para el número de identidad turco, elija Autónomo como tipo de empresa",
+  "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
+    "De la lista oficial de clases de peligro, según el código NACE.",
 } satisfies Catalog;

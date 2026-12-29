@@ -2,6 +2,7 @@
 // on the page, beside a live drawing of what the answers build. Every step can be skipped and
 // writes what its own page would write (setup-wizard-data.ts).
 import { Magnetic } from "@animate-ui/react/primitives/effects/magnetic";
+import { legalDefaults } from "@motivera/shared";
 import { Shine } from "@animate-ui/react/primitives/effects/shine";
 import { SlidingNumber } from "@animate-ui/react/primitives/texts/sliding-number";
 import { SplittingText } from "@animate-ui/react/primitives/texts/splitting";
@@ -440,7 +441,7 @@ function TeamFields({ panel, data, d, set, onImport }: FieldsProps & { onImport:
 }
 
 function LegalFields({ panel, data, d, set }: FieldsProps) {
-  const { fields, body } = legalDraft(panel.tenantName, d.values);
+  const { fields, body } = legalDraft(panel.tenantName, data.company, d.values);
   const more = (
     <Link
       to={`/${panel.slug}/yasal-metinler`}
@@ -478,7 +479,7 @@ function LegalFields({ panel, data, d, set }: FieldsProps) {
             <Input
               id={id}
               className={cn(bigInput, "h-11 text-base")}
-              value={d.values[name] ?? ""}
+              value={d.values[name] ?? legalDefaults(data.company)[name] ?? ""}
               onChange={(e) =>
                 set({ values: { ...d.values, [name]: e.target.value }, read: false })
               }

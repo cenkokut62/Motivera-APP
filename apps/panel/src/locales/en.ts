@@ -7089,4 +7089,31 @@ export default {
   "Ödeme formu bu sayfada açılır.": "The payment form opens on this page.",
   Kartla: "By card",
   Havaleyle: "By bank transfer",
+  "Firma bilgileri": "Company details",
+  "Erişim ve güvenlik": "Access and security",
+  Merkez: "Central",
+  "Önce il ve ilçe seçin": "Choose the province and district first",
+  "En çok {count} rakam": "At most {count} digits",
+  "Firma bilgileri alınamadı": "Could not load the company details",
+  "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
+    "No trade name entered; the text uses the firm name shown in the panel.",
+  "Firma bilgileriyle yeni taslak": "New draft from company details",
+  "Vergi kimlik numarası hatalı. Rakamları kontrol edin":
+    "The tax number is wrong. Check the digits",
+  "10 rakam. Şahıs firmasında vergi numaranız yoksa boş bırakın.":
+    "10 digits. A sole trader without a tax number leaves it empty.",
+  "T.C. kimlik numarası": "Turkish ID number",
+  "Faturada kullanılır. Firma sahibi girer.": "Used on the invoice. The firm owner enters it.",
+  "Kayıtlı: {mask}. Değiştirmek için yenisini yazın.":
+    "Stored: {mask}. Type a new one to change it.",
+  "Faturada kullanılır. Şifreli saklanır.": "Used on the invoice. Stored encrypted.",
+  "Yok, metinden çıkar": "None, remove from the text",
+  "10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.":
+    "10 digits. Leave empty without a tax number; the Turkish ID number is enough.",
+  "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
+    "10 digits. A sole trader picks that company type; the Turkish ID number field then opens.",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin":
+    "The tax number has 10 digits. For the Turkish ID number, choose Sole proprietorship as company type",
+  "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
+    "From the official hazard class list, by NACE code.",
 } satisfies Catalog;

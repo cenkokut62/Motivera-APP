@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidTaxNo } from "./bank-transfer";
 import { phrase } from "./say";
 import { SECTORS } from "./signup";
 
@@ -80,7 +81,10 @@ export const tenantProfileSchema = z.object({
   legal_name: text(250).refine((v) => !v || v.length >= 2, "En az 2 karakter"),
   company_type: choice(COMPANY_TYPES),
   tax_office: text(100),
-  tax_no: digits(10, "Vergi kimlik numarası 10 rakamdır. TCKN yazmayın"),
+  tax_no: digits(
+    10,
+    "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin",
+  ).refine((v) => !v || isValidTaxNo(v), "Vergi kimlik numarası hatalı. Rakamları kontrol edin"),
   mersis_no: digits(16),
   trade_registry_office: text(100),
   trade_registry_no: text(30),
@@ -90,6 +94,7 @@ export const tenantProfileSchema = z.object({
   address: text(300),
   province: text(40),
   district: text(60),
+  neighborhood: text(100),
   postal_code: digits(5),
   sgk_workplace_no: digits(26),
   nace_code: pattern(
@@ -104,6 +109,34 @@ export type TenantProfileFields = z.output<typeof tenantProfileSchema>;
 export type TenantProfileField = keyof TenantProfileFields;
 /** A tenant_profiles row as the panel and HQ read it. */
 export type TenantProfile = TenantProfileFields & { logo_path: string | null; updated_at: string };
+
+/** Longest value of each field, as the database checks it; digit fields count digits only. */
+export const TENANT_PROFILE_DIGITS = {
+  founded_year: 4,
+  tax_no: 10,
+  mersis_no: 16,
+  postal_code: 5,
+  sgk_workplace_no: 26,
+} as const;
+export const TENANT_PROFILE_LENGTHS = {
+  about: 500,
+  website: 200,
+  legal_name: 250,
+  trade_registry_office: 100,
+  trade_registry_no: 30,
+  kep_address: 254,
+  email: 254,
+  address: 300,
+} as const;
+
+/**
+ * Digits of what was typed or pasted; null when there are more than the field holds. Never cut: an 11-digit
+ * TCKN cut to 10 would pass for a tax number.
+ */
+export function profileDigits(field: keyof typeof TENANT_PROFILE_DIGITS, typed: string) {
+  const digits = typed.replace(/\D/g, "");
+  return digits.length > TENANT_PROFILE_DIGITS[field] ? null : digits;
+}
 
 export const TENANT_PROFILE_LABELS: Record<TenantProfileField, string> = {
   about: "Kısa tanıtım",
@@ -123,6 +156,7 @@ export const TENANT_PROFILE_LABELS: Record<TenantProfileField, string> = {
   address: "Açık adres",
   province: "İl",
   district: "İlçe",
+  neighborhood: "Mahalle",
   postal_code: "Posta kodu",
   sgk_workplace_no: "SGK işyeri sicil no",
   nace_code: "NACE kodu",
@@ -142,6 +176,21 @@ export const TENANT_PROFILE_SECTIONS: {
     fields: ["sector", "founded_year", "website", "about"],
   },
   {
+    id: "iletisim",
+    title: "İletişim ve adres",
+    note: "Merkez adresiniz ve firmaya ulaşılan kanallar.",
+    fields: [
+      "phone",
+      "email",
+      "kep_address",
+      "province",
+      "district",
+      "neighborhood",
+      "address",
+      "postal_code",
+    ],
+  },
+  {
     id: "ticari",
     title: "Ticari bilgiler",
     note: "Ticaret sicilindeki ve vergi levhanızdaki haliyle yazın.",
@@ -154,12 +203,6 @@ export const TENANT_PROFILE_SECTIONS: {
       "trade_registry_office",
       "trade_registry_no",
     ],
-  },
-  {
-    id: "iletisim",
-    title: "İletişim ve adres",
-    note: "Merkez adresiniz ve firmaya ulaşılan kanallar.",
-    fields: ["phone", "email", "kep_address", "postal_code", "province", "district", "address"],
   },
   {
     id: "isyeri",

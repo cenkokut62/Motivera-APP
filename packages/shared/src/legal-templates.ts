@@ -1,3 +1,5 @@
+import type { TenantProfileFields } from "./tenant-profile";
+
 // Starting templates for the firm's own employee texts (doc §17, PR 2.4e). The firm is the data
 // controller: HR fills the [bracketed] parts and has them reviewed before publishing.
 
@@ -15,7 +17,7 @@ Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. ma
 
 1. Veri sorumlusu
 {{firma}}
-Adres: [Şirket adresi]
+{{kimlik}}Adres: [Şirket adresi]
 KVKK başvuruları için iletişim: [KVKK başvuruları için e-posta adresi]
 
 2. İşlenen kişisel veriler
@@ -90,7 +92,46 @@ const TEMPLATES: Record<LegalTextKind, string> = {
   advance_consent: ADVANCE_CONSENT,
 };
 
-/** The template with the firm's name filled in; [bracketed] parts are left for HR. */
-export function legalTemplate(kind: LegalTextKind, firmName: string) {
-  return TEMPLATES[kind].replaceAll("{{firma}}", firmName.toLocaleUpperCase("tr-TR"));
+type Company = Partial<TenantProfileFields>;
+
+/**
+ * The template for this firm: its trade name (else the panel name) and the trade details on its profile.
+ * Only what the profile holds is written; [bracketed] parts are left for HR.
+ */
+export function legalTemplate(kind: LegalTextKind, firmName: string, company: Company = {}) {
+  const c = company;
+  const details = [
+    ["MERSİS no", c.mersis_no],
+    ["Vergi dairesi ve no", c.tax_office && c.tax_no && `${c.tax_office} / ${c.tax_no}`],
+    ["Ticaret sicili", [c.trade_registry_office, c.trade_registry_no].filter(Boolean).join(" / ")],
+    ["KEP adresi", c.kep_address],
+    ["Telefon", c.phone],
+    ["Web sitesi", c.website],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `${label}: ${value}\n`)
+    .join("");
+  return TEMPLATES[kind]
+    .replaceAll("{{firma}}", () => (c.legal_name || firmName).toLocaleUpperCase("tr-TR"))
+    .replace("{{kimlik}}", () => details);
+}
+
+/** Suggested answers for the blanks the profile can answer; HR may change each one. */
+export function legalDefaults(c: Company): Record<string, string> {
+  // The street line often names the neighbourhood already.
+  const hood = c.neighborhood && !c.address?.includes(c.neighborhood) ? c.neighborhood : null;
+  const address = c.address
+    ? [hood, c.address, c.postal_code, [c.district, c.province].filter(Boolean).join("/")]
+        .filter(Boolean)
+        .join(", ")
+    : "";
+  const mail = c.email || c.kep_address || "";
+  const way = [c.kep_address || c.email, address].filter(Boolean).join(" veya ");
+  return Object.fromEntries(
+    Object.entries({
+      "Şirket adresi": address,
+      "KVKK başvuruları için e-posta adresi": mail,
+      "başvuru yöntemi: e-posta adresi veya yazılı başvuru adresi": way,
+    }).filter(([, value]) => value),
+  );
 }

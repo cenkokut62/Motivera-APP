@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PROVINCES,
+  profileDigits,
   TENANT_PROFILE_FIELDS,
   TENANT_PROFILE_LABELS,
   tenantProfileSchema,
@@ -47,4 +48,20 @@ describe("tenantProfileSchema", () => {
 it("lists every field once and all 81 provinces", () => {
   expect([...TENANT_PROFILE_FIELDS].sort()).toEqual(Object.keys(TENANT_PROFILE_LABELS).sort());
   expect(new Set(PROVINCES).size).toBe(81);
+});
+
+describe("profileDigits", () => {
+  it("drops separators and refuses what is too long instead of cutting it", () => {
+    expect(profileDigits("tax_no", "123 456 78-90")).toBe("1234567890");
+    expect(profileDigits("tax_no", "10000000146")).toBeNull();
+    expect(profileDigits("mersis_no", "0123456789012345")).toBe("0123456789012345");
+  });
+});
+
+describe("tax number", () => {
+  it("refuses ten digits with a wrong check digit", () => {
+    const ok = (tax_no: string) => tenantProfileSchema.shape.tax_no.safeParse(tax_no).success;
+    expect(ok("1234567890")).toBe(true);
+    expect(ok("1234567891")).toBe(false);
+  });
 });

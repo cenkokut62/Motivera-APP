@@ -7178,4 +7178,32 @@ export default {
   "Ödeme formu bu sayfada açılır.": "Le formulaire de paiement s’ouvre sur cette page.",
   Kartla: "Par carte",
   Havaleyle: "Par virement",
+  "Firma bilgileri": "Informations de l'entreprise",
+  "Erişim ve güvenlik": "Accès et sécurité",
+  Merkez: "Central",
+  "Önce il ve ilçe seçin": "Choisissez d'abord la province et le district",
+  "En çok {count} rakam": "{count} chiffres au maximum",
+  "Firma bilgileri alınamadı": "Impossible de charger les informations de l'entreprise",
+  "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
+    "Aucune raison sociale saisie ; le texte utilise le nom affiché dans le panneau.",
+  "Firma bilgileriyle yeni taslak": "Nouveau brouillon à partir des informations de l'entreprise",
+  "Vergi kimlik numarası hatalı. Rakamları kontrol edin":
+    "Le numéro fiscal est erroné. Vérifiez les chiffres",
+  "10 rakam. Şahıs firmasında vergi numaranız yoksa boş bırakın.":
+    "10 chiffres. Une entreprise individuelle sans numéro fiscal laisse le champ vide.",
+  "T.C. kimlik numarası": "Numéro d'identité turc",
+  "Faturada kullanılır. Firma sahibi girer.":
+    "Utilisé sur la facture. Le propriétaire de l'entreprise le saisit.",
+  "Kayıtlı: {mask}. Değiştirmek için yenisini yazın.":
+    "Enregistré : {mask}. Saisissez-en un nouveau pour le modifier.",
+  "Faturada kullanılır. Şifreli saklanır.": "Utilisé sur la facture. Conservé chiffré.",
+  "Yok, metinden çıkar": "Aucun, retirer du texte",
+  "10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.":
+    "10 chiffres. Laissez vide sans numéro fiscal ; le numéro d'identité turc suffit.",
+  "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
+    "10 chiffres. Une entreprise individuelle choisit ce type ; le champ du numéro d'identité s'affiche alors.",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin":
+    "Le numéro fiscal comporte 10 chiffres. Pour le numéro d'identité turc, choisissez Entreprise individuelle comme type",
+  "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
+    "D'après la liste officielle des classes de danger, selon le code NACE.",
 } satisfies Catalog;

@@ -4,11 +4,16 @@ import {
   HAZARD_CLASSES,
   PROVINCES,
   SECTORS,
+  TENANT_PROFILE_DIGITS,
   TENANT_PROFILE_FIELDS,
   TENANT_PROFILE_LABELS,
+  TENANT_PROFILE_LENGTHS,
   TENANT_PROFILE_SECTIONS,
   type TenantProfile,
   type TenantProfileField,
+  fold,
+  isValidNationalId,
+  profileDigits,
   suggestTenantSlug,
   tenantProfileSchema,
   tenantProfileText,
@@ -25,11 +30,16 @@ import {
   Input,
   Page,
   PhoneInput,
+  SearchSelect,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Textarea,
   cn,
   toast,
@@ -42,9 +52,10 @@ import {
   profileProgress,
 } from "@motivera/ui/tenant-profile";
 import { ImageUp } from "lucide-react";
-import { Link2, Trash2 } from "@motivera/ui/icons";
-import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { BookText, House, Link2, ShieldCheck, Trash2 } from "@motivera/ui/icons";
+import { type FormEvent, Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { useList } from "../lib/lists";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { RequireTwoFactorCard } from "./two-factor";
@@ -57,6 +68,7 @@ import { RetentionCard } from "./retention-card";
 
 const HOST = "panel.motivera.app";
 const NONE = "none";
+const PANEL = "mt-8 flex flex-col gap-10 data-[state=inactive]:hidden";
 const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 
 interface OldSlug {
@@ -128,20 +140,38 @@ export function CompanyPage() {
         </Alert>
       )}
       {data && (
-        <>
-          <Identity data={data} canEdit={canEdit} onChange={load} />
-          {canEdit && !supportMode && <RequireTwoFactorCard />}
-          <OwnerCard />
-          <RetentionCard />
-          <ApiKeysCard />
-          <AddressCard data={data} />
-          {canEdit && <QuietHoursCard />}
-          {canEdit ? (
-            <ProfileForm profile={data.profile} onSaved={load} />
-          ) : (
-            <TenantProfileDetails profile={data.profile} />
-          )}
-        </>
+        <Tabs defaultValue="info" className="flat settings">
+          <TabsList>
+            <TabsTrigger value="info" icon={<House />}>
+              {t("Firma bilgileri")}
+            </TabsTrigger>
+            <TabsTrigger value="access" icon={<ShieldCheck />}>
+              {t("Erişim ve güvenlik")}
+            </TabsTrigger>
+            <TabsTrigger value="rules" icon={<BookText />}>
+              {t("Kurallar")}
+            </TabsTrigger>
+          </TabsList>
+          {/* All stay mounted: a half-typed form must survive a look at another tab. */}
+          <TabsContent forceMount value="info" className={PANEL}>
+            <Identity data={data} canEdit={canEdit} onChange={load} />
+            {canEdit ? (
+              <ProfileForm profile={data.profile} onSaved={load} />
+            ) : (
+              <TenantProfileDetails profile={data.profile} />
+            )}
+            <AddressCard data={data} />
+          </TabsContent>
+          <TabsContent forceMount value="access" className={PANEL}>
+            {canEdit && !supportMode && <RequireTwoFactorCard />}
+            <OwnerCard />
+            <ApiKeysCard />
+          </TabsContent>
+          <TabsContent forceMount value="rules" className={PANEL}>
+            <RetentionCard />
+            {canEdit && <QuietHoursCard />}
+          </TabsContent>
+        </Tabs>
       )}
     </Page>
   );
@@ -213,7 +243,7 @@ function Identity({
   }
 
   return (
-    <section aria-label={t("Firma kimliği")} className="flex flex-col gap-6 framed p-5 sm:p-7">
+    <section aria-label={t("Firma kimliği")} className="flex flex-col gap-6">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <TenantLogo name={panel.tenantName} src={logo} className="size-24" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -540,10 +570,8 @@ const OPTIONS: Partial<Record<TenantProfileField, Record<string, string>>> = {
 };
 const HINTS: Partial<Record<TenantProfileField, string>> = {
   about: t("En çok 500 karakter."),
-  tax_no: t("10 rakam. Şahıs firmasıysanız TCKN yazmayın, boş bırakın."),
   mersis_no: t("16 rakam."),
   sgk_workplace_no: t("26 rakam. SGK işyeri bildirgenizde yazar."),
-  nace_code: t("Örn. 14.13.05"),
 };
 const PLACEHOLDERS: Partial<Record<TenantProfileField, string>> = {
   legal_name: t("Örn. Kaya Tekstil Sanayi ve Ticaret A.Ş."),
@@ -561,7 +589,13 @@ const NUMERIC: TenantProfileField[] = [
   "postal_code",
   "sgk_workplace_no",
 ];
-const WIDE: TenantProfileField[] = ["about", "legal_name", "address", "sgk_workplace_no"];
+const WIDE: TenantProfileField[] = [
+  "about",
+  "legal_name",
+  "address",
+  "sgk_workplace_no",
+  "nace_code",
+];
 
 function ProfileForm({
   profile,
@@ -579,8 +613,23 @@ function ProfileForm({
   const [version, setVersion] = useState(0);
   const [phoneText, setPhoneText] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  // A sole trader's T.C. number: sealed apart from the profile, the owner's to give, never read back.
+  const [nationalId, setNationalId] = useState("");
+  const [mask, setMask] = useState<string | null>(null);
+  useEffect(() => {
+    if (!panel.isOwner) return;
+    void supabase
+      .rpc("my_transfer", { p_tenant_id: panel.tenantId })
+      .then(({ data }) =>
+        setMask(
+          (data as { invoice?: { national_id_mask?: string } } | null)?.invoice?.national_id_mask ??
+            null,
+        ),
+      );
+  }, [panel.isOwner, panel.tenantId]);
   const changed = (Object.keys(draft) as (keyof Draft)[]).filter((k) => draft[k] !== base[k]);
-  const dirty = changed.length > 0 || phoneText;
+  const dirty =
+    changed.length > 0 || phoneText || (draft.company_type === "sole" && Boolean(nationalId));
 
   // A reload (logo change, a colleague's save) must not wipe what is being typed.
   const dirtyRef = useRef(dirty);
@@ -599,6 +648,43 @@ function ProfileForm({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  const { province, district } = draft;
+  const districts = useList(
+    province ? { list: "district", parent: province } : undefined,
+    panel.tenantId,
+  );
+  const hoods = useList(
+    province && district ? { list: "neighborhood", parent: `${province}/${district}` } : undefined,
+    panel.tenantId,
+  );
+  const offices = useList(
+    province ? { list: "tax_office", parent: province } : undefined,
+    panel.tenantId,
+  );
+  const codes = useList({ list: "nace", parent: "" }, panel.tenantId);
+  const hazards = useList({ list: "hazard", parent: "" }, panel.tenantId);
+  const listed = hazards.options.find((o) => o.value === draft.nace_code)?.detail;
+  // The district's own offices first; the city's central ones serve districts that have none.
+  const rank = (detail?: string) =>
+    detail && fold(detail) === fold(district) ? 0 : detail ? 2 : 1;
+  const officeOptions = [...offices.options]
+    .sort((a, b) => rank(a.detail) - rank(b.detail))
+    .map((o) => ({ ...o, detail: o.detail ?? t("Merkez") }));
+
+  /** A new place above empties what was chosen under it. Only a person's pick does this, never a load. */
+  function pick(f: TenantProfileField, value: string) {
+    if (value === draft[f]) return;
+    set(f, value);
+    if (f === "province")
+      for (const k of ["district", "neighborhood", "tax_office"] as const) set(k, "");
+    if (f === "district") set("neighborhood", "");
+    // The official class of the activity; a code the list lacks is left for the firm to choose.
+    if (f === "nace_code" && value && !hazards.failed)
+      set("hazard_class", hazards.options.find((o) => o.value === value)?.detail ?? "");
+    const code = f === "neighborhood" && hoods.options.find((o) => o.value === value)?.detail;
+    if (code) set("postal_code", code);
+  }
+
   function set(field: keyof Draft, value: string) {
     setDraft((d) => ({ ...d, [field]: value }));
     setErrors((e) => ({ ...e, [field]: "" }));
@@ -612,6 +698,7 @@ function ProfileForm({
     setDraft(base);
     setErrors({});
     setPhoneText(false);
+    setNationalId("");
     setVersion((v) => v + 1);
   }
 
@@ -622,16 +709,27 @@ function ProfileForm({
     const name = draft.name.trim();
     if (!name) next.name = t("Firma adını yazın");
     if (phoneIncomplete()) next.phone = t("Telefon numarası eksik");
-    for (const i of parsed.error?.issues ?? []) next[String(i.path[0])] ??= t(i.message);
+    const sole = draft.company_type === "sole";
+    if (sole && nationalId && !isValidNationalId(nationalId))
+      next.national_id = t("T.C. kimlik numarası hatalı");
+    // An old number that fails the check digit must not block saving the other fields.
+    const issues = (parsed.error?.issues ?? []).filter(
+      (i) => i.path[0] !== "tax_no" || changed.includes("tax_no"),
+    );
+    for (const i of issues) next[String(i.path[0])] ??= t(i.message);
     setErrors(next);
-    if (!parsed.success || Object.keys(next).length) {
-      const first = ["name", ...TENANT_PROFILE_FIELDS].find((f) => next[f]);
+    if (Object.keys(next).length) {
+      const first = ["name", ...TENANT_PROFILE_FIELDS, "national_id"].find((f) => next[f]);
       if (first) focusField(first);
       return;
     }
+    // Every field passed, or only the untouched tax number did not.
+    const clean = parsed.success
+      ? parsed.data
+      : tenantProfileSchema.parse({ ...draft, tax_no: "" });
     setBusy(true);
     const values = Object.fromEntries(
-      TENANT_PROFILE_FIELDS.filter((f) => changed.includes(f)).map((f) => [f, parsed.data[f]]),
+      TENANT_PROFILE_FIELDS.filter((f) => changed.includes(f)).map((f) => [f, clean[f]]),
     );
     // Without the permission RLS changes no row and reports no error.
     const saves = [
@@ -646,11 +744,28 @@ function ProfileForm({
         ? await supabase.from("tenants").update({ name }).eq("id", panel.tenantId).select("id")
         : null,
     ];
+    if (sole && nationalId) {
+      const id = await supabase.rpc("save_national_id", {
+        p_tenant_id: panel.tenantId,
+        p_value: nationalId,
+      });
+      saves.push({ error: id.error, data: id.error ? null : [{}] } as (typeof saves)[number]);
+      if (!id.error) {
+        setMask(id.data as string);
+        setNationalId("");
+      }
+    }
     setBusy(false);
     if (saves.some((s) => s && (s.error || !s.data?.length)))
       return toast.error(t("Kaydedilemedi. Bilgileri ve yetkinizi kontrol edip tekrar deneyin."));
     // Show the cleaned values ("https://", digits only).
-    const saved = toDraft(name, { ...profile, ...parsed.data });
+    const saved = toDraft(name, {
+      ...profile,
+      ...clean,
+      ...(parsed.success ? {} : { tax_no: base.tax_no }),
+    });
+    setNationalId("");
+    if (draft.company_type !== "sole") setMask(null);
     setBase(saved);
     setDraft(saved);
     setPhoneText(false);
@@ -659,19 +774,112 @@ function ProfileForm({
     await onSaved();
   }
 
+  function nationalIdField() {
+    return (
+      <Field
+        label={t("T.C. kimlik numarası")}
+        error={errors.national_id}
+        hint={
+          !panel.isOwner
+            ? t("Faturada kullanılır. Firma sahibi girer.")
+            : mask
+              ? t("Kayıtlı: {mask}. Değiştirmek için yenisini yazın.", { mask })
+              : t("Faturada kullanılır. Şifreli saklanır.")
+        }
+      >
+        {(p) => (
+          <Input
+            {...p}
+            data-field="national_id"
+            inputMode="numeric"
+            autoComplete="off"
+            disabled={!panel.isOwner}
+            value={nationalId}
+            onChange={(e) => {
+              const next = e.target.value.replace(/\D/g, "");
+              if (next.length > 11)
+                return setErrors((x) => ({
+                  ...x,
+                  national_id: t("En çok {count} rakam", { count: 11 }),
+                }));
+              setNationalId(next);
+              setErrors((x) => ({ ...x, national_id: "" }));
+            }}
+          />
+        )}
+      </Field>
+    );
+  }
+
+  function search(f: TenantProfileField) {
+    const lists = {
+      district: { ...districts, waits: province ? "" : t("Önce il seçin"), custom: true },
+      neighborhood: { ...hoods, waits: district ? "" : t("Önce ilçe seçin"), custom: true },
+      tax_office: {
+        ...offices,
+        options: officeOptions,
+        waits: province && district ? "" : t("Önce il ve ilçe seçin"),
+        custom: false,
+      },
+      nace_code: {
+        ...codes,
+        // A pick fills the hazard class, so both lists must be in.
+        loading: codes.loading || hazards.loading,
+        options: codes.options.map((o) => ({ value: o.value, label: `${o.value} · ${o.detail}` })),
+        waits: "",
+        custom: false,
+      },
+    };
+    return f in lists ? lists[f as keyof typeof lists] : undefined;
+  }
+
+  function hint(f: TenantProfileField) {
+    if (f === "hazard_class" && listed && listed === draft.hazard_class)
+      return t("Resmî tehlike sınıfı listesinden, NACE koduna göre.");
+    if (f !== "tax_no") return HINTS[f];
+    return draft.company_type === "sole"
+      ? t("10 rakam. Vergi numaranız yoksa boş bırakın; T.C. kimlik numarası yeterli.")
+      : t(
+          "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.",
+        );
+  }
+
   function control(f: TenantProfileField) {
     const options = OPTIONS[f];
+    const list = search(f);
+    const digits = TENANT_PROFILE_DIGITS[f as keyof typeof TENANT_PROFILE_DIGITS];
+    const length = TENANT_PROFILE_LENGTHS[f as keyof typeof TENANT_PROFILE_LENGTHS];
     return (
       <Field
         key={f}
         label={t(TENANT_PROFILE_LABELS[f])}
-        hint={HINTS[f]}
+        hint={
+          digits && draft[f]
+            ? [hint(f), `${draft[f].length}/${digits}`].filter(Boolean).join(" · ")
+            : hint(f)
+        }
         error={errors[f]}
         className={cn(WIDE.includes(f) && "sm:col-span-2")}
       >
         {(p) =>
-          options ? (
-            <Select value={draft[f] || NONE} onValueChange={(v) => set(f, v === NONE ? "" : v)}>
+          list ? (
+            <SearchSelect
+              {...p}
+              data-field={f}
+              label={t(TENANT_PROFILE_LABELS[f])}
+              searchPlaceholder={t("{label} ara", { label: t(TENANT_PROFILE_LABELS[f]) })}
+              options={list.options}
+              loading={list.loading}
+              failed={list.failed}
+              custom={list.custom}
+              value={draft[f]}
+              onChange={(v) => pick(f, v)}
+              disabled={Boolean(list.waits) && !draft[f]}
+              placeholder={list.waits || t("Seçin")}
+              clearLabel={draft[f] ? t("Seçilmedi") : undefined}
+            />
+          ) : options ? (
+            <Select value={draft[f] || NONE} onValueChange={(v) => pick(f, v === NONE ? "" : v)}>
               <SelectTrigger {...p} data-field={f}>
                 <SelectValue />
               </SelectTrigger>
@@ -701,7 +909,7 @@ function ProfileForm({
               {...p}
               data-field={f}
               rows={3}
-              maxLength={f === "about" ? 500 : 300}
+              maxLength={length}
               placeholder={PLACEHOLDERS[f]}
               value={draft[f]}
               onChange={(e) => set(f, e.target.value)}
@@ -719,10 +927,23 @@ function ProfileForm({
                       ? "url"
                       : undefined
               }
-              maxLength={250}
+              maxLength={length}
               placeholder={PLACEHOLDERS[f]}
               value={draft[f]}
-              onChange={(e) => set(f, e.target.value)}
+              onChange={(e) => {
+                if (!digits) return set(f, e.target.value);
+                const next = profileDigits(f as keyof typeof TENANT_PROFILE_DIGITS, e.target.value);
+                if (next !== null) return set(f, next);
+                setErrors((x) => ({
+                  ...x,
+                  [f]:
+                    f === "tax_no"
+                      ? t(
+                          "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin",
+                        )
+                      : t("En çok {count} rakam", { count: digits }),
+                }));
+              }}
             />
           )
         }
@@ -731,7 +952,7 @@ function ProfileForm({
   }
 
   return (
-    <form ref={form} noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form ref={form} noValidate onSubmit={onSubmit} className="flex flex-col gap-10">
       {TENANT_PROFILE_SECTIONS.map((s) => (
         <Block
           key={s.id}
@@ -758,7 +979,16 @@ function ProfileForm({
               )}
             </Field>
           )}
-          {s.fields.map(control)}
+          {s.fields.map((f) =>
+            f === "tax_no" && draft.company_type === "sole" ? (
+              <Fragment key={f}>
+                {control(f)}
+                {nationalIdField()}
+              </Fragment>
+            ) : (
+              control(f)
+            ),
+          )}
         </Block>
       ))}
       {dirty && (

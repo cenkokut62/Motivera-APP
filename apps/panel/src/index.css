@@ -72,3 +72,41 @@ body .driver-popover-navigation-btns button:focus {
 body .driver-popover-arrow {
   display: none;
 }
+
+/* Card-free pages built from the shared parts: a part sits on the page under a hairline. */
+.flat [data-slot="block"] {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 1.25rem 0 0;
+}
+.flat [data-slot="block"] > :first-child {
+  align-content: flex-start;
+  padding-inline: 0;
+}
+.flat [data-slot="block-body"] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding-inline: 0;
+  padding-top: 0.5rem;
+}
+.flat [data-slot="block"] > :first-child [data-slot="icon-tile"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: none;
+  box-shadow: none;
+  color: var(--foreground-muted);
+}
+/* Settings read in two columns on a wide screen: what it is, then the control. */
+@media (min-width: 80rem) {
+  .flat.settings [data-slot="block"] {
+    display: grid;
+    grid-template-columns: 20rem minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+  .flat.settings [data-slot="block-body"] {
+    padding-top: 0;
+  }
+}

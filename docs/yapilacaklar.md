@@ -379,3 +379,9 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Vekile devir yalnızca panelden açılır (mobil ekran yok); süre aşımı ve yukarı devir vekile yönlenmez.
 - Sıradaki adımlar yalnızca art arda gelen onay adımları için görünür; bir koşuldan sonrası bilinmez.
 - Yeni ekranlar canlı veriyle henüz gezilmedi.
+
+## Firma profili ve yasal metinler (2026-12-29)
+
+- Vergi dairesi, NACE ve tehlike sınıfı listeleri migration ile bir kez yüklendi (GİB, 2026). Yeni liste yayınlanınca yeni migration gerekir.
+- Tehlike sınıfı listesi de bir kez yüklendi (tebliğ Ek-1, son değişiklik RG 1/4/2026). 07.10.00 listede yok, elle seçilir.
+
