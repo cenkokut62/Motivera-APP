@@ -1314,6 +1314,7 @@ export function EmployeeCardView({
                   firstName: saved.first_name,
                   lastName: saved.last_name,
                   employeeNo: saved.employee_no,
+                  hireDate: visible("hire_date") ? saved.hire_date : "",
                   title: saved.title || position?.name || "",
                   department: department?.name ?? "",
                   email: saved.work_email,

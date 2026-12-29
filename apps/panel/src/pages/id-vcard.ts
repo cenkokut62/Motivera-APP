@@ -2,6 +2,7 @@ export interface IdPerson {
   firstName: string;
   lastName: string;
   employeeNo: string;
+  hireDate: string;
   title: string;
   department: string;
   email: string;
