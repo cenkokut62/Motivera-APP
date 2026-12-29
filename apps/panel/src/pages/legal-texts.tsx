@@ -24,6 +24,7 @@ import {
   Block,
   blockBodyClass,
   Rows,
+  formatPhone,
 } from "@motivera/ui";
 import {
   BookText,
@@ -111,7 +112,7 @@ export function LegalTextsPage({
       .maybeSingle<TenantProfileFields>()
       .then(({ data, error }) => {
         if (error) toast.error(t("Firma bilgileri alınamadı"));
-        setCompany(data ?? {});
+        setCompany(data ? { ...data, phone: formatPhone(data.phone) || null } : {});
       });
   }, [initial, panel.tenantId]);
 

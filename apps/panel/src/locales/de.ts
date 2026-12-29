@@ -7255,8 +7255,8 @@ export default {
     "10 Ziffern. Ohne Steuernummer leer lassen; die türkische ID-Nummer genügt.",
   "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
     "10 Ziffern. Einzelunternehmen wählen diese Unternehmensform; dann erscheint das Feld für die ID-Nummer.",
-  "Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz":
-    "Die Steuernummer hat 10 Ziffern. Die türkische ID-Nummer gehört nicht in dieses Feld",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin":
+    "Die Steuernummer hat 10 Ziffern. Für die türkische ID-Nummer als Unternehmensform Einzelunternehmen wählen",
   "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
     "Aus der amtlichen Gefahrenklassenliste, nach NACE-Code.",
 } satisfies Catalog;

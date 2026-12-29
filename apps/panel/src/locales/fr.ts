@@ -7202,8 +7202,8 @@ export default {
     "10 chiffres. Laissez vide sans numéro fiscal ; le numéro d'identité turc suffit.",
   "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
     "10 chiffres. Une entreprise individuelle choisit ce type ; le champ du numéro d'identité s'affiche alors.",
-  "Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz":
-    "Le numéro fiscal comporte 10 chiffres. Le numéro d'identité turc ne va pas ici",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin":
+    "Le numéro fiscal comporte 10 chiffres. Pour le numéro d'identité turc, choisissez Entreprise individuelle comme type",
   "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
     "D'après la liste officielle des classes de danger, selon le code NACE.",
 } satisfies Catalog;

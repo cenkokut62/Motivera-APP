@@ -7112,8 +7112,8 @@ export default {
     "10 digits. Leave empty without a tax number; the Turkish ID number is enough.",
   "10 rakam. Şahıs firmasıysanız şirket türünden seçin; T.C. kimlik numarası alanı açılır.":
     "10 digits. A sole trader picks that company type; the Turkish ID number field then opens.",
-  "Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz":
-    "The tax number has 10 digits. The Turkish ID number does not go here",
+  "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin":
+    "The tax number has 10 digits. For the Turkish ID number, choose Sole proprietorship as company type",
   "Resmî tehlike sınıfı listesinden, NACE koduna göre.":
     "From the official hazard class list, by NACE code.",
 } satisfies Catalog;

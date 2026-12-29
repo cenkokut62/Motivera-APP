@@ -679,7 +679,7 @@ function ProfileForm({
       for (const k of ["district", "neighborhood", "tax_office"] as const) set(k, "");
     if (f === "district") set("neighborhood", "");
     // The official class of the activity; a code the list lacks is left for the firm to choose.
-    if (f === "nace_code" && value)
+    if (f === "nace_code" && value && !hazards.failed)
       set("hazard_class", hazards.options.find((o) => o.value === value)?.detail ?? "");
     const code = f === "neighborhood" && hoods.options.find((o) => o.value === value)?.detail;
     if (code) set("postal_code", code);
@@ -823,6 +823,8 @@ function ProfileForm({
       },
       nace_code: {
         ...codes,
+        // A pick fills the hazard class, so both lists must be in.
+        loading: codes.loading || hazards.loading,
         options: codes.options.map((o) => ({ value: o.value, label: `${o.value} · ${o.detail}` })),
         waits: "",
         custom: false,
@@ -936,7 +938,9 @@ function ProfileForm({
                   ...x,
                   [f]:
                     f === "tax_no"
-                      ? t("Vergi kimlik numarası 10 rakamdır. T.C. numarası bu alana yazılmaz")
+                      ? t(
+                          "Vergi kimlik numarası 10 rakamdır. T.C. numarası için şirket türünden Şahıs firmasını seçin",
+                        )
                       : t("En çok {count} rakam", { count: digits }),
                 }));
               }}

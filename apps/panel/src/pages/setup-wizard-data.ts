@@ -8,6 +8,7 @@ import {
   templateFeature,
 } from "@motivera/shared";
 import { t } from "@motivera/ui/i18n";
+import { formatPhone } from "@motivera/ui";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
@@ -51,6 +52,9 @@ function read<T>(r: { data: T | null; error: unknown }): T {
   if (r.error) throw r.error;
   return r.data as T;
 }
+
+const withPhone = (c?: Partial<TenantProfileFields>) =>
+  c ? { ...c, phone: formatPhone(c.phone) || null } : {};
 
 export async function loadWizard(panel: PanelState): Promise<WizardData> {
   const id = panel.tenantId;
@@ -104,7 +108,7 @@ export async function loadWizard(panel: PanelState): Promise<WizardData> {
     calendar: calendar ? { id: calendar.id, week: weekToForm(calendar.week as never) } : null,
     unnotified: (unnotified.data as number | null) ?? 0,
     legal: (read(legal)?.[0] as WizardData["legal"]) ?? null,
-    company: (read(profile)?.[0] as Partial<TenantProfileFields> | undefined) ?? {},
+    company: withPhone(read(profile)?.[0] as Partial<TenantProfileFields> | undefined),
     templates: (read(templates) ?? []).filter(
       (x) =>
         offeredTemplate(x, sector) &&
