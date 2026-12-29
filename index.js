@@ -93681,6 +93681,16 @@ var BANKS = {
   "00205": { name: "Kuveyt T\xFCrk", short: "KT" }
 };
 var ibanBank = (iban3) => BANKS[normalizeIban(iban3).slice(4, 9)];
+function isValidTaxNo(v) {
+  if (!/^\d{10}$/.test(v)) return false;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    const t = (Number(v[i]) + 9 - i) % 10;
+    const m2 = t * 2 ** (9 - i) % 9;
+    sum += t && !m2 ? 9 : m2;
+  }
+  return (10 - sum % 10) % 10 === Number(v[9]);
+}
 var bankAccountSchema = external_exports.object({
   id: external_exports.uuid().nullable(),
   iban: external_exports.string().transform(normalizeIban).refine(isValidIban, "IBAN ge\xE7erli de\u011Fil. TR ile ba\u015Flayan 26 karakteri kontrol edin"),
@@ -93876,7 +93886,10 @@ var tenantProfileSchema = external_exports.object({
   legal_name: text(250).refine((v) => !v || v.length >= 2, "En az 2 karakter"),
   company_type: choice(COMPANY_TYPES),
   tax_office: text(100),
-  tax_no: digits(10, "Vergi kimlik numaras\u0131 10 rakamd\u0131r. TCKN yazmay\u0131n"),
+  tax_no: digits(
+    10,
+    "Vergi kimlik numaras\u0131 10 rakamd\u0131r. T.C. numaras\u0131 i\xE7in \u015Firket t\xFCr\xFCnden \u015Eah\u0131s firmas\u0131n\u0131 se\xE7in"
+  ).refine((v) => !v || isValidTaxNo(v), "Vergi kimlik numaras\u0131 hatal\u0131. Rakamlar\u0131 kontrol edin"),
   mersis_no: digits(16),
   trade_registry_office: text(100),
   trade_registry_no: text(30),
@@ -93886,6 +93899,7 @@ var tenantProfileSchema = external_exports.object({
   address: text(300),
   province: text(40),
   district: text(60),
+  neighborhood: text(100),
   postal_code: digits(5),
   sgk_workplace_no: digits(26),
   nace_code: pattern(
@@ -93903,6 +93917,21 @@ var TENANT_PROFILE_SECTIONS = [
     fields: ["sector", "founded_year", "website", "about"]
   },
   {
+    id: "iletisim",
+    title: "\u0130leti\u015Fim ve adres",
+    note: "Merkez adresiniz ve firmaya ula\u015F\u0131lan kanallar.",
+    fields: [
+      "phone",
+      "email",
+      "kep_address",
+      "province",
+      "district",
+      "neighborhood",
+      "address",
+      "postal_code"
+    ]
+  },
+  {
     id: "ticari",
     title: "Ticari bilgiler",
     note: "Ticaret sicilindeki ve vergi levhan\u0131zdaki haliyle yaz\u0131n.",
@@ -93915,12 +93944,6 @@ var TENANT_PROFILE_SECTIONS = [
       "trade_registry_office",
       "trade_registry_no"
     ]
-  },
-  {
-    id: "iletisim",
-    title: "\u0130leti\u015Fim ve adres",
-    note: "Merkez adresiniz ve firmaya ula\u015F\u0131lan kanallar.",
-    fields: ["phone", "email", "kep_address", "postal_code", "province", "district", "address"]
   },
   {
     id: "isyeri",
