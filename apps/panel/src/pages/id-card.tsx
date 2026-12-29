@@ -5,7 +5,7 @@
 import { t } from "@motivera/ui/i18n";
 import { Alert, Button, Dialog, DialogContent, toast } from "@motivera/ui";
 import { CircleUserRound, Download } from "@motivera/ui/icons";
-import type { TDocumentDefinitions } from "pdfmake/interfaces";
+import type { Content, TDocumentDefinitions } from "pdfmake/interfaces";
 import QRCode from "qrcode";
 import { type ReactNode, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
@@ -49,6 +49,29 @@ export function cardDefinition(
     ["Sicil no", p.employeeNo], // i18n-stored
     ["İşe giriş", day(p.hireDate)], // i18n-stored
   ].filter(([, value]) => value);
+  // A table without rows cannot be laid out: someone may have no number or address at all.
+  const list: Content[] = contacts(p, firm).length
+    ? [
+        {
+          margin: [0, 9, 0, 0],
+          table: {
+            widths: [28, "*"],
+            body: contacts(p, firm).map(([label, value]) => [
+              { text: label, color: MUTED },
+              { text: value, alignment: "right" as const },
+            ]),
+          },
+          layout: {
+            hLineWidth: (i) => (i === 0 ? 0 : 0.6),
+            vLineWidth: () => 0,
+            hLineColor: () => LINE,
+            paddingLeft: () => 0,
+            paddingRight: () => 0,
+          },
+          fontSize: 6.5,
+        },
+      ]
+    : [];
   return {
     pageSize: { width: WIDTH, height: HEIGHT },
     pageMargins: [11, 0, 11, 0],
@@ -139,29 +162,7 @@ export function cardDefinition(
         margin: [0, 18, 0, 8],
       },
       { svg: qr, fit: [100, 100], ...centre },
-      // A table without rows cannot be laid out: someone may have no number or address at all.
-      ...(contacts(p, firm).length
-        ? [
-            {
-              margin: [0, 9, 0, 0],
-              table: {
-                widths: [28, "*"],
-                body: contacts(p, firm).map(([label, value]) => [
-                  { text: label, color: MUTED },
-                  { text: value, alignment: "right" as const },
-                ]),
-              },
-              layout: {
-                hLineWidth: (i) => (i === 0 ? 0 : 0.6),
-                vLineWidth: () => 0,
-                hLineColor: () => LINE,
-                paddingLeft: () => 0,
-                paddingRight: () => 0,
-              },
-              fontSize: 6.5,
-            },
-          ]
-        : []),
+      ...list,
       {
         text: legal(firm.name),
         fontSize: 5,
