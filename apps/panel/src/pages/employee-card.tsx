@@ -876,19 +876,16 @@ export function EmployeeCardView({
       ? []
       : [
           ...(can("employees.leave.edit")
-            ? [{ label: t("İzin"), icon: <CalendarDays />, onClick: () => openTab(LEAVE_TAB) }]
-            : []),
-          ...(showAssets
-            ? [
-                {
-                  label: t("Zimmet"),
-                  icon: <MODULE_ICONS.zimmet />,
-                  onClick: () => openTab(ASSETS_TAB),
-                },
-              ]
+            ? [{ label: t("İzin gir"), icon: <CalendarDays />, onClick: () => openTab(LEAVE_TAB) }]
             : []),
           ...(showDocuments
-            ? [{ label: t("Belge"), icon: <FileText />, onClick: () => openTab(DOCUMENTS_TAB) }]
+            ? [
+                {
+                  label: t("Belge ekle"),
+                  icon: <FileText />,
+                  onClick: () => openTab(DOCUMENTS_TAB),
+                },
+              ]
             : []),
           ...(can("employees.edit")
             ? [
@@ -1477,6 +1474,7 @@ export function EmployeeCardView({
                       documents: showDocuments,
                     }}
                     canEdit={(k) => visible(k) && editable(k)}
+                    visible={visible}
                     onOpen={(id, k) => (k ? editField(id, k) : openTab(id))}
                     initial={data.overview}
                     access={access}

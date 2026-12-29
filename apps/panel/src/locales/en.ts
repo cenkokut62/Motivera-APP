@@ -7226,4 +7226,10 @@ export default {
     "Important document: “{x}” is printed on every page",
   "Önemli evrak: çalışana “{x}” etiketiyle gösterilir; yüklediğiniz PDF’e basılmaz":
     "Important document: the employee sees the “{x}” label; it is not printed on your uploaded PDF",
+  "İzin gir": "Add leave",
+  "Belge ekle": "Add document",
+  "{count} eksik bilgi": "{count} missing details",
+  "Sırayla tamamla": "Complete one by one",
+  "Sonraki hak ediş": "Next accrual",
+  Eksik: "Missing",
 } satisfies Catalog;

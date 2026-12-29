@@ -7262,4 +7262,10 @@ export default {
     "Documento importante: se imprime «{x}» en cada página",
   "Önemli evrak: çalışana “{x}” etiketiyle gösterilir; yüklediğiniz PDF’e basılmaz":
     "Documento importante: el empleado ve la etiqueta «{x}»; no se imprime en el PDF que subes",
+  "İzin gir": "Registrar permiso",
+  "Belge ekle": "Añadir documento",
+  "{count} eksik bilgi": "{count} datos pendientes",
+  "Sırayla tamamla": "Completar uno a uno",
+  "Sonraki hak ediş": "Próximo devengo",
+  Eksik: "Falta",
 } satisfies Catalog;

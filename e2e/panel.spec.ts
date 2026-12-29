@@ -3600,7 +3600,7 @@ test("the personnel card shows what waits and offers what is done most", async (
   await page.waitForTimeout(500);
   await page.screenshot({ path: "test-results/card-phone.png" });
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.getByRole("button", { name: "İzin", exact: true }).click();
+  await page.getByRole("button", { name: "İzin gir" }).click();
   await expect(page).toHaveURL(/sekme=izin|#izin|izin/);
 });
 

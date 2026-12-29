@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { dateLocale, t } from "@motivera/ui/i18n";
+import { t } from "@motivera/ui/i18n";
 import {
   Avatar,
   Badge,
@@ -9,24 +9,16 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  cn,
-  PhoneText,
 } from "@motivera/ui";
-import { ArrowLeft, Camera, Check, Mail, Phone, Trash2 } from "@motivera/ui/icons";
+import { ArrowLeft, Camera, Check, Trash2 } from "@motivera/ui/icons";
 import { useRef } from "react";
 import { Link } from "react-router";
-import { type Stop, age, lifeline, seniority } from "./employee-dates";
+import { seniority } from "./employee-dates";
 import type { Form } from "./employee-form";
 
-const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
-const date = (iso: string) => dateFmt.format(new Date(`${iso}T00:00:00`));
 const localToday = () => new Date().toLocaleDateString("sv-SE");
 
-/** Head of a saved personnel card: who it is, how to reach them and where they are in their time here. */
+/** Head of a saved personnel card: who it is and what is done most for them. */
 export function CardHeader({
   id,
   name,
@@ -70,11 +62,10 @@ export function CardHeader({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const today = localToday();
-  const stops = lifeline(form, today);
   const facts = [
     form.employee_no && t("Sicil no {no}", { no: form.employee_no }),
-    form.birth_date && t("{count} yaşında", { count: age(form.birth_date, today) }),
     place,
+    form.hire_date && form.hire_date <= today && seniority(form.hire_date, today),
   ].filter(Boolean);
   // Smaller beside the name on a phone; the size prop is an inline style.
   const portrait = (
@@ -92,7 +83,7 @@ export function CardHeader({
         </Link>
       </Button>
       <div className="flex flex-col">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-4 py-2 sm:flex-nowrap sm:gap-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-4 border-b border-border py-3 pb-5 sm:gap-5">
           {onPickPhoto ? (
             <>
               <input
@@ -170,37 +161,19 @@ export function CardHeader({
               </ul>
             )}
           </div>
-          {(form.mobile_phone || form.work_email || exit) && (
-            <div className="flex w-full min-w-0 gap-2 sm:w-auto sm:flex-col">
-              {form.mobile_phone && (
+          {(actions.length > 0 || exit) && (
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
+              {actions.map((a, i) => (
                 <Button
-                  variant="secondary"
-                  asChild
-                  className="flex-1 tabular-nums sm:flex-none sm:justify-start"
+                  key={a.label}
+                  type="button"
+                  variant={i ? "secondary" : "primary"}
+                  onClick={a.onClick}
                 >
-                  <a
-                    href={`tel:${form.mobile_phone}`}
-                    aria-label={t("Ara: {phone}", { phone: form.mobile_phone })}
-                  >
-                    <Phone />
-                    <span className="sm:hidden">{t("Ara", undefined, "call")}</span>
-                    <PhoneText value={form.mobile_phone} className="hidden sm:inline-flex" />
-                  </a>
+                  {a.icon}
+                  {a.label}
                 </Button>
-              )}
-              {form.work_email && (
-                <Button
-                  variant="secondary"
-                  asChild
-                  className="max-w-full flex-1 sm:flex-none sm:justify-start"
-                >
-                  <a href={`mailto:${form.work_email}`} title={form.work_email}>
-                    <Mail />
-                    <span className="sm:hidden">{t("E-posta")}</span>
-                    <span className="hidden truncate sm:inline">{form.work_email}</span>
-                  </a>
-                </Button>
-              )}
+              ))}
               {exit && (
                 <Button
                   type="button"
@@ -208,7 +181,7 @@ export function CardHeader({
                   onClick={exit.onClick}
                   disabled={exit.disabled}
                   title={exit.disabled ? t("Önce karttaki değişiklikleri kaydedin") : undefined}
-                  className="flex-1 text-danger sm:flex-none sm:justify-start"
+                  className="text-danger"
                 >
                   {exit.icon}
                   {exit.label}
@@ -217,23 +190,6 @@ export function CardHeader({
             </div>
           )}
         </div>
-        {actions.length > 0 && (
-          <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-            {actions.map((a, i) => (
-              <Button
-                key={a.label}
-                type="button"
-                variant={i ? "secondary" : "primary"}
-                size="sm"
-                onClick={a.onClick}
-              >
-                {a.icon}
-                {a.label}
-              </Button>
-            ))}
-          </div>
-        )}
-        {stops.length > 0 && <Lifeline stops={stops} form={form} today={today} />}
         {unverified && (
           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-card border border-warning/30 bg-warning/10 px-4 py-2.5 text-sm">
             <p>
@@ -252,72 +208,5 @@ export function CardHeader({
         )}
       </div>
     </header>
-  );
-}
-
-function stopText(s: Stop, form: Form, today: string): [string, string] {
-  switch (s.kind) {
-    case "hire":
-      return [s.on > today ? t("İşe başlayacak") : t("İşe giriş"), date(s.on)];
-    case "probation":
-      return [s.on < today ? t("Deneme süresi bitti") : t("Deneme süresi biter"), date(s.on)];
-    case "today":
-      return [t("Bugün"), t("{time} oldu", { time: seniority(form.hire_date, today) })];
-    case "anniversary":
-      return [t("{years}. yıl dolar", { years: s.years! }), date(s.on)];
-    case "contract":
-      return [t("Sözleşme biter"), date(s.on)];
-    case "leave":
-      return [t("İşten ayrıldı"), date(s.on)];
-  }
-}
-
-/** Equal columns with the dot in the middle; the stretch already lived is drawn in the accent. */
-function Lifeline({ stops, form, today }: { stops: Stop[]; form: Form; today: string }) {
-  return (
-    <ol aria-label={t("Çalışma süreci")} className="flex px-1 pt-4 pb-2">
-      {stops.map((s, i) => {
-        const [label, value] = stopText(s, form, today);
-        const past = s.on <= today;
-        const now = s.kind === "today";
-        const next = stops[i + 1];
-        return (
-          <li
-            key={s.kind}
-            aria-current={now ? "date" : undefined}
-            className="relative flex min-w-0 flex-1 flex-col items-center gap-2 px-1 text-center"
-          >
-            {next && (
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute top-[0.4375rem] left-1/2 h-0.5 w-full",
-                  next.on <= today ? "bg-primary" : "bg-border-input",
-                )}
-              />
-            )}
-            <span
-              aria-hidden
-              className={cn(
-                "relative z-10 size-4 shrink-0 rounded-full border-2",
-                now
-                  ? "border-primary bg-primary ring-4 ring-primary/20"
-                  : past
-                    ? "border-primary bg-background"
-                    : "border-border-strong bg-background",
-              )}
-            />
-            <span className="flex min-w-0 flex-col">
-              <span className={cn("text-xs sm:text-sm", now ? "font-semibold" : "font-medium")}>
-                {label}
-              </span>
-              <span className="text-xs text-foreground-muted tabular-nums sm:text-[0.8125rem]">
-                {value}
-              </span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }

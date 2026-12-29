@@ -7317,4 +7317,10 @@ export default {
     "Document important : « {x} » est imprimé sur chaque page",
   "Önemli evrak: çalışana “{x}” etiketiyle gösterilir; yüklediğiniz PDF’e basılmaz":
     "Document important : l’employé voit la mention « {x} » ; rien n’est imprimé sur votre PDF",
+  "İzin gir": "Saisir un congé",
+  "Belge ekle": "Ajouter un document",
+  "{count} eksik bilgi": "{count} informations manquantes",
+  "Sırayla tamamla": "Compléter une à une",
+  "Sonraki hak ediş": "Prochaine acquisition",
+  Eksik: "Manquant",
 } satisfies Catalog;

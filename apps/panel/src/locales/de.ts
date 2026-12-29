@@ -7372,4 +7372,10 @@ export default {
     "Wichtiges Dokument: „{x}“ wird auf jede Seite gedruckt",
   "Önemli evrak: çalışana “{x}” etiketiyle gösterilir; yüklediğiniz PDF’e basılmaz":
     "Wichtiges Dokument: Mitarbeitende sehen die Kennzeichnung „{x}“; auf Ihr hochgeladenes PDF wird nichts gedruckt",
+  "İzin gir": "Urlaub eintragen",
+  "Belge ekle": "Dokument hinzufügen",
+  "{count} eksik bilgi": "{count} fehlende Angaben",
+  "Sırayla tamamla": "Nacheinander ergänzen",
+  "Sonraki hak ediş": "Nächster Anspruch",
+  Eksik: "Fehlt",
 } satisfies Catalog;

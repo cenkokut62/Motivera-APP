@@ -21,6 +21,11 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 8. **Evrak sürüm notu:** `my_documents.note`; `version` > 1 ise "Bu sürümde değişen: …".
 9. **Performans:** `perf_ack` ("okudum"), `perf_view` yeni alanları `exempt`, `manager_name`, `acknowledged_on`, `plan`, `history`; puan yoksa 0 gösterilmez ("Performans").
 
+**Yeni (2026-12-30; sunucu PR'ları birleşip migration'lar uygulanmadan canlıda değildir)**
+
+10. **Kimlik kartım:** `my_id_card`, dikey iki yüzlü kart ve QR ("Dijital kimlik kartı").
+11. **Önemli evrak etiketi:** `my_document_marks`; evrak ve yönetmelik listesi ile detayında etiket ("Önemli evrak etiketi").
+
 **İsteğe bağlı**
 
 - Vekile devir (`my_delegation`, `set_delegation`), gönderim öncesi şart kontrolü (`check_request`), sunucu taslağı (`request_drafts` tablosu; uygulama taslağı yalnızca cihazda tutuyor), sekme rozetleri (`my_waiting`).
@@ -259,6 +264,8 @@ Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kar
 - QR içeriği panelle aynı vCard 3.0'dır, satırlar `\r\n` ile birleşir, değeri boş satır yazılmaz, `\ ; ,` ters bölüyle kaçırılır:
   `BEGIN:VCARD`, `VERSION:3.0`, `N:soyad;ad;;;`, `FN:ad soyad`, `ORG:firm_name`, `TITLE:title`, `EMAIL;TYPE=WORK:work_email`, `TEL;TYPE=CELL:mobile_phone`, `TEL;TYPE=WORK:firm_phone`, `NOTE:Dahili {extension}`, `END:VCARD`. Hata düzeltme seviyesi `M`.
 - QR dışında veri taşımaz ve doğrulama bağlantısı yoktur. Kart verisini cihazda kalıcı saklamayın.
+- **Görünüm (panelle aynı, dikey 54:86, iki yüz; kâğıt beyazı, iki temada da aynı).** Ön yüz: üstte `accent` rengi bant (yüksekliğin yaklaşık üçte biri), beyaz kutuda logo (yoksa firma adı), bandın alt kenarına binen köşeli yuvarlak fotoğraf (yoksa baş harfler), ad soyad, unvan, departman; en altta "Sicil no" ve "İşe giriş" (GG.AA.YYYY) yan yana. Arka yüz: ince `accent` çizgi, "Okutun, rehbere eklensin", QR, "Cep", "E-posta", "Santral" (`firm_phone` ve varsa `(extension)`) satırları (boş olan yazılmaz), en altta "Bu kart {firm_name} tarafından verilmiştir. Bulan kişinin firmaya ulaştırması rica olunur."
+- Yüz değiştirme "Arkasını çevir" düğmesiyle; Reduce Motion açıkken döndürme animasyonu yok.
 
 ## Hesap silme (2026-12-23)
 
