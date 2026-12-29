@@ -30,7 +30,7 @@ select id, '+905320000061' from public.employees where tenant_id = pg_temp.tid()
 set local role authenticated;
 select pg_temp.as_user('a1');
 select is(public.my_id_card(pg_temp.tid()) - 'avatar_path' - 'logo_path' - 'firm_phone',
-  '{"first_name":"Burak","last_name":"Yıldız","employee_no":"ST","title":"Satış Uzmanı","department":"Satış","work_email":"","extension":"","mobile_phone":"+905320000061","firm_name":"Doğu Gıda","accent":"#06123C"}'::jsonb,
+  '{"first_name":"Burak","last_name":"Yıldız","employee_no":"ST","hire_date":"2022-01-02","title":"Satış Uzmanı","department":"Satış","work_email":"","extension":"","mobile_phone":"+905320000061","firm_name":"Doğu Gıda","accent":"#06123C"}'::jsonb,
   'own card, without panel access');
 select is(public.my_id_card(pg_temp.tid('b')), null, 'nothing from another firm');
 select pg_temp.as_user('b0');

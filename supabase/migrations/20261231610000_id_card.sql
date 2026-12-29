@@ -11,6 +11,7 @@ as $$
     'first_name', e.first_name,
     'last_name', e.last_name,
     'employee_no', e.employee_no,
+    'hire_date', e.hire_date,
     'title', coalesce(nullif(e.title, ''), p.name, ''),
     'department', coalesce(d.name, ''),
     'work_email', coalesce(e.work_email, ''),
