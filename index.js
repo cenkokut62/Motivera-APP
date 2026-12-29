@@ -96890,6 +96890,24 @@ var TEXTS = {
     "L'entreprise n'a pas ouvert l'acc\xE8s de l'assistance",
     "La empresa no ha abierto el acceso de soporte"
   ],
+  "\u0130\u015Ften ay\u0131rma yetkiniz yok.": [
+    "You are not allowed to end employment.",
+    "Sie d\xFCrfen kein Arbeitsverh\xE4ltnis beenden.",
+    "Vous n\u2019\xEAtes pas autoris\xE9 \xE0 mettre fin \xE0 un contrat.",
+    "No tiene permiso para dar de baja."
+  ],
+  "Ayr\u0131l\u0131\u015F tarihi ve SGK \xE7\u0131k\u0131\u015F kodu gerekli.": [
+    "The leaving date and the SGK exit code are required.",
+    "Austrittsdatum und SGK-Austrittscode sind erforderlich.",
+    "La date de d\xE9part et le code de sortie SGK sont obligatoires.",
+    "Se requieren la fecha de baja y el c\xF3digo de salida SGK."
+  ],
+  "\u0130leri tarihli ayr\u0131l\u0131\u015Fta durum \u201CAyr\u0131l\u0131\u015F s\xFCrecinde\u201D olur.": [
+    "For a leaving date still to come the status is \u201CLeaving\u201D.",
+    "Bei einem k\xFCnftigen Austrittsdatum lautet der Status \u201EIm Austritt\u201C.",
+    "Pour un d\xE9part \xE0 venir, le statut est \xAB En cours de d\xE9part \xBB.",
+    "Si la baja es futura, el estado es \u201CEn proceso de baja\u201D."
+  ],
   "Firma sahibi ayr\u0131ld\u0131 olarak i\u015Faretlenemez. \xD6nce sahipli\u011Fi devredin.": [
     "The company owner cannot be marked as left. Transfer the ownership first.",
     "Die Inhaberin oder der Inhaber kann nicht als ausgeschieden markiert werden. \xDCbertragen Sie zuerst die Inhaberschaft.",
