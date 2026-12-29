@@ -14,7 +14,8 @@ import {
   figureLinkClass,
   Button,
 } from "@motivera/ui";
-import { CalendarClock, CalendarDays, ClipboardList, UsersRound } from "@motivera/ui/icons";
+import { CalendarClock, CalendarDays, ClipboardList, LogOut, UsersRound } from "@motivera/ui/icons";
+import { MessageCircle } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -109,7 +110,7 @@ function documentDates(docs: NonNullable<OverviewData["documents"]>): CardDate[]
 }
 
 /** Worth having on every card though none is required; with its tab and name. */
-const WANTED: [Key, string, string][] = [
+export const WANTED: [Key, string, string][] = [
   ["work_email", "iletisim", t("İş e-postası")],
   ["emergency_phone", "iletisim", t("Acil durum telefonu")],
   ["birth_date", "kisisel", t("Doğum tarihi")],
@@ -409,6 +410,7 @@ export function EmployeeOverview({
                             className="relative z-10"
                             onClick={onOffboard}
                           >
+                            <LogOut />
                             {t("İşten ayır")}
                           </Button>
                         )}
@@ -469,6 +471,7 @@ export function EmployeeOverview({
                     className="mx-3 mb-3 self-start"
                     onClick={() => onAskMissing(missing.map(([, , label]) => label))}
                   >
+                    <MessageCircle />
                     {t("Kişiden mesajla iste")}
                   </Button>
                 )}

@@ -7201,4 +7201,10 @@ export default {
   "Kişiden mesajla iste": "Ask the person by message",
   "Merhaba, personel kartınızda şu bilgiler eksik: {list}. İletebilir misiniz?":
     "Hello, these details are missing from your personnel card: {list}. Could you send them?",
+  "Alan ara: IBAN, adres…": "Find a field: IBAN, address…",
+  "Kartta alan ara": "Find a field on the card",
+  "eksik bilgi": "missing details",
+  "Sözleşme ve belgeler": "Contract and documents",
+  "İşe giriş ve çıkış görevleri": "Onboarding and offboarding tasks",
+  "Geçmiş kayıtlar": "Past records",
 } satisfies Catalog;

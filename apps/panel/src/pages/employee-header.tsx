@@ -208,7 +208,7 @@ export function CardHeader({
                   onClick={exit.onClick}
                   disabled={exit.disabled}
                   title={exit.disabled ? t("Önce karttaki değişiklikleri kaydedin") : undefined}
-                  className="flex-1 sm:flex-none sm:justify-start"
+                  className="flex-1 text-danger sm:flex-none sm:justify-start"
                 >
                   {exit.icon}
                   {exit.label}
@@ -219,8 +219,14 @@ export function CardHeader({
         </div>
         {actions.length > 0 && (
           <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-            {actions.map((a) => (
-              <Button key={a.label} type="button" variant="ghost" size="sm" onClick={a.onClick}>
+            {actions.map((a, i) => (
+              <Button
+                key={a.label}
+                type="button"
+                variant={i ? "secondary" : "primary"}
+                size="sm"
+                onClick={a.onClick}
+              >
                 {a.icon}
                 {a.label}
               </Button>
