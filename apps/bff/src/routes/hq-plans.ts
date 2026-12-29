@@ -1,4 +1,4 @@
-import { type PlanInput, planSchema } from "@motivera/shared";
+import { type PlanInput, planSchema, type PublicPlan } from "@motivera/shared";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { type Polar, productName } from "../polar";
@@ -14,6 +14,8 @@ export interface PlansBackend {
   /** True when the bearer holds hq.plans.manage (2FA session). */
   canManage(accessToken: string): Promise<boolean>;
   get(id: string): Promise<PlanRow | null>;
+  /** Active packages in card order, as anyone may see them. */
+  listPublic(): Promise<PublicPlan[]>;
   /** "duplicate" when the name is taken. */
   insert(plan: PlanInput): Promise<{ id: string } | { error: "duplicate" }>;
   update(

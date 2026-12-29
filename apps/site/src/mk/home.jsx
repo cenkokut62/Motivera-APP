@@ -15,7 +15,8 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { DEMOS, Durum, Onay, Phone } from "./demos";
-import { F, FAQ, PLANS } from "./data";
+import { F, FAQ } from "./data";
+import { card, usePlans, yearlyDiscount } from "./plans";
 import {
   Clip,
   Cta,
@@ -653,6 +654,9 @@ export function Pricing() {
   const [yearly, setYearly] = useState(false);
   const reduced = useCalm();
   const [n, setN] = useState(25);
+  const plans = usePlans();
+  const off = yearlyDiscount(plans);
+  const least = plans.length ? Math.min(...plans.map((p) => p.minSeats)) : 5;
   return (
     <section className="sec wrap" id="fiyat">
       <div className="shead">
@@ -679,7 +683,7 @@ export function Pricing() {
                 aria-pressed={yearly}
                 onClick={() => setYearly(true)}
               >
-                Yıllık<em>%15 indirim</em>
+                Yıllık{off && <em>{`%${off} indirim`}</em>}
               </button>
             </Shine>
           </div>
@@ -691,7 +695,7 @@ export function Pricing() {
           </label>
           <input
             type="range"
-            min="5"
+            min={least}
             max="250"
             step="5"
             value={n}
@@ -699,39 +703,43 @@ export function Pricing() {
           />
         </div>
       </div>
+      {!plans.length && (
+        <p className="lead">Güncel fiyatlar şu an gösterilemiyor. Biraz sonra yeniden deneyin.</p>
+      )}
       <div className="plans">
-        {PLANS.map((p, i) => {
-          const unit = yearly ? p.y : p.m;
+        {plans.map((p, i) => {
+          const kurus = yearly ? p.yearlyPrice : p.monthlyPrice;
+          const total = kurus * Math.max(n, p.minSeats);
+          const { plus, list } = card(plans, i);
           return (
             <Reveal key={p.name} delay={i * 120}>
-              <Spot className={`plan ${p.hot ? "hot" : ""}`}>
-                {p.hot && (
+              <Spot className={`plan ${p.isFeatured ? "hot" : ""}`}>
+                {p.isFeatured && (
                   <span className="ribbon">
                     <Icon name="CheckCheck" size={16} />
-                    Önerilen paket
+                    {lang === "tr" && p.badge ? p.badge : "Önerilen paket"}
                   </span>
                 )}
                 <div className="phd">
                   <h3>{p.name}</h3>
-                  <p>{p.tag}</p>
+                  {lang === "tr" && <p>{p.tagline}</p>}
                 </div>
                 <div>
                   <span className="price">
-                    ₺<SlidingNumber number={unit} thousandSeparator="." />
+                    ₺<Money kurus={kurus} />
                   </span>
                   <small>/ çalışan / {yearly ? "yıl" : "ay"}, vergiler dahil</small>
                 </div>
                 <div className="sum">
-                  <span>{Math.max(n, p.min)} kişi için</span>
+                  <span>{Math.max(n, p.minSeats)} kişi için</span>
                   <b>
-                    ₺<SlidingNumber number={unit * Math.max(n, p.min)} thousandSeparator="." /> /{" "}
-                    {yearly ? "yıl" : "ay"}
+                    ₺<Money kurus={total} /> / {yearly ? "yıl" : "ay"}
                   </b>
-                  <small>En az {p.min} kişi</small>
+                  <small>En az {p.minSeats} kişi</small>
                 </div>
                 <ul>
-                  {p.plus && <li className="plus">{p.plus}</li>}
-                  {p.list.map(([ic, x]) => (
+                  {plus && <li className="plus">{plus}</li>}
+                  {list.map(([ic, x]) => (
                     <li key={x}>
                       <i>
                         <Icon name={ic} size={17} />
@@ -740,7 +748,7 @@ export function Pricing() {
                     </li>
                   ))}
                 </ul>
-                <Cta primary={p.hot} href="#kayit">
+                <Cta primary={p.isFeatured} href="#kayit">
                   14 gün ücretsiz deneyin
                 </Cta>
               </Spot>
@@ -752,8 +760,21 @@ export function Pricing() {
   );
 }
 
+const Money = ({ kurus }) => (
+  <SlidingNumber
+    number={kurus / 100}
+    decimalPlaces={kurus % 100 ? 2 : 0}
+    decimalSeparator=","
+    thousandSeparator="."
+  />
+);
+
 function Faq() {
   const [open, setOpen] = useState(0);
+  const off = yearlyDiscount(usePlans());
+  const price = off
+    ? `Aktif çalışan sayısı üzerinden. Her paketin en az kişi sayısı vardır; yıllık ödemede %${off} indirim uygulanır.`
+    : null;
   return (
     <section className="wrap faq" id="sss">
       <Words text="Aklınızdaki sorular" />
@@ -772,7 +793,7 @@ function Faq() {
                   exit={{ height: 0, opacity: 0 }}
                   style={{ overflow: "hidden" }}
                 >
-                  <p>{a}</p>
+                  <p>{(i === 1 && price) || a}</p>
                 </motion.div>
               )}
             </AnimatePresence>

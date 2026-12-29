@@ -7,6 +7,7 @@ import DE from "country-flag-icons/string/3x2/DE";
 import FR from "country-flag-icons/string/3x2/FR";
 import ES from "country-flag-icons/string/3x2/ES";
 import { PAGES } from "./extra";
+import { PlansContext } from "./plans";
 import { lang, LANGS, LOGIN, parse, path, setLang, tr } from "./i18n/core";
 import { titleOf } from "./titles";
 import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight";
@@ -615,7 +616,8 @@ function Try() {
     </section>
   );
 }
-export default function Site({ lang: first, id, legal }) {
+/** @param {{ lang: string, id: string, legal?: any, plans?: import("@motivera/shared").PublicPlan[] }} props */
+export default function Site({ lang: first, id, legal, plans = [] }) {
   const [route, setRoute] = useState(id);
   const [shown, setL] = useState(first);
   // Set while rendering: every child reads it, on the server and in the browser.
@@ -707,25 +709,27 @@ export default function Site({ lang: first, id, legal }) {
   const Page = PAGES[route];
   return (
     <MotionConfig reducedMotion="user">
-      <ScrollProgressProvider global>
-        <ScrollProgress mode="scaleX" className="progress" />
-      </ScrollProgressProvider>
-      <Header key={"h" + lang} route={route} onLang={onLang} />
-      {kind === "home" ? (
-        <Home key={lang} />
-      ) : (
-        <Fragment key={lang + route}>
-          {kind === "page" ? (
-            <Page />
-          ) : kind === "feature" ? (
-            <Feature id={route} />
-          ) : (
-            <Legal id={route.slice(2)} doc={legal} />
-          )}
-        </Fragment>
-      )}
-      {kind !== "home" && <Try key={"t" + lang} />}
-      <Footer key={"f" + lang} onLang={onLang} />
+      <PlansContext value={plans}>
+        <ScrollProgressProvider global>
+          <ScrollProgress mode="scaleX" className="progress" />
+        </ScrollProgressProvider>
+        <Header key={"h" + lang} route={route} onLang={onLang} />
+        {kind === "home" ? (
+          <Home key={lang} />
+        ) : (
+          <Fragment key={lang + route}>
+            {kind === "page" ? (
+              <Page />
+            ) : kind === "feature" ? (
+              <Feature id={route} />
+            ) : (
+              <Legal id={route.slice(2)} doc={legal} />
+            )}
+          </Fragment>
+        )}
+        {kind !== "home" && <Try key={"t" + lang} />}
+        <Footer key={"f" + lang} onLang={onLang} />
+      </PlansContext>
     </MotionConfig>
   );
 }

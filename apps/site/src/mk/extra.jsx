@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { COMPARE, HELP, MEASURES, PRICE_FAQ, UI } from "./help";
-import { PLANS } from "./data";
+import { has, limitRows, usePlans } from "./plans";
 import { Cta, Icon, Reveal, Spot, Words } from "./fx";
 import { Pricing, Trust } from "./home";
 import { tr } from "./i18n/core";
@@ -52,63 +52,59 @@ function Answers({ items }) {
   ));
 }
 
-const LIMITS = [
-  [UI.minSeats, PLANS.map((p) => p.min)],
-  [UI.flowCount, [10, 50, UI.unlimited]],
-  [UI.storage, ["2 GB", "10 GB", "25 GB"]],
-  [UI.sms, [100, 500, 2000]],
-];
-
 function PricePage() {
+  const plans = usePlans();
   return (
     <main>
       <Head icon="Tag" title={UI.priceTitle} lead={UI.priceLead} />
       <Pricing />
-      <section className="wrap xsec">
-        <Words text={UI.compare} className="h-sm" />
-        <div className="cmp" data-lenis-prevent>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{UI.feature}</th>
-                {PLANS.map((p) => (
-                  <th scope="col" key={p.name}>
-                    {p.name}
-                  </th>
+      {plans.length > 0 && (
+        <section className="wrap xsec">
+          <Words text={UI.compare} className="h-sm" />
+          <div className="cmp" data-lenis-prevent>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{UI.feature}</th>
+                  {plans.map((p) => (
+                    <th scope="col" key={p.name}>
+                      {p.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {limitRows(plans).map(([n, cells]) => (
+                  <tr key={n}>
+                    <th scope="row">{n}</th>
+                    {cells.map((c, i) => (
+                      <td key={i}>{c}</td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {LIMITS.map(([n, cells]) => (
-                <tr key={n}>
-                  <th scope="row">{n}</th>
-                  {cells.map((c, i) => (
-                    <td key={i}>{c}</td>
-                  ))}
-                </tr>
-              ))}
-              {COMPARE.map(([n, from]) => (
-                <tr key={n}>
-                  <th scope="row">{n}</th>
-                  {PLANS.map((p, i) => (
-                    <td key={p.name}>
-                      {i >= from ? (
-                        <span className="yes" role="img" aria-label={UI.included}>
-                          <Icon name="CheckCheck" size={18} />
-                        </span>
-                      ) : (
-                        <span className="nope" role="img" aria-label={UI.missing}>
-                          –
-                        </span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                {COMPARE.map(([n, keys]) => (
+                  <tr key={n}>
+                    <th scope="row">{n}</th>
+                    {plans.map((p) => (
+                      <td key={p.name}>
+                        {has(p, keys) ? (
+                          <span className="yes" role="img" aria-label={UI.included}>
+                            <Icon name="CheckCheck" size={18} />
+                          </span>
+                        ) : (
+                          <span className="nope" role="img" aria-label={UI.missing}>
+                            –
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
       <section className="wrap faq xsec">
         <Words text={UI.priceFaq} />
         <div>
