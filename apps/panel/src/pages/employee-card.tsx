@@ -1283,6 +1283,7 @@ export function EmployeeCardView({
                   title: saved.title || position?.name || "",
                   department: department?.name ?? "",
                   email: saved.work_email,
+                  mobile: visible("mobile_phone") ? saved.mobile_phone : "",
                   extension: saved.extension,
                   photoUrl: data.avatarUrl,
                 }}

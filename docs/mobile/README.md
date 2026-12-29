@@ -251,6 +251,15 @@ Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kar
 - Acil durum kişisi: yalnızca `rpc('set_my_emergency_contact', { p_employee_id, p_name, p_relation, p_phone })`. Üçü birlikte girilir; hepsi boş (`null`) gönderilirse kişi silinir. Başka kartta `42501`, eksik alanda `P0001` (Türkçe mesaj).
 - Diğer alanlar (telefon dahil) mobilden değişmez; İK panelden düzenler.
 
+## Dijital kimlik kartı (2026-12-30)
+
+`rpc('my_id_card', { p_tenant_id })` yalnızca oturumdaki kişinin kendi kartını döner; kartı yoksa, ayrıldıysa ya da firma askıdaysa `null`. Rol ve paket koşulu yoktur.
+
+- Alanlar: `first_name`, `last_name`, `employee_no`, `title` (boşsa pozisyon adı), `department`, `work_email`, `extension`, `mobile_phone` (E.164), `avatar_path` (`avatars` kovası), `firm_name`, `firm_phone`, `logo_path` (`logos` kovası; boşsa firma adını yazın), `accent` (firmanın belge vurgu rengi, `#RRGGBB`). Boş metin alanları `""` gelir; boş satır çizmeyin.
+- QR içeriği panelle aynı vCard 3.0'dır, satırlar `\r\n` ile birleşir, değeri boş satır yazılmaz, `\ ; ,` ters bölüyle kaçırılır:
+  `BEGIN:VCARD`, `VERSION:3.0`, `N:soyad;ad;;;`, `FN:ad soyad`, `ORG:firm_name`, `TITLE:title`, `EMAIL;TYPE=WORK:work_email`, `TEL;TYPE=CELL:mobile_phone`, `TEL;TYPE=WORK:firm_phone`, `NOTE:Dahili {extension}`, `END:VCARD`. Hata düzeltme seviyesi `M`.
+- QR dışında veri taşımaz ve doğrulama bağlantısı yoktur. Kart verisini cihazda kalıcı saklamayın.
+
 ## Hesap silme (2026-12-23)
 
 Apple uygulama içinden hesap silme ister. Üç RPC vardır, girdi almaz, oturum şarttır:
@@ -661,6 +670,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-30** — `my_id_card(p_tenant_id)` eklendi: çalışan kendi dijital kimlik kartını okur ("Dijital kimlik kartı").
 - **2026-12-30** — Doküman güncellendi: mobil ekip listesi `8fcc636` koduna göre yenilendi, push grubu tablosuna eksik türler eklendi. API değişmedi. Aynı günkü panel işleri (kimlik kartı, Kayıtlar sekmesi, İSG süreleri, kart kısayolları) mobil sözleşmeyi değiştirmez.
 - **2026-12-28** — Havale ile ödeme bildirimi (yalnızca web ve HQ). Mobil API değişmez. Tek etki: bildirim incelenirken dönem sonu kilidi en fazla 3 iş günü gecikebilir; firma durumu alanı aynı kalır.
 - **2026-12-28** — Yazılı savunma: yeni bildirim türü `defence_requested`, RPC `my_discipline_cases`, `my_discipline_case`, `submit_defence`, özel depo `discipline`. Yeni uçlar; geriye uyumlu (eski uygulama bildirimi tanımadığı tür olarak görür).

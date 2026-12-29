@@ -410,7 +410,7 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 
 ## Dijital kimlik kartı (2026-12-30)
 
-- Karttaki "Kimlik kartı" (`employees.edit` yetkisi) önizleme ve banka kartı boyutunda PDF verir; renk ve logo Belge tasarımından gelir. QR rehbere yalnız iş bilgisi ekler (ad, unvan, firma, iş e-postası, firma telefonu, dahili); cep telefonu girmez.
+- Karttaki "Kimlik kartı" (`employees.edit` yetkisi) önizleme ve banka kartı boyutunda PDF verir; renk ve logo Belge tasarımından gelir. QR rehbere yalnız iş bilgisi ekler (ad, unvan, firma, iş e-postası, firma telefonu, dahili); ve kişinin cep telefonunu ekler (karar 2026-12-30); cep telefonu yalnızca o alanı görebilen yetkilinin bastığı karta girer. Kartı okutan herkes numarayı görür.
 - QR gerçek telefonla okutulmadı; fotoğraflı ve logolu PDF canlıda denenecek.
 - Toplu kart basımı ve çalışanın mobilde kendi kartını görmesi yapılmadı.
 

@@ -5,6 +5,7 @@ export interface IdPerson {
   title: string;
   department: string;
   email: string;
+  mobile: string;
   extension: string;
   photoUrl?: string | undefined;
 }
@@ -28,6 +29,7 @@ export function vcard(p: IdPerson, firm: IdFirm) {
     line("ORG", firm.name),
     line("TITLE", p.title),
     line("EMAIL;TYPE=WORK", p.email),
+    line("TEL;TYPE=CELL", p.mobile),
     line("TEL;TYPE=WORK", firm.phone),
     // An extension cannot be dialled by itself.
     line("NOTE", p.extension && `Dahili ${p.extension}`) /* i18n-stored */,
