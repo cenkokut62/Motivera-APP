@@ -7171,7 +7171,10 @@ export default {
   "Politika onayları": "Policy acknowledgements",
   "Onay isteyen yayımlanmış politika yok.": "No published policy asks for acknowledgement.",
   "Onayladı: {date}": "Acknowledged: {date}",
-  "Onayladığı belgeler": "Acknowledged documents",
-  "Henüz onayladığı belge yok.": "No document acknowledged yet.",
-  "Yeni sürümü onaylamadı": "New version not acknowledged",
+  Vekâlet: "Delegation",
+  "Açık: yeni onaylar ve görevler {name} adlı kişiye gidiyor.":
+    "On: new approvals and tasks go to {name}.",
+  "Vekâlet kapalı.": "Delegation is off.",
+  "Belge onayları": "Document acknowledgements",
+  "Onay bekleyen ya da onaylanmış belge yok.": "No document waiting or acknowledged.",
 } satisfies Catalog;

@@ -7262,7 +7262,10 @@ export default {
   "Politika onayları": "Validations des politiques",
   "Onay isteyen yayımlanmış politika yok.": "Aucune politique publiée ne demande de validation.",
   "Onayladı: {date}": "Validée : {date}",
-  "Onayladığı belgeler": "Documents validés",
-  "Henüz onayladığı belge yok.": "Aucun document validé pour l’instant.",
-  "Yeni sürümü onaylamadı": "Nouvelle version non validée",
+  Vekâlet: "Délégation",
+  "Açık: yeni onaylar ve görevler {name} adlı kişiye gidiyor.":
+    "Active : les nouvelles validations et tâches vont à {name}.",
+  "Vekâlet kapalı.": "Délégation désactivée.",
+  "Belge onayları": "Validations des documents",
+  "Onay bekleyen ya da onaylanmış belge yok.": "Aucun document en attente ou validé.",
 } satisfies Catalog;

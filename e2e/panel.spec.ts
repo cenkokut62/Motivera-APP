@@ -3618,6 +3618,8 @@ test("the card gathers what other modules hold on the person", async ({ page }) 
         "performance.manage",
       ],
       my_features: ["flows", "performance", "documents", "leave"],
+      card_delegation: [{ deputy_name: "Can Öztürk", since: "2026-12-20T09:00:00Z" }],
+      card_pending_documents: [{ document_id: "b1", title: "Çalışma kuralları", version: 1 }],
       perf_periods: [{ id: "d1", name: "2026 ikinci yarı", stage: "shared" }],
       perf_overview: [{ employee_id: id, raw_score: 3.4, calibrated_score: 3.6 }],
     },
@@ -3681,7 +3683,9 @@ test("the card gathers what other modules hold on the person", async ({ page }) 
   // Only the latest record of a training is judged.
   await expect(page.getByText(/Süresi doldu/)).toHaveCount(1);
   await expect(page.getByText("Avans talebi")).toBeVisible();
-  await expect(page.getByText("Onay bekliyor")).toBeVisible();
+  await expect(page.getByText("Onay bekliyor")).toHaveCount(2);
+  await expect(page.getByText(/Can Öztürk/)).toBeVisible();
+  await expect(page.getByText("Çalışma kuralları")).toBeVisible();
   await expect(page.getByText("2026 ikinci yarı")).toBeVisible();
   await expect(page.getByText("3,6")).toBeVisible();
   await page.waitForTimeout(600);

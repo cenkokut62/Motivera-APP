@@ -7316,7 +7316,10 @@ export default {
   "Onay isteyen yayımlanmış politika yok.":
     "Keine veröffentlichte Richtlinie verlangt eine Bestätigung.",
   "Onayladı: {date}": "Bestätigt: {date}",
-  "Onayladığı belgeler": "Bestätigte Dokumente",
-  "Henüz onayladığı belge yok.": "Noch kein Dokument bestätigt.",
-  "Yeni sürümü onaylamadı": "Neue Version nicht bestätigt",
+  Vekâlet: "Vertretung",
+  "Açık: yeni onaylar ve görevler {name} adlı kişiye gidiyor.":
+    "Aktiv: Neue Freigaben und Aufgaben gehen an {name}.",
+  "Vekâlet kapalı.": "Keine Vertretung aktiv.",
+  "Belge onayları": "Dokumentbestätigungen",
+  "Onay bekleyen ya da onaylanmış belge yok.": "Kein ausstehendes oder bestätigtes Dokument.",
 } satisfies Catalog;

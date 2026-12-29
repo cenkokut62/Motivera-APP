@@ -7206,7 +7206,10 @@ export default {
   "Politika onayları": "Aceptación de políticas",
   "Onay isteyen yayımlanmış politika yok.": "Ninguna política publicada requiere aceptación.",
   "Onayladı: {date}": "Aceptada: {date}",
-  "Onayladığı belgeler": "Documentos aceptados",
-  "Henüz onayladığı belge yok.": "Aún no ha aceptado ningún documento.",
-  "Yeni sürümü onaylamadı": "Nueva versión sin aceptar",
+  Vekâlet: "Delegación",
+  "Açık: yeni onaylar ve görevler {name} adlı kişiye gidiyor.":
+    "Activada: las nuevas aprobaciones y tareas van a {name}.",
+  "Vekâlet kapalı.": "Delegación desactivada.",
+  "Belge onayları": "Aceptación de documentos",
+  "Onay bekleyen ya da onaylanmış belge yok.": "Ningún documento pendiente ni aceptado.",
 } satisfies Catalog;

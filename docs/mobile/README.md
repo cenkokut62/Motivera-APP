@@ -914,3 +914,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 - Yeni yetki anahtarı `employees.offboard` (`my_permissions` listesinde görünür). Yalnızca ekleme.
 - "Ayrılış sürecinde" (`leaving`) olan kişi, son günün ertesinde sunucuda kendiliğinden `left` olur ve erişimi kapanır. Uygulama bunu zaten "ayrılmış hesap" gibi karşılar; yeni bir ekran gerekmez.
+
+## 2026-12-29: personel kartı okumaları
+
+`rpc('card_delegation')` ve `rpc('card_pending_documents')` yalnızca web panelindeki personel kartı içindir; mobil uygulamada değişiklik gerekmez. Yalnızca ekleme.
