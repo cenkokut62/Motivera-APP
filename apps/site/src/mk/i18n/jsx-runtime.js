@@ -20,7 +20,10 @@ function wrap(p) {
     if ("children" in n) n.children = kids(n.children);
     for (const k of ["aria-label", "alt", "placeholder", "text"])
       if (typeof n[k] === "string") n[k] = tr(n[k]);
-    if (n.thousandSeparator && lang === "en") n.thousandSeparator = ",";
+    if (n.thousandSeparator && lang === "en") {
+      n.thousandSeparator = ",";
+      if (n.decimalSeparator) n.decimalSeparator = ".";
+    }
   }
   return n;
 }

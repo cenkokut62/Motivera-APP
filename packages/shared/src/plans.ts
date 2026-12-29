@@ -124,6 +124,27 @@ export function planFromRecord(r: PlanRecord): PlanInput & { id: string; isActiv
   };
 }
 
+/** What anyone may read of a package (BFF GET /v1/plans, marketing site); no ids of any kind. */
+export function publicPlan(r: PlanRecord) {
+  const p = planFromRecord(r);
+  return {
+    name: p.name,
+    tagline: p.tagline,
+    badge: p.badge,
+    isFeatured: p.isFeatured,
+    monthlyPrice: p.monthlyPrice,
+    yearlyPrice: p.yearlyPrice,
+    minSeats: p.minSeats,
+    storageGb: p.storageGb,
+    smsPerMonth: p.smsPerMonth,
+    flowLimit: p.flowLimit,
+    features: p.features,
+    highlights: p.highlights,
+  };
+}
+
+export type PublicPlan = ReturnType<typeof publicPlan>;
+
 /** "89,90" / "1.250" → kuruş; NaN when not a number. */
 export function parseTl(text: string) {
   const n = parseMoney(text);
