@@ -425,4 +425,4 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 
 - Yaklaşan tarihlerde sözleşme için "Uzat" (yeni tarih ya da süresize çevirme), sözleşme ve deneme süresinde "İşten ayır". "Eksik bilgiler"de "Kişiden mesajla iste" sohbeti hazır metinle açar; gönderen İK'dır.
 - Kariyer çizelgesi "Görev geçmişi" listesidir: görev değişiklikleri ile işe giriş, deneme süresi, sözleşme ve ayrılış tarihleri. Ücret değişiklikleri listede yok.
-- Mobilde çalışanın kendi bilgisini girdiği ekran yok; eksik bilgi sohbetten istenir ve karta İK yazar.
+- Mobilde çalışanın kendi bilgisini girdiği ekran yok; eksik bilgi sohbetten yalnızca panel erişimi olan kişiden istenebilir (sohbet panel kullanıcıları arasındadır); diğerlerine İK başka yoldan ulaşır ve karta kendisi yazar.

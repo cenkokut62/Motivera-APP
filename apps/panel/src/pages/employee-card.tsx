@@ -451,6 +451,16 @@ export function EmployeeCardView({
   const [periodOpen, setPeriodOpen] = useState(false);
   const [idOpen, setIdOpen] = useState(false);
   const { reload: reloadChats } = useChat();
+  // Chat is between panel users: the server refuses anyone else, so the button is not offered for them.
+  const [chatUsers, setChatUsers] = useState<string[]>([]);
+  useEffect(() => {
+    if (!panel.features.has("chat")) return;
+    void supabase
+      .rpc("chat_people", { p_tenant_id: panel.tenantId })
+      .then(({ data }) =>
+        setChatUsers(((data ?? []) as { user_id: string }[]).map((x) => x.user_id)),
+      );
+  }, [panel.tenantId, panel.features]);
   const [contractEnds, setContractEnds] = useState<string>();
   const [exitOpen, setExitOpen] = useState(false);
   /** Sections of a saved card opened for editing; the others are read. */
@@ -1439,8 +1449,8 @@ export function EmployeeCardView({
                   }
                   onOffboard={mayExit && !gone && !dirty ? () => setExitOpen(true) : undefined}
                   onAskMissing={
-                    panel.features.has("chat") &&
                     employee.user_id &&
+                    chatUsers.includes(employee.user_id as string) &&
                     employee.user_id !== panel.userId
                       ? (labels) => void askMissing(employee.user_id as string, labels)
                       : undefined
