@@ -95325,6 +95325,23 @@ function planFromRecord(r) {
     highlights: r.highlights ?? []
   };
 }
+function publicPlan(r) {
+  const p2 = planFromRecord(r);
+  return {
+    name: p2.name,
+    tagline: p2.tagline,
+    badge: p2.badge,
+    isFeatured: p2.isFeatured,
+    monthlyPrice: p2.monthlyPrice,
+    yearlyPrice: p2.yearlyPrice,
+    minSeats: p2.minSeats,
+    storageGb: p2.storageGb,
+    smsPerMonth: p2.smsPerMonth,
+    flowLimit: p2.flowLimit,
+    features: p2.features,
+    highlights: p2.highlights
+  };
+}
 var couponSchema = external_exports.object({
   name: external_exports.string().trim().min(2, "Kupon ad\u0131 en az 2 karakter olmal\u0131").max(60, "En fazla 60 karakter"),
   percent: external_exports.number(whole).int(whole).min(1, "En az %1").max(99, "En fazla %99"),
@@ -103966,6 +103983,12 @@ function createApp(deps) {
   app2.get("/v1/messages/:lang", (c5) => {
     c5.header("cache-control", "public, max-age=3600");
     return c5.json(serverTexts(c5.req.param("lang")));
+  });
+  app2.get("/v1/plans", async (c5) => {
+    if (!deps.plans) return c5.json({ error: "unconfigured" }, 503);
+    const plans = await deps.plans.listPublic();
+    c5.header("cache-control", "public, max-age=60");
+    return c5.json({ plans });
   });
   const refuse = (c5, error63, status) => {
     const origin = c5.req.header("origin");
@@ -125026,6 +125049,11 @@ function createSupabasePlansBackend(url2, publishableKey, secretKey) {
         polarMonthlyProductId: r.polar_monthly_product_id,
         polarYearlyProductId: r.polar_yearly_product_id
       };
+    },
+    async listPublic() {
+      const { data, error: error63 } = await admin.from("plans").select("*").eq("is_active", true).order("sort_order").order("monthly_price");
+      if (error63) throw error63;
+      return data.map(publicPlan);
     },
     async insert(plan) {
       const { data, error: error63 } = await admin.from("plans").insert(planColumns(plan)).select("id").single();
