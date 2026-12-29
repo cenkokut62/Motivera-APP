@@ -10,7 +10,7 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 
 1. **Yazılı savunma:** `my_discipline_cases`, `my_discipline_case`, `submit_defence`, özel depo `discipline`, bildirim `defence_requested` ("Yazılı savunma").
 2. **Çok soruluk anket:** `my_survey_forms`, `answer_survey_form`, bildirim `survey_reminder` ("Çalışan anketi"). Uygulama bugün yalnızca tek soruluk tavsiye anketini gösterir.
-3. **Bildirim metni ve dokununca açılacak ekran:** `defence_requested` (savunma ekranı), `survey_reminder` (anketler), `request_message` (talep ayrıntısı), `policy_reminder` (push `data.policyId`), `performance_reminder` (performans). `policy_review`, `chat_reminder`, `chat_task` yalnızca yetkililere gider: metin yeter, ekran açmayın. Bugün hepsi "Yeni bildirim: Talep" diye görünür.
+3. **Bildirim metni ve dokununca açılacak ekran** (push `data` içinde `case_id`, `survey_id`, `period_id` yoktur: push dokununca ilgili listeyi açın; `request_message` için `runId` vardır. Uygulama içi satırda `data.case_id` / `data.survey_id` kullanılabilir): `defence_requested` (savunma ekranı), `survey_reminder` (anketler), `request_message` (talep ayrıntısı), `policy_reminder` (push `data.policyId`), `performance_reminder` (performans). `policy_review`, `chat_reminder`, `chat_task` yalnızca yetkililere gider: metin yeter, ekran açmayın. Bugün hepsi "Yeni bildirim: Talep" diye görünür.
 4. **Hatırlatma metni:** `approval_reminder` içinde `data.manual: true` ise "süresi doluyor" denmez.
 5. **Ortak görev etiketi:** "İK ortak görevi" sabit metni kaldırılır, `owner_name` kullanılır ("Süreçler: görevlerim").
 
@@ -639,7 +639,7 @@ Akışlar artık talep dışında da başlar (yeni çalışan, durum değişikli
 
 - Bu çalışmalar `my_requests` içinde **dönmez** ve çalışanın kendisine sonuç bildirimi gitmez. `request_flows` onları listelemez (formları yoktur).
 - Onaylayıcıya her zamanki gibi onay düşer; talep alanları boş olabilir. Boş form verisi hata sayılmamalı.
-- Mesaj adımı çalışanın kendisine gönderildiyse bildirimin `run_id` değeri boştur ve `flow_name` yoktur: başlık ve metin gösterilir, bir talebe bağlanmaz. **Mobilde düzeltilecek:** `flow_name` yokken başlığa "(Talep)" eklenmesin.
+- Mesaj adımı çalışanın kendisine gönderildiyse bildirimin `run_id` değeri boştur ve `flow_name` yoktur: başlık ve metin gösterilir, bir talebe bağlanmaz. `flow_name` yokken başlığa "(Talep)" eklenmez.
 - Onay push başlığı "Onayınız bekleniyor" oldu (her onay bir çalışanın talebi değil). Uygulama içi metinlerde de "talep" varsayılmaması önerilir.
 - `request_timeline` içinde `started` olayının `detail.trigger` değeri `form`, `manual`, `hired`, `status` ya da `date` olur. `form` dışındakilerde "Talep gönderildi" yazılmaz: `manual` için "Akışı elle başlatan: {actor_name}", diğerleri için "Akış kendiliğinden başladı".
 
