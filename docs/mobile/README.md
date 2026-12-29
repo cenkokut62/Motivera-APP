@@ -905,3 +905,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **2026-12-27** — Zimmet: `employee_assets` yanıtına `return_condition` eklendi (yukarıda, "Zimmet"); `my_assets` ve `confirm_asset` değişmedi. `overview` yanıtındaki `firm.assets_with_leavers` artık işten ayrılacak (`leaving`) kişileri de sayar. Geriye uyumlu.
 - **2026-12-28** — Performans: yeni dönem alanları, `perf_ack`, `perf_save_plan`, aşama geri alma, yeni bildirim türü `performance_reminder` (yukarıda, "Performans"). Geriye uyumlu.
 - **2026-12-29** — Firma profili: `tenant_profiles.neighborhood`, `reference_items` içinde yeni `tax_office`, `nace` ve `hazard` listeleri, `save_national_id` (yalnızca firma sahibi). Yalnızca web paneli kullanır; mobil etkilenmez. Geriye uyumlu.
+
+## 2026-12-29: herkese açık paket listesi
+
+`GET https://api.motivera.app/v1/plans` (oturumsuz): tanıtım sitesi için yayındaki paketlerin adı, fiyatı (kuruş), sınırları ve modülleri. Yalnızca ekleme; mobil uygulamanın bir değişiklik yapması gerekmez.

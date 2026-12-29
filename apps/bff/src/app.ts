@@ -102,6 +102,14 @@ export function createApp(deps: AppDeps) {
     return c.json(serverTexts(c.req.param("lang")));
   });
 
+  // Prices for the marketing site, which reads them on its server (no CORS needed).
+  app.get("/v1/plans", async (c) => {
+    if (!deps.plans) return c.json({ error: "unconfigured" }, 503);
+    const plans = await deps.plans.listPublic();
+    c.header("cache-control", "public, max-age=60");
+    return c.json({ plans });
+  });
+
   // These answer before the per-path CORS; without the header a browser reads a network error.
   const refuse = (c: Context, error: string, status: 413 | 429) => {
     const origin = c.req.header("origin");

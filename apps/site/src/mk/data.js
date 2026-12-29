@@ -410,55 +410,6 @@ export const MENU = [
   ["İnsan kaynakları", ["personel", "organizasyon", "liste", "egitim", "performans", "disiplin"]],
   ["İletişim ve evrak", ["duyuru", "evrak", "anket", "sohbet", "api"]],
 ];
-export const PLANS = [
-  {
-    name: "Başlangıç",
-    tag: "Talep ve izin düzenini kurmak için",
-    min: 5,
-    m: 110,
-    y: 1122,
-    list: [
-      ["Route", "10 onay akışı"],
-      ["CalendarDays", "İzin yönetimi"],
-      ["Megaphone", "Duyuru ve okundu raporu"],
-      ["FileText", "Personel belgeleri"],
-      ["CloudDownload", "2 GB depolama, ayda 100 SMS"],
-    ],
-  },
-  {
-    name: "Profesyonel",
-    tag: "Para, zimmet ve evrak işleri de içeride",
-    min: 10,
-    m: 190,
-    y: 1938,
-    hot: true,
-    plus: "Başlangıç'taki her şey, artı:",
-    list: [
-      ["Wallet", "Avans ve masraf"],
-      ["Blocks", "Zimmet ve evrak"],
-      ["ChartColumn", "Raporlar"],
-      ["GraduationCap", "Eğitim takibi"],
-      ["Route", "50 onay akışı"],
-      ["CloudDownload", "10 GB depolama, ayda 500 SMS"],
-    ],
-  },
-  {
-    name: "Kurumsal",
-    tag: "Bütün modüller ve sınırsız akış",
-    min: 25,
-    m: 290,
-    y: 2958,
-    plus: "Profesyonel'deki her şey, artı:",
-    list: [
-      ["Activity", "Performans ve çalışan anketi"],
-      ["Gavel", "Disiplin"],
-      ["LockKeyhole", "Özel nitelikli veri"],
-      ["Link2", "Firma API"],
-      ["Route", "Sınırsız onay akışı"],
-      ["CloudDownload", "25 GB depolama, ayda 2000 SMS"],
-    ],
-  },
-];
 export const FAQ = [
   [
     "Denemede hangi özellikler açık?",
@@ -466,7 +417,8 @@ export const FAQ = [
   ],
   [
     "Fiyat nasıl hesaplanır?",
-    "Aktif çalışan sayısı üzerinden. Her paketin en az kişi sayısı vardır; yıllık ödemede %15 indirim uygulanır.",
+    // Home puts the live yearly discount into this answer.
+    "Aktif çalışan sayısı üzerinden. Her paketin en az kişi sayısı vardır.",
   ],
   [
     "Çalışanlar web paneline girer mi?",

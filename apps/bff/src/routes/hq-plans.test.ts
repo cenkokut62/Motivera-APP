@@ -1,3 +1,4 @@
+import { publicPlan, type PlanRecord } from "@motivera/shared";
 import type { FeatureKey } from "@motivera/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
@@ -32,6 +33,7 @@ function setup(overrides: Partial<PlansBackend> = {}, polarOverrides: Partial<Po
   const backend: PlansBackend = {
     canManage: vi.fn(async () => true),
     get: vi.fn(async () => row),
+    listPublic: vi.fn(async () => []),
     insert: vi.fn(async () => ({ id: "p1" })),
     update: vi.fn(async () => ({ ok: true as const })),
     remove: vi.fn(async () => undefined),
@@ -196,3 +198,29 @@ describe("createPolar", () => {
     });
   });
 });
+
+describe("public price list", () => {
+  it("answers without a token and passes only what the backend calls public", async () => {
+    const listPublic = vi.fn(async () => [
+      publicPlan({ ...record, polar_monthly_product_id: "pm" } as PlanRecord),
+    ]);
+    const res = await setup({ listPublic }).app.request("/v1/plans");
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).toContain('"monthlyPrice":8900');
+    expect(text).not.toMatch(/"id"|polar|"pm"/);
+  });
+});
+
+const record = {
+  id: "p1",
+  name: "Profesyonel",
+  description: null,
+  monthly_price: 8900,
+  yearly_price: 89000,
+  min_seats: 5,
+  storage_gb: 50,
+  sms_per_month: 1000,
+  flow_limit: null,
+  is_active: true,
+};

@@ -151,7 +151,8 @@ export const COMPARE = [
       "Demandes et circuits de validation",
       "Solicitudes y flujos de aprobación",
     ),
-    0,
+    ["flows"],
+    "Route",
   ],
   [
     r(
@@ -161,7 +162,8 @@ export const COMPARE = [
       "Gestion des congés",
       "Gestión de vacaciones",
     ),
-    0,
+    ["leave"],
+    "CalendarDays",
   ],
   [
     r(
@@ -171,7 +173,8 @@ export const COMPARE = [
       "Dossiers et documents du personnel",
       "Fichas y documentos del personal",
     ),
-    0,
+    ["hr_documents"],
+    "FileText",
   ],
   [
     r(
@@ -181,7 +184,8 @@ export const COMPARE = [
       "Annonces et célébrations",
       "Anuncios y celebraciones",
     ),
-    0,
+    ["announcements"],
+    "Megaphone",
   ],
   [
     r(
@@ -191,7 +195,8 @@ export const COMPARE = [
       "Avances et notes de frais",
       "Anticipos y gastos",
     ),
-    1,
+    ["advance", "expense"],
+    "Wallet",
   ],
   [
     r(
@@ -201,7 +206,8 @@ export const COMPARE = [
       "Suivi du matériel",
       "Control de equipos",
     ),
-    1,
+    ["assets"],
+    "Blocks",
   ],
   [
     r(
@@ -211,7 +217,8 @@ export const COMPARE = [
       "Bibliothèque de documents",
       "Biblioteca de documentos",
     ),
-    1,
+    ["documents"],
+    "Blocks",
   ],
   [
     r(
@@ -221,7 +228,8 @@ export const COMPARE = [
       "Listes d'arrivée et de départ",
       "Listas de alta y baja",
     ),
-    1,
+    ["hr_checklists"],
+    "CheckCheck",
   ],
   [
     r(
@@ -231,7 +239,8 @@ export const COMPARE = [
       "Salaires et coordonnées bancaires (chiffrés)",
       "Sueldo y datos bancarios (cifrados)",
     ),
-    1,
+    ["hr_payroll"],
+    "LockKeyhole",
   ],
   [
     r(
@@ -241,10 +250,15 @@ export const COMPARE = [
       "Champs personnalisés",
       "Campos propios del personal",
     ),
-    1,
+    ["hr_fields"],
+    "Blocks",
   ],
-  [r("Ekip içi sohbet", "Team chat", "Team-Chat", "Messagerie d'équipe", "Chat de equipo"), 1],
-  [r("Raporlar", "Reports", "Berichte", "Rapports", "Informes"), 1],
+  [
+    r("Ekip içi sohbet", "Team chat", "Team-Chat", "Messagerie d'équipe", "Chat de equipo"),
+    ["chat"],
+    "Megaphone",
+  ],
+  [r("Raporlar", "Reports", "Berichte", "Rapports", "Informes"), ["reports"], "ChartColumn"],
   [
     r(
       "Eğitim ve sertifika",
@@ -253,9 +267,14 @@ export const COMPARE = [
       "Formations et certificats",
       "Formación y certificados",
     ),
-    1,
+    ["training"],
+    "GraduationCap",
   ],
-  [r("Performans", "Performance", "Leistungsbeurteilung", "Évaluation", "Desempeño"), 2],
+  [
+    r("Performans", "Performance", "Leistungsbeurteilung", "Évaluation", "Desempeño"),
+    ["performance"],
+    "Activity",
+  ],
   [
     r(
       "Çalışan anketi",
@@ -264,7 +283,8 @@ export const COMPARE = [
       "Enquête auprès des salariés",
       "Encuesta de empleados",
     ),
-    2,
+    ["survey"],
+    "Activity",
   ],
   [
     r(
@@ -274,7 +294,8 @@ export const COMPARE = [
       "Dossiers disciplinaires",
       "Registros disciplinarios",
     ),
-    2,
+    ["hr_discipline"],
+    "Gavel",
   ],
   [
     r(
@@ -284,9 +305,14 @@ export const COMPARE = [
       "Données sensibles",
       "Datos de categorías especiales",
     ),
-    2,
+    ["hr_special"],
+    "LockKeyhole",
   ],
-  [r("Firma API", "Company API", "Firmen-API", "API entreprise", "API de empresa"), 2],
+  [
+    r("Firma API", "Company API", "Firmen-API", "API entreprise", "API de empresa"),
+    ["api"],
+    "Link2",
+  ],
 ];
 
 export const PRICE_FAQ = [

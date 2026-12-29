@@ -385,3 +385,8 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Vergi dairesi, NACE ve tehlike sınıfı listeleri migration ile bir kez yüklendi (GİB, 2026). Yeni liste yayınlanınca yeni migration gerekir.
 - Tehlike sınıfı listesi de bir kez yüklendi (tebliğ Ek-1, son değişiklik RG 1/4/2026). 07.10.00 listede yok, elle seçilir.
 
+
+## Tanıtım sitesinde HQ fiyatları (2026-12-29)
+
+- Kart ve karşılaştırma tablosu HQ paketlerinden gelir, beş dakikada bir yenilenir. HQ'nda Türkçe yazılan paket sloganı ve öne çıkanlar diğer dillerde gösterilmez; çevirisi gerekirse HQ'ya dil alanı eklenir.
+- Canlıda bakılacak: HQ'da fiyat değişince sitede 5 dakika içinde görünüyor mu.

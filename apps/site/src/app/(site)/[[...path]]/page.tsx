@@ -1,4 +1,6 @@
+import type { PublicPlan } from "@motivera/shared";
 import type { Metadata } from "next";
+import { loadPlans } from "../../../plans";
 import { loadLegal } from "../../../legal/load";
 import Site from "../../../mk/app";
 import { LANGS, ROUTES, parse, path } from "../../../mk/i18n/core";
@@ -58,6 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { lang, id } = await at(params);
+  const plans: PublicPlan[] = await loadPlans();
   return (
     <>
       {id === "home" && (
@@ -69,6 +72,7 @@ export default async function Page({ params }: Props) {
       <Site
         lang={lang}
         id={id}
+        plans={plans}
         legal={id.startsWith("y/") ? loadLegal(id.slice(2), lang) : undefined}
       />
     </>
