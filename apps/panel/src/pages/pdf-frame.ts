@@ -15,6 +15,11 @@ export interface DocStyle {
   page_numbers: boolean;
   confidential: boolean;
   draft_mark: boolean;
+  watermark: boolean;
+  watermark_strength: "light" | "medium" | "strong";
+  important: boolean;
+  important_label: "ÖNEMLİ" | "GİZLİ" | "KİŞİYE ÖZEL"; // i18n-stored
+  important_modules: string[];
 }
 
 export const DEFAULT_STYLE: DocStyle = {
@@ -29,7 +34,13 @@ export const DEFAULT_STYLE: DocStyle = {
   page_numbers: true,
   confidential: false,
   draft_mark: true,
+  watermark: false,
+  watermark_strength: "medium",
+  important: false,
+  important_label: "ÖNEMLİ", // i18n-stored
+  important_modules: ["documents", "policies"],
 };
+const OPACITY = { light: 0.04, medium: 0.06, strong: 0.09 };
 
 export interface Frame {
   style: DocStyle;
@@ -39,6 +50,8 @@ export interface Frame {
   legalName?: string | undefined;
   /** PNG or JPEG data URL. */
   logo?: string | undefined;
+  /** "Important document" label, printed on every page of a marked record. */
+  label?: string | undefined;
 }
 
 export interface FrameInfo {
@@ -180,6 +193,30 @@ export function framePdf(
           },
         }
       : {}),
+    background: (_page, size) => [
+      // The logo behind the text, tilted and faint enough to read through.
+      ...(s.watermark && f.logo
+        ? [
+            {
+              svg: `<svg viewBox="0 0 400 400"><image href="${f.logo}" x="50" y="50" width="300" height="300" opacity="${OPACITY[s.watermark_strength]}" transform="rotate(-30 200 200)"/></svg>`,
+              width: 400,
+              absolutePosition: { x: (size.width - 400) / 2, y: (size.height - 400) / 2 },
+            },
+          ]
+        : []),
+      ...(f.label
+        ? [
+            {
+              text: f.label,
+              bold: true,
+              fontSize: 10,
+              color: "#B42318",
+              alignment: "right" as const,
+              margin: [SIDE, 9, SIDE, 0] as Margin,
+            },
+          ]
+        : []),
+    ],
     // A heading never ends a page alone.
     pageBreakBefore: (node, q) =>
       Boolean(node.headlineLevel) &&

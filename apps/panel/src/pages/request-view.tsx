@@ -123,9 +123,10 @@ export async function recordPdf(
   rows: [string, string][],
   steps: Step[],
   signers: string[],
+  label?: () => Promise<string | undefined>,
 ) {
   try {
-    const frame = await loadFrame(tenantId, firm);
+    const frame = { ...(await loadFrame(tenantId, firm)), label: await label?.() };
     const table = (body: string[][], widths: (string | number)[]) => ({
       table: { widths, body },
       layout: "lightHorizontalLines",

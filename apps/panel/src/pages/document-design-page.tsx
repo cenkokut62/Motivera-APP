@@ -19,6 +19,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { fitLogo, saveLogo } from "./company-page";
 import { pdfBlob, pdfDefinition } from "./document-pdf";
+import type { MarkModule } from "./important";
 import { loadFrame } from "./pdf-firm";
 import { DEFAULT_STYLE, type DocStyle, type Frame, RECORD_LOCALE } from "./pdf-frame";
 
@@ -29,6 +30,16 @@ const ACCENTS = [
   ["#8A3B12", t("Kiremit")],
   ["#1F2430", t("Antrasit")],
 ] as const;
+
+const LABELS = ["ÖNEMLİ", "GİZLİ", "KİŞİYE ÖZEL"] as const; // i18n-stored
+
+const MODULES: [MarkModule, string][] = [
+  ["documents", t("Evrak yayınlama")],
+  ["policies", t("Yönetmelikler")],
+  ["discipline", t("Disiplin yazıları")],
+  ["assets", t("Zimmet tutanakları")],
+  ["advances", t("Avans belgeleri")],
+];
 
 const h = (text: string): JSONContent => ({
   type: "heading",
@@ -172,7 +183,11 @@ export function DocumentDesignPage() {
       void pdfBlob(
         pdfDefinition(
           { type: "doc", content: SAMPLES[sample].doc },
-          { ...info, firm: frame.firm, frame: { ...frame, style } },
+          {
+            ...info,
+            firm: frame.firm,
+            frame: { ...frame, style, label: style.important ? style.important_label : undefined },
+          },
         ),
       ).then(
         (blob) => live && setUrl(URL.createObjectURL(blob)),
@@ -220,7 +235,14 @@ export function DocumentDesignPage() {
 
   const toggle = (
     key:
-      "show_logo" | "show_details" | "signatures" | "page_numbers" | "confidential" | "draft_mark",
+      | "show_logo"
+      | "show_details"
+      | "signatures"
+      | "page_numbers"
+      | "confidential"
+      | "draft_mark"
+      | "watermark"
+      | "important",
     label: string,
   ) => (
     <label className="flex items-center justify-between gap-3 text-sm">
@@ -375,6 +397,58 @@ export function DocumentDesignPage() {
             {toggle("page_numbers", t("Sayfa numarası"))}
             {toggle("confidential", t("Gizlilik notu"))}
             {toggle("draft_mark", t("Taslaklarda filigran"))}
+          </Group>
+          <Group title={t("Filigran")}>
+            {toggle("watermark", t("Logo filigranı"))}
+            {style.watermark &&
+              (frame && !frame.logo ? (
+                <p className="text-xs text-foreground-muted">
+                  {t("Filigran için önce bir logo yükleyin.")}
+                </p>
+              ) : (
+                <Choice
+                  label={t("Belirginlik")}
+                  value={style.watermark_strength}
+                  disabled={!canEdit}
+                  options={[
+                    ["light", t("Hafif")],
+                    ["medium", t("Orta belirgin")],
+                    ["strong", t("Belirgin")],
+                  ]}
+                  onChange={(watermark_strength) => change({ watermark_strength })}
+                />
+              ))}
+          </Group>
+          <Group title={t("Önemli evrak")}>
+            {toggle("important", t("Evraklar önemli olarak işaretlenebilsin"))}
+            {style.important && (
+              <>
+                <Choice
+                  label={t("Etiket")}
+                  value={style.important_label}
+                  disabled={!canEdit}
+                  options={LABELS.map((l) => [l, l])}
+                  onChange={(important_label) => change({ important_label })}
+                />
+                <p className="text-sm font-medium">{t("İşaretlenebilen modüller")}</p>
+                {MODULES.map(([key, name]) => (
+                  <label key={key} className="flex items-center justify-between gap-3 text-sm">
+                    {name}
+                    <Switch
+                      checked={style.important_modules.includes(key)}
+                      disabled={!canEdit}
+                      onCheckedChange={(on) =>
+                        change({
+                          important_modules: on
+                            ? [...style.important_modules, key]
+                            : style.important_modules.filter((m) => m !== key),
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </>
+            )}
           </Group>
         </div>
         <div

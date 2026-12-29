@@ -671,6 +671,7 @@ function PolicyPanel({
           <TabsContent value="text" className="py-5">
             <PolicyText
               key={shown.id}
+              policyId={data.sample ? undefined : policy.id}
               name={policy.name}
               version={shown}
               body={shown.status === "draft" ? text.body : shown.body}
@@ -1158,6 +1159,7 @@ const says = (text: string, value: string) =>
   new RegExp(`(?<![\\d.,])${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(text);
 
 function PolicyText({
+  policyId,
   name,
   version,
   body,
@@ -1168,6 +1170,7 @@ function PolicyText({
   roles,
   editable,
 }: {
+  policyId: string | undefined;
   name: string;
   version: PolicyVersion;
   body: string;
@@ -1200,10 +1203,19 @@ function PolicyText({
     sentence: <RuleSentence rule={p} value={p.value} roles={roleNames} />,
   }));
   const draft = version.status === "draft";
-  const printed = <PolicyDocument name={name} body={body} rules={rules} draft={draft} />;
+  const printed = (
+    <PolicyDocument policyId={policyId} name={name} body={body} rules={rules} draft={draft} />
+  );
   const inDocument = body !== "" && (!editable || asDocument);
   const aside = (
-    <TextAside name={name} body={body} rules={rules} draft={draft} printed={inDocument} />
+    <TextAside
+      policyId={policyId}
+      name={name}
+      body={body}
+      rules={rules}
+      draft={draft}
+      printed={inDocument}
+    />
   );
   const columns = cn("grid items-start gap-6", !inDocument && "lg:grid-cols-[minmax(0,1fr)_17rem]");
 

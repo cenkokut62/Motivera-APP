@@ -33,6 +33,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { ImportantSwitch, importantLabel } from "./important";
 import {
   DISCIPLINE_KINDS,
   type DisciplineCase,
@@ -379,7 +380,10 @@ function Detail({
         import("./pdf-firm"),
         import("./discipline-pdf"),
       ]);
-      const frame = await loadFrame(panel.tenantId, panel.tenantName);
+      const frame = {
+        ...(await loadFrame(panel.tenantId, panel.tenantName)),
+        label: await importantLabel(panel.tenantId, "discipline", [item.id]),
+      };
       const data = { person: item.name, no: caseNo(item), incidentOn: item.incident_on };
       const definition =
         paper === "decision"
@@ -571,6 +575,9 @@ function Detail({
         )}
       </section>
 
+      {/* Set before the papers are printed: the defence request is stored as it was. */}
+      <ImportantSwitch module="discipline" recordId={item.id} disabled={!canEdit} />
+
       {(item.status === "decided" || item.status === "served") && (
         <section className="flex flex-col gap-3 border-t border-border pt-5">
           <h3 className="font-semibold">{t("Belgeler")}</h3>
@@ -745,7 +752,10 @@ function StepForm({
         ]);
         const notice = await pdf.pdfBlob(
           pdf.noticeDefinition(
-            await loadFrame(panel.tenantId, panel.tenantName),
+            {
+              ...(await loadFrame(panel.tenantId, panel.tenantName)),
+              label: await importantLabel(panel.tenantId, "discipline", [item.id]),
+            },
             { person: item.name, no: caseNo(item), incidentOn: item.incident_on },
             (data as Texts).incident ?? "",
             day,

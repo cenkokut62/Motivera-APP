@@ -1,30 +1,15 @@
 import { dateLocale, t } from "@motivera/ui/i18n";
-import {
-  Alert,
-  Avatar,
-  Badge,
-  Block,
-  EmptyState,
-  Figure,
-  Figures,
-  IconTile,
-  Row,
-  Rows,
-  cn,
-  figureLinkClass,
-  Button,
-} from "@motivera/ui";
-import { CalendarClock, CalendarDays, ClipboardList, LogOut, UsersRound } from "@motivera/ui/icons";
-import { MessageCircle } from "lucide-react";
+import { Alert, Avatar, Badge, Block, IconTile, Row, Rows, Button, PhoneText } from "@motivera/ui";
+import { CalendarClock, CalendarDays, ClipboardList, LogOut } from "@motivera/ui/icons";
+import { MessageCircle, Pencil } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router";
-import { MODULE_ICONS } from "../lib/module-icons";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import type { Run } from "./checklists-parts";
 import { type CardDate, cardDates, upcoming } from "./employee-dates";
 import { kindLabel } from "./documents";
-import { type Ctx, type Key, fullName, positionOf } from "./employee-form";
+import { type Ctx, type Key, WORK_MODE, fullName, positionOf } from "./employee-form";
 import { fmtDays } from "./leave";
 
 /** What the overview reads beside the card; null: the viewer may not see it. */
@@ -141,6 +126,7 @@ export function EmployeeOverview({
   ctx,
   show,
   canEdit,
+  visible,
   onOpen,
   initial,
   access,
@@ -156,6 +142,8 @@ export function EmployeeOverview({
   show: OverviewShows;
   /** The viewer may fill this field in. */
   canEdit: (k: Key) => boolean;
+  /** The viewer may see this field: an unseen one is never called missing. */
+  visible: (k: Key) => boolean;
   onOpen: (tab: string, edit?: Key) => void;
   /** Dev preview: sample data instead of a load. */
   initial?: OverviewData;
@@ -230,7 +218,6 @@ export function EmployeeOverview({
   const openAssets = more?.assets?.filter((a) => !a.returned_at);
   const openRuns = more?.runs?.filter((r) => r.status === "open");
   const tasks = openRuns?.reduce((n, r) => n + r.total - r.done, 0) ?? 0;
-  const late = openRuns?.reduce((n, r) => n + r.overdue, 0) ?? 0;
   const waiting = openAssets?.filter((a) => !a.confirmed_at).length ?? 0;
 
   // What waits on someone for this person; dates have their own list below.
@@ -260,261 +247,238 @@ export function EmployeeOverview({
     .filter((p) => p !== undefined)
     .filter((p) => p.status !== "left");
 
-  const tabLink = (tab: string, label: string) => (
-    <button
-      type="button"
-      onClick={() => onOpen(tab)}
-      className={`${figureLinkClass} rounded-sm text-left focus-visible:outline-none focus-visible:after:rounded-shell focus-visible:after:ring-2 focus-visible:after:ring-ring`}
-    >
-      {label}
-    </button>
+  const column = (title: string, edit: (() => void) | undefined, children: ReactNode) => (
+    <section className="flex min-w-0 flex-col gap-4 border-border max-md:border-t max-md:pt-4 md:border-l md:pl-5 md:first:border-l-0 md:first:pl-0">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-heading text-lg font-semibold">{title}</h2>
+        {edit && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={t("{title}: düzenle", { title })}
+            onClick={edit}
+          >
+            <Pencil />
+            {t("Düzenle")}
+          </Button>
+        )}
+      </div>
+      <dl className="flex flex-col gap-3.5">{children}</dl>
+    </section>
   );
-
-  const hasFigures = Boolean(advances || more?.leave || openAssets || openRuns);
-  const hasMain = !left || missing.length > 0 || pending.length > 0;
+  const editor = (tab: string, keys: Key[]) => {
+    const k = keys.find(canEdit);
+    return k ? () => onOpen(tab, k) : undefined;
+  };
+  const workMode = WORK_MODE[form.work_mode as keyof typeof WORK_MODE];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       {more?.failed && (
         <Alert tone="info">{t("Bilgilerin bir kısmı alınamadı. Sayfayı yenileyin.")}</Alert>
       )}
-      {hasFigures && (
-        <Figures>
-          {advances && (
-            <Figure
-              icon={MODULE_ICONS.avanslar}
-              label={t("Açık avans")}
-              value={advances.open}
-              note={t("Bu yıl {count} avans", { count: advances.year })}
-            />
+      {missing.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-primary/10 px-4 py-3 text-sm">
+          <p className="font-semibold">{t("{count} eksik bilgi", { count: missing.length })}</p>
+          <ul className="flex min-w-0 flex-1 basis-60 flex-wrap gap-x-3 gap-y-1">
+            {missing.map(([k, tab, label]) => (
+              <li key={k}>
+                <button
+                  type="button"
+                  aria-label={t("{label} ekle", { label })}
+                  onClick={() => onOpen(tab, k)}
+                  className="rounded-sm underline decoration-border-strong underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {onAskMissing && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onAskMissing(missing.map(([, , label]) => label))}
+            >
+              <MessageCircle />
+              {t("Kişiden mesajla iste")}
+            </Button>
           )}
-          {more?.leave && (
-            <Figure
-              icon={CalendarDays}
-              label={tabLink("izin", t("Kalan izin"))}
-              value={t("{days} gün", {
-                days: fmtDays(more.leave.balance),
-                count: more.leave.balance,
-              })}
-              note={t("{days} gün kullanıldı", {
-                days: fmtDays(more.leave.used),
-                count: more.leave.used,
-              })}
-            />
-          )}
-          {openAssets && (
-            <Figure
-              icon={MODULE_ICONS.zimmet}
-              label={tabLink("zimmet", t("Zimmet"))}
-              value={openAssets.length}
-              note={
-                waiting
-                  ? t("{count} teslim onayı bekliyor", { count: waiting })
-                  : openAssets.length
-                    ? t("Hepsi teslim alındı")
-                    : t("Üzerinde eşya yok")
-              }
-            />
-          )}
-          {openRuns && (
-            <Figure
-              icon={MODULE_ICONS.surecler}
-              tone={late ? "warning" : "accent"}
-              label={tabLink("surecler", t("Açık görev"))}
-              value={tasks}
-              note={
-                late
-                  ? t("{count} görev gecikti", { count: late })
-                  : tasks
-                    ? t("Zamanında ilerliyor")
-                    : t("Açık görev yok")
-              }
-            />
-          )}
-        </Figures>
+          <Button type="button" size="sm" onClick={() => onOpen(missing[0]![1], missing[0]![0])}>
+            <ClipboardList />
+            {t("Sırayla tamamla")}
+          </Button>
+        </div>
       )}
-      <div className={cn("grid items-start gap-4", hasMain && "xl:grid-cols-[3fr_2fr]")}>
-        {hasMain && (
-          <div className="flex min-w-0 flex-col gap-6">
-            {pending.length > 0 && (
-              <Block title={t("Bekleyen işler")} icon={ClipboardList}>
-                <Rows>
-                  {pending.map((x) => (
-                    <Row
-                      key={x.tab}
-                      title={
-                        <button
-                          type="button"
-                          onClick={() => onOpen(x.tab)}
-                          className="rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {x.title}
-                        </button>
-                      }
-                    />
-                  ))}
-                </Rows>
-              </Block>
-            )}
-            {!left && (
-              <Block
-                title={t("Yaklaşan tarihler")}
-                icon={CalendarClock}
-                note={t("Önümüzdeki 90 gün ve süresi geçenler")}
-              >
-                {dates.length ? (
-                  <Rows>
-                    {dates.map((d) => (
-                      <Row
-                        key={`${d.label}${d.on}`}
-                        lead={
-                          <IconTile
-                            icon={CalendarDays}
-                            tone={
-                              d.days < 0
-                                ? "danger"
-                                : d.renews && d.days <= 30
-                                  ? "warning"
-                                  : "neutral"
-                            }
-                          />
-                        }
-                        title={
-                          <button
-                            type="button"
-                            onClick={() => onOpen(d.tab)}
-                            className="rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            {d.label}
-                          </button>
-                        }
-                        detail={dateFmt.format(new Date(`${d.on}T00:00:00`))}
-                      >
-                        {/* Above the title's stretched hit area. */}
-                        {d.kind === "contract" && onContract && (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            className="relative z-10"
-                            onClick={() => onContract(d.on)}
-                          >
-                            {t("Uzat")}
-                          </Button>
-                        )}
-                        {d.kind && onOffboard && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="relative z-10"
-                            onClick={onOffboard}
-                          >
-                            <LogOut />
-                            {t("İşten ayır")}
-                          </Button>
-                        )}
-                        <Badge
-                          tone={
-                            d.days < 0 ? "danger" : d.renews && d.days <= 30 ? "warning" : undefined
-                          }
-                        >
-                          {when(d.days)}
-                        </Badge>
-                      </Row>
-                    ))}
-                  </Rows>
-                ) : !more ? (
-                  <p className="p-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
-                ) : more.failed ? (
-                  <p className="p-3 text-sm text-foreground-muted">
-                    {t("Kartta yaklaşan tarih yok; belge ve sertifika tarihleri alınamadı.")}
-                  </p>
-                ) : (
-                  <EmptyState
-                    illustration="day"
-                    title={t("Yaklaşan tarih yok")}
-                    description={t(
-                      "Sözleşme, ehliyet, belge ve sertifika bitişleri burada görünür.",
-                    )}
-                  />
+      <div className="grid items-start gap-5 md:grid-cols-3">
+        {column(
+          t("İletişim"),
+          editor("iletisim", ["work_email", "extension", "mobile_phone"]),
+          <>
+            {visible("mobile_phone") && (
+              <Fact label={t("Cep telefonu")}>
+                {form.mobile_phone && (
+                  <a href={`tel:${form.mobile_phone}`} className="hover:underline">
+                    <PhoneText value={form.mobile_phone} />
+                  </a>
                 )}
-              </Block>
+              </Fact>
             )}
-            {missing.length > 0 && (
-              <Block
-                title={t("Eksik bilgiler")}
-                icon={ClipboardList}
-                note={t("{total} temel bilgiden {count} tanesi dolu", {
-                  total: wanted.length,
-                  count: wanted.length - missing.length,
+            <Fact label={t("İş e-postası")}>
+              {form.work_email && (
+                <a href={`mailto:${form.work_email}`} className="break-all hover:underline">
+                  {form.work_email}
+                </a>
+              )}
+            </Fact>
+            <Fact label={t("Dahili")}>{form.extension}</Fact>
+          </>,
+        )}
+        {column(
+          t("İş"),
+          editor("organizasyon", ["position_id", "manager_employee_id", "location_id"]),
+          <>
+            <Fact label={t("Pozisyon")}>{position?.name}</Fact>
+            <Fact label={t("Departman")}>
+              {[department?.name, team?.name].filter(Boolean).join(", ")}
+            </Fact>
+            <Fact label={t("Lokasyon")}>{location?.name}</Fact>
+            <Fact label={t("Yönetici")}>
+              {manager ? (
+                <People panel={panel} people={[manager]} />
+              ) : data.manager?.source === "ambiguous" ? (
+                t("Belirsiz")
+              ) : null}
+            </Fact>
+            {deputy && (
+              <Fact label={t("Vekil")}>
+                <People panel={panel} people={[deputy]} />
+              </Fact>
+            )}
+            {workMode && <Fact label={t("Çalışma şekli")}>{workMode}</Fact>}
+            {reports.length > 0 && (
+              <Fact label={t("Ona bağlı {count} kişi", { count: reports.length })}>
+                <People panel={panel} people={reports} />
+              </Fact>
+            )}
+          </>,
+        )}
+        {more?.leave &&
+          column(
+            t("İzin"),
+            undefined,
+            <>
+              <Fact label={t("Kalan izin")}>
+                {t("{days} gün", {
+                  days: fmtDays(more.leave.balance),
+                  count: more.leave.balance,
                 })}
+              </Fact>
+              <Fact label={t("Kullanılan")}>
+                {t("{days} gün", { days: fmtDays(more.leave.used), count: more.leave.used })}
+              </Fact>
+              <Fact label={t("Sonraki hak ediş")}>
+                {more.leave.next_accrual_on &&
+                  dateFmt.format(new Date(`${more.leave.next_accrual_on}T00:00:00`))}
+              </Fact>
+            </>,
+          )}
+      </div>
+      {pending.length > 0 && (
+        <Block title={t("Bekleyen işler")} icon={ClipboardList}>
+          <Rows>
+            {pending.map((x) => (
+              <Row
+                key={x.tab}
+                title={
+                  <button
+                    type="button"
+                    onClick={() => onOpen(x.tab)}
+                    className="rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {x.title}
+                  </button>
+                }
+              />
+            ))}
+          </Rows>
+        </Block>
+      )}
+      {dates.length > 0 && (
+        <Block
+          title={t("Yaklaşan tarihler")}
+          icon={CalendarClock}
+          note={t("Önümüzdeki 90 gün ve süresi geçenler")}
+        >
+          <Rows>
+            {dates.map((d) => (
+              <Row
+                key={`${d.label}${d.on}`}
+                lead={
+                  <IconTile
+                    icon={CalendarDays}
+                    tone={d.days < 0 ? "danger" : d.renews && d.days <= 30 ? "warning" : "neutral"}
+                  />
+                }
+                title={
+                  <button
+                    type="button"
+                    onClick={() => onOpen(d.tab)}
+                    className="rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {d.label}
+                  </button>
+                }
+                detail={dateFmt.format(new Date(`${d.on}T00:00:00`))}
               >
-                <ul className="flex flex-wrap gap-2 p-3">
-                  {missing.map(([k, tab, label]) => (
-                    <li key={k}>
-                      <button
-                        type="button"
-                        onClick={() => onOpen(tab, k)}
-                        className="h-9 rounded-control border border-dashed border-border-strong bg-background px-3 text-sm transition-colors duration-(--duration-micro) hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        {t("{label} ekle", { label })}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                {onAskMissing && (
+                {/* Above the title's stretched hit area. */}
+                {d.kind === "contract" && onContract && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="relative z-10"
+                    onClick={() => onContract(d.on)}
+                  >
+                    {t("Uzat")}
+                  </Button>
+                )}
+                {d.kind && onOffboard && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="mx-3 mb-3 self-start"
-                    onClick={() => onAskMissing(missing.map(([, , label]) => label))}
+                    className="relative z-10"
+                    onClick={onOffboard}
                   >
-                    <MessageCircle />
-                    {t("Kişiden mesajla iste")}
+                    <LogOut />
+                    {t("İşten ayır")}
                   </Button>
                 )}
-              </Block>
-            )}
-          </div>
-        )}
-        <div className="flex min-w-0 flex-col gap-4">
-          <Block title={t("Görevi ve ekibi")} icon={UsersRound} bodyClassName="p-4 sm:p-5">
-            <dl className="flex flex-col gap-3.5 text-sm">
-              <Line label={t("Pozisyon")}>{position?.name}</Line>
-              <Line label={t("Departman")}>
-                {[department?.name, team?.name].filter(Boolean).join(", ")}
-              </Line>
-              <Line label={t("Lokasyon")}>{location?.name}</Line>
-              <Line label={t("Yönetici")}>
-                {manager ? (
-                  <People panel={panel} people={[manager]} />
-                ) : data.manager?.source === "ambiguous" ? (
-                  t("Belirsiz")
-                ) : null}
-              </Line>
-              <Line label={t("Vekil")}>{deputy && <People panel={panel} people={[deputy]} />}</Line>
-              {reports.length > 0 && (
-                <Line label={t("Ona bağlı {count} kişi", { count: reports.length })}>
-                  <People panel={panel} people={reports} />
-                </Line>
-              )}
-            </dl>
-          </Block>
-          {access}
-        </div>
-      </div>
+                <Badge
+                  tone={d.days < 0 ? "danger" : d.renews && d.days <= 30 ? "warning" : undefined}
+                >
+                  {when(d.days)}
+                </Badge>
+              </Row>
+            ))}
+          </Rows>
+        </Block>
+      )}
+      {access}
     </div>
   );
 }
 
-function Line({ label, children }: { label: string; children: ReactNode }) {
+/** One labelled value; an empty one says so. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[8rem_minmax(0,1fr)]">
-      <dt className="text-foreground-muted">{label}</dt>
-      <dd className="min-w-0 font-medium">
-        {children || <span className="font-normal text-foreground-muted">{t("Belirtilmedi")}</span>}
+    <div className="min-w-0">
+      <dt className="text-xs text-foreground-muted">{label}</dt>
+      <dd className="font-medium">
+        {children || <span className="font-semibold text-warning">{t("Eksik")}</span>}
       </dd>
     </div>
   );

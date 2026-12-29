@@ -3600,7 +3600,7 @@ test("the personnel card shows what waits and offers what is done most", async (
   await page.waitForTimeout(500);
   await page.screenshot({ path: "test-results/card-phone.png" });
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.getByRole("button", { name: "İzin", exact: true }).click();
+  await page.getByRole("button", { name: "İzin gir" }).click();
   await expect(page).toHaveURL(/sekme=izin|#izin|izin/);
 });
 
@@ -3695,7 +3695,14 @@ test("the card gathers what other modules hold on the person", async ({ page }) 
 test("the personnel card prints an ID card", async ({ page }) => {
   const id = "00000000-0000-4000-a000-0000000000e5";
   await mockBackend(page, {
-    rpc: { my_permissions: ["panel.access", "employees.view", "employees.edit"] },
+    rpc: {
+      my_permissions: [
+        "panel.access",
+        "employees.view",
+        "employees.edit",
+        "employees.personal.view",
+      ],
+    },
     tables: {
       employees: [
         {
@@ -3709,6 +3716,7 @@ test("the personnel card prints an ID card", async ({ page }) => {
           title: "Satış Uzmanı",
         },
       ],
+      employee_personal: [{ employee_id: id, mobile_phone: "+905324812064" }],
     },
   });
   await signIn(page);
@@ -3718,6 +3726,7 @@ test("the personnel card prints an ID card", async ({ page }) => {
   await expect(dialog.getByText("Sicil no")).toBeVisible();
   await expect(dialog.getByText("31", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("img", { name: "Rehbere ekleme QR kodu" })).toBeVisible();
+  await expect(dialog.getByText("+905324812064")).toBeVisible();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/id-card.png" });
   const download = page.waitForEvent("download");

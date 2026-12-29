@@ -20,6 +20,7 @@ import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } fr
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { framed, pdfBlob, renderedContent } from "./document-pdf";
+import { ImportantSwitch, importantLabel } from "./important";
 import { loadFrame } from "./pdf-firm";
 import { RECORD_LOCALE } from "./pdf-frame";
 import { PdfPane } from "./pdf-pane";
@@ -166,8 +167,12 @@ async function policyPdf(
   name: string,
   text: Element,
   draft: boolean,
+  policyId: string | undefined,
 ): Promise<Blob> {
-  const frame = await loadFrame(panel.tenantId, panel.tenantName);
+  const frame = {
+    ...(await loadFrame(panel.tenantId, panel.tenantName)),
+    label: policyId ? await importantLabel(panel.tenantId, "policies", [policyId]) : undefined,
+  };
   const info = {
     title: name,
     // The file keeps the date it was printed on, in the language of the record.
@@ -181,11 +186,13 @@ async function policyPdf(
 
 /** The policy as the firm's document: what it looks like printed, readable as text on a phone. */
 export function PolicyDocument({
+  policyId,
   name,
   body,
   rules,
   draft,
 }: {
+  policyId?: string | undefined;
   name: string;
   body: string;
   rules: PrintedRule[];
@@ -209,7 +216,7 @@ export function PolicyDocument({
       <PdfPane
         id={JSON.stringify([name, draft, body, rules.map((r) => [r.code, r.value])])}
         name={`${name.replace(/[\\/:*?"<>|]+/g, " ")}.pdf`}
-        load={() => policyPdf(panel, name, full.current!.firstElementChild!, draft)}
+        load={() => policyPdf(panel, name, full.current!.firstElementChild!, draft, policyId)}
         fallback={<div data-policy-text>{text}</div>}
       />
     </div>
@@ -218,12 +225,14 @@ export function PolicyDocument({
 
 /** Beside the text: its headings, the rule values to write around, and how long it takes to read. */
 export function TextAside({
+  policyId,
   name,
   body,
   rules,
   draft,
   printed,
 }: {
+  policyId?: string | undefined;
   name: string;
   body: string;
   rules: PrintedRule[];
@@ -250,7 +259,7 @@ export function TextAside({
   async function print(text: Element) {
     setPrinting(true);
     try {
-      const blob = await policyPdf(panel, name, text, draft);
+      const blob = await policyPdf(panel, name, text, draft, policyId);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `${name.replace(/[\\/:*?"<>|]+/g, " ")}.pdf`;
@@ -271,6 +280,13 @@ export function TextAside({
           : "flex flex-col gap-6 lg:border-l lg:border-border lg:pl-5"
       }
     >
+      {policyId && (
+        <ImportantSwitch
+          module="policies"
+          recordId={policyId}
+          disabled={!panel.permissions.has("policies.manage")}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" onClick={() => setPhone(true)}>
           <Smartphone />

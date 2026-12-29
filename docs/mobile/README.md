@@ -21,6 +21,11 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 8. **Evrak sürüm notu:** `my_documents.note`; `version` > 1 ise "Bu sürümde değişen: …".
 9. **Performans:** `perf_ack` ("okudum"), `perf_view` yeni alanları `exempt`, `manager_name`, `acknowledged_on`, `plan`, `history`; puan yoksa 0 gösterilmez ("Performans").
 
+**Yeni (2026-12-30; sunucu PR'ları birleşip migration'lar uygulanmadan canlıda değildir)**
+
+10. **Kimlik kartım:** `my_id_card`, dikey iki yüzlü kart ve QR ("Dijital kimlik kartı").
+11. **Önemli evrak etiketi:** `my_document_marks`; evrak ve yönetmelik listesi ile detayında etiket ("Önemli evrak etiketi").
+
 **İsteğe bağlı**
 
 - Vekile devir (`my_delegation`, `set_delegation`), gönderim öncesi şart kontrolü (`check_request`), sunucu taslağı (`request_drafts` tablosu; uygulama taslağı yalnızca cihazda tutuyor), sekme rozetleri (`my_waiting`).
@@ -259,6 +264,8 @@ Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kar
 - QR içeriği panelle aynı vCard 3.0'dır, satırlar `\r\n` ile birleşir, değeri boş satır yazılmaz, `\ ; ,` ters bölüyle kaçırılır:
   `BEGIN:VCARD`, `VERSION:3.0`, `N:soyad;ad;;;`, `FN:ad soyad`, `ORG:firm_name`, `TITLE:title`, `EMAIL;TYPE=WORK:work_email`, `TEL;TYPE=CELL:mobile_phone`, `TEL;TYPE=WORK:firm_phone`, `NOTE:Dahili {extension}`, `END:VCARD`. Hata düzeltme seviyesi `M`.
 - QR dışında veri taşımaz ve doğrulama bağlantısı yoktur. Kart verisini cihazda kalıcı saklamayın.
+- **Görünüm (panelle aynı, dikey 54:86, iki yüz; kâğıt beyazı, iki temada da aynı).** Ön yüz: üstte `accent` rengi bant (yüksekliğin yaklaşık üçte biri), beyaz kutuda logo (yoksa firma adı), bandın alt kenarına binen köşeli yuvarlak fotoğraf (yoksa baş harfler), ad soyad, unvan, departman; en altta "Sicil no" ve "İşe giriş" (GG.AA.YYYY) yan yana. Arka yüz: ince `accent` çizgi, "Okutun, rehbere eklensin", QR, "Cep", "E-posta", "Santral" (`firm_phone` ve varsa `(extension)`) satırları (boş olan yazılmaz), en altta "Bu kart {firm_name} tarafından verilmiştir. Bulan kişinin firmaya ulaştırması rica olunur."
+- Yüz değiştirme "Arkasını çevir" düğmesiyle; Reduce Motion açıkken döndürme animasyonu yok.
 
 ## Hesap silme (2026-12-23)
 
@@ -668,8 +675,17 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **Veritabanı ve giriş hata metinleri** (`rpc` ve tablo hatalarının `message` alanı; BFF giriş ve şifre uçlarının `fields.*` ve `message` metinleri) Türkçe gelmeye devam eder; istemci çevirir. Liste: `GET https://api.motivera.app/v1/messages/{en|de|fr|es}` → `{ "<Türkçe metin>": "<çeviri>" }` (herkese açık, 1 saat önbelleklenebilir; `tr` ve bilinmeyen dil boş nesne döner). Anahtardaki her `%` sunucunun doldurduğu bir değerdir; çeviride aynı değerler sırayla `{1}`, `{2}` olarak geçer. Önce tam eşleşmeye, sonra en uzun sabit metinli kalıba bakın; yakalanan değeri de aynı listeden geçirin ("Satır 3: …"). Eşleşmeyen metni olduğu gibi gösterin. Metni karşılaştırmak için Türkçe özgün metni kullanın.
 - Sistem e-postaları kişinin `user_profiles.locale` diliyle gider (Motivera ekibine ve HQ'nun firmaya yazdıkları Türkçe kalır). SMS'ler ve e-postadaki onay sayfası da bu dille gider; yeni eklenen (henüz dil seçmemiş) personele Türkçe gider.
 
+## Önemli evrak etiketi (2026-12-30)
+
+Firma belge tasarımında "Önemli evrak"ı açtıysa yetkili, tek tek evrak ve yönetmelikleri işaretleyebilir. Mobilde bunlar listede ve detayda etiketle gösterilir.
+
+- `rpc('my_document_marks', { p_tenant_id })`: `module` (`documents` | `policies`), `record_id`, `label` (`ÖNEMLİ` | `GİZLİ` | `KİŞİYE ÖZEL`; olduğu gibi gösterin). `documents` için `record_id` = `my_documents.id`, `policies` için = `my_policies.policy_id`. İşaret yoksa ya da özellik kapalıysa satır gelmez.
+- Etiket yalnızca görseldir: erişim ve onay kuralları değişmez. `my_documents` ve `my_policies` cevapları aynıdır; çağrı hata verirse listeler etiketsiz gösterilir.
+- Logo filigranı ve basılan etiket panelde üretilen PDF'in içindedir; mobilde ek iş yoktur.
+
 ## Değişiklik günlüğü
 
+- **2026-12-30** — Önemli evrak: `rpc('my_document_marks')`. Yalnızca ekleme.
 - **2026-12-30** — `my_id_card(p_tenant_id)` eklendi: çalışan kendi dijital kimlik kartını okur ("Dijital kimlik kartı").
 - **2026-12-30** — Doküman güncellendi: mobil ekip listesi `8fcc636` koduna göre yenilendi, push grubu tablosuna eksik türler eklendi. API değişmedi. Aynı günkü panel işleri (kimlik kartı, Kayıtlar sekmesi, İSG süreleri, kart kısayolları) mobil sözleşmeyi değiştirmez.
 - **2026-12-28** — Havale ile ödeme bildirimi (yalnızca web ve HQ). Mobil API değişmez. Tek etki: bildirim incelenirken dönem sonu kilidi en fazla 3 iş günü gecikebilir; firma durumu alanı aynı kalır.
