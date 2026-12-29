@@ -34,6 +34,8 @@ import {
   Hash,
   Map as MapIcon,
   UserCheck,
+  Check,
+  X,
 } from "lucide-react";
 import {
   Activity,
@@ -118,7 +120,7 @@ import { SpecialSection } from "./special-section";
 import { serverText, isValidNationalId } from "@motivera/shared";
 import { useList } from "../lib/lists";
 import { FieldValues, ReviewStep, type StepInfo, StepList } from "./employee-steps";
-import { EmployeeOverview } from "./employee-overview";
+import { WANTED, EmployeeOverview } from "./employee-overview";
 import { CardHeader } from "./employee-header";
 import { OffboardDialog, RestoreDialog } from "./offboard";
 import { RecordsSection, recordParts } from "./records-section";
@@ -127,7 +129,7 @@ import { useChat } from "../lib/chat";
 import { draftOf, setDraft } from "./chat-drafts";
 import { ContractDialog } from "./contract-dialog";
 import { milestones } from "./employee-dates";
-import { CardNav } from "./employee-nav";
+import { type Findable, CardNav } from "./employee-nav";
 import { ProbationDialog } from "./probation-dialog";
 
 const TAB_ICON: Record<string, AnimatedIcon> = {
@@ -908,6 +910,11 @@ export function EmployeeCardView({
         icon: <Icon />,
         error: groupError(g),
         changed: groupDirty(g),
+        missing:
+          isNew || left
+            ? 0
+            : WANTED.filter(([k, tab]) => tab === g.id && editable(k) && visible(k) && !saved[k])
+                .length,
       };
     }),
     showPayroll && { id: PAYROLL_TAB, label: t("Ücret"), icon: <Landmark /> },
@@ -920,6 +927,33 @@ export function EmployeeCardView({
     showChecklists && { id: CHECKLIST_TAB, label: t("Süreçler"), icon: <SquareKanban /> },
     showRecords && { id: RECORDS_TAB, label: t("Kayıtlar"), icon: <Layers /> },
   ].filter((x) => !!x);
+  // Every field the viewer sees, by its label, and the parts people look for by another name.
+  const findable: Findable[] = [
+    ...groups.flatMap((g) =>
+      g.sections.flatMap((s) =>
+        s.fields.map((x) => ({
+          label: x.label,
+          tab: g.id,
+          open: () => (editable(x.key) ? editField(g.id, x.key) : openTab(g.id)),
+        })),
+      ),
+    ),
+    ...(
+      [
+        [PAYROLL_TAB, "IBAN"],
+        [PAYROLL_TAB, t("Maaş")],
+        [PAYROLL_TAB, t("T.C. kimlik no")],
+        [SPECIAL_TAB, t("Kan grubu")],
+        [DOCUMENTS_TAB, t("Sözleşme ve belgeler")],
+        [ASSETS_TAB, t("Zimmet")],
+        [LEAVE_TAB, t("Yıllık izin")],
+        [CHECKLIST_TAB, t("İşe giriş ve çıkış görevleri")],
+        [RECORDS_TAB, t("Geçmiş kayıtlar")],
+      ] as const
+    )
+      .filter(([tab]) => tabIds.includes(tab))
+      .map(([tab, label]) => ({ tab, label, open: () => openTab(tab) })),
+  ];
   function openTab(id: string) {
     setParams(
       (prev) => {
@@ -1417,133 +1451,139 @@ export function EmployeeCardView({
             <Tabs
               value={tab}
               onValueChange={openTab}
-              className="flat flex min-w-0 flex-col gap-6 [&_[role=tabpanel]]:mt-0"
+              className="flat flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start [&_[role=tabpanel]]:mt-0"
             >
               <CardNav
                 items={navItems}
+                findable={findable}
                 active={tab}
                 onOpen={openTab}
                 name={name}
                 photo={data.avatarUrl}
                 id={employee.id}
               />
-              <TabsContent value={OVERVIEW_TAB}>
-                <EmployeeOverview
-                  // Links lead from card to card: the last person's figures must not stay.
-                  key={employee.id}
-                  panel={panel}
-                  ctx={{ form: saved, data, isNew }}
-                  show={{
-                    leave: showLeave,
-                    assets: showAssets,
-                    runs: showChecklists,
-                    documents: showDocuments,
-                  }}
-                  canEdit={(k) => visible(k) && editable(k)}
-                  onOpen={(id, k) => (k ? editField(id, k) : openTab(id))}
-                  initial={data.overview}
-                  access={access}
-                  onContract={
-                    visible("contract_end_date") && editable("contract_end_date") && !gone && !dirty
-                      ? setContractEnds
-                      : undefined
-                  }
-                  onOffboard={mayExit && !gone && !dirty ? () => setExitOpen(true) : undefined}
-                  onAskMissing={
-                    employee.user_id &&
-                    chatUsers.includes(employee.user_id as string) &&
-                    employee.user_id !== panel.userId
-                      ? (labels) => void askMissing(employee.user_id as string, labels)
-                      : undefined
-                  }
-                />
-              </TabsContent>
-              {groups.map((g) => (
-                <TabsContent key={g.id} value={g.id}>
-                  {g.id === "egitim" ? (
-                    <div className="grid items-start gap-4 xl:grid-cols-2">
-                      <div className="min-w-0 xl:col-span-2">{groupBody(g)}</div>
-                      <SkillsSection
+              <div className="min-w-0">
+                <TabsContent value={OVERVIEW_TAB}>
+                  <EmployeeOverview
+                    // Links lead from card to card: the last person's figures must not stay.
+                    key={employee.id}
+                    panel={panel}
+                    ctx={{ form: saved, data, isNew }}
+                    show={{
+                      leave: showLeave,
+                      assets: showAssets,
+                      runs: showChecklists,
+                      documents: showDocuments,
+                    }}
+                    canEdit={(k) => visible(k) && editable(k)}
+                    onOpen={(id, k) => (k ? editField(id, k) : openTab(id))}
+                    initial={data.overview}
+                    access={access}
+                    onContract={
+                      visible("contract_end_date") &&
+                      editable("contract_end_date") &&
+                      !gone &&
+                      !dirty
+                        ? setContractEnds
+                        : undefined
+                    }
+                    onOffboard={mayExit && !gone && !dirty ? () => setExitOpen(true) : undefined}
+                    onAskMissing={
+                      employee.user_id &&
+                      chatUsers.includes(employee.user_id as string) &&
+                      employee.user_id !== panel.userId
+                        ? (labels) => void askMissing(employee.user_id as string, labels)
+                        : undefined
+                    }
+                  />
+                </TabsContent>
+                {groups.map((g) => (
+                  <TabsContent key={g.id} value={g.id}>
+                    {g.id === "egitim" ? (
+                      <div className="grid items-start gap-4 xl:grid-cols-2">
+                        <div className="min-w-0 xl:col-span-2">{groupBody(g)}</div>
+                        <SkillsSection
+                          panel={panel}
+                          employeeId={employee.id}
+                          name={name}
+                          initial={data.skills}
+                          className="contents"
+                        />
+                      </div>
+                    ) : (
+                      groupBody(g)
+                    )}
+                    {g.id === "organizasyon" && (
+                      <HistorySection
                         panel={panel}
                         employeeId={employee.id}
-                        name={name}
-                        initial={data.skills}
-                        className="contents"
+                        canEdit={can("employees.edit")}
+                        milestones={milestones(saved)}
                       />
-                    </div>
-                  ) : (
-                    groupBody(g)
-                  )}
-                  {g.id === "organizasyon" && (
-                    <HistorySection
+                    )}
+                  </TabsContent>
+                ))}
+                {showPayroll && (
+                  <TabsContent value={PAYROLL_TAB}>
+                    <PayrollSection panel={panel} employeeId={employee.id} name={name} />
+                  </TabsContent>
+                )}
+                {showSpecial && (
+                  <TabsContent value={SPECIAL_TAB}>
+                    <SpecialSection panel={panel} employeeId={employee.id} name={name} />
+                  </TabsContent>
+                )}
+                {showDocuments && (
+                  <TabsContent value={DOCUMENTS_TAB}>
+                    <DocumentsSection
                       panel={panel}
                       employeeId={employee.id}
-                      canEdit={can("employees.edit")}
-                      milestones={milestones(saved)}
+                      name={name}
+                      fields={(data.org.fileFields ?? []).filter((x) => customShown(x, ctx))}
                     />
-                  )}
-                </TabsContent>
-              ))}
-              {showPayroll && (
-                <TabsContent value={PAYROLL_TAB}>
-                  <PayrollSection panel={panel} employeeId={employee.id} name={name} />
-                </TabsContent>
-              )}
-              {showSpecial && (
-                <TabsContent value={SPECIAL_TAB}>
-                  <SpecialSection panel={panel} employeeId={employee.id} name={name} />
-                </TabsContent>
-              )}
-              {showDocuments && (
-                <TabsContent value={DOCUMENTS_TAB}>
-                  <DocumentsSection
-                    panel={panel}
-                    employeeId={employee.id}
-                    name={name}
-                    fields={(data.org.fileFields ?? []).filter((x) => customShown(x, ctx))}
-                  />
-                </TabsContent>
-              )}
-              {showAdvances && (
-                <TabsContent value={ADVANCE_TAB}>
-                  <AdvanceCardSection employeeId={employee.id} />
-                </TabsContent>
-              )}
-              {showLeave && (
-                <TabsContent value={LEAVE_TAB} className="flex flex-col gap-4">
-                  <LeaveSection panel={panel} employeeId={employee.id} />
-                  <AbsenceSection employeeId={employee.id} />
-                </TabsContent>
-              )}
-              {showAssets && (
-                <TabsContent value={ASSETS_TAB}>
-                  <AssetsSection employeeId={employee.id} />
-                </TabsContent>
-              )}
-              {showChecklists && (
-                <TabsContent value={CHECKLIST_TAB}>
-                  <ChecklistSection
-                    employeeId={employee.id}
-                    name={name}
-                    onOffboard={mayExit && !gone && !dirty ? () => setExitOpen(true) : undefined}
-                  />
-                </TabsContent>
-              )}
-              {showRecords && (
-                <TabsContent value={RECORDS_TAB}>
-                  <RecordsSection key={employee.id} panel={panel} employeeId={employee.id} />
-                </TabsContent>
-              )}
-              {showDiscipline && (
-                <TabsContent value={DISCIPLINE_TAB}>
-                  <DisciplineSection
-                    panel={panel}
-                    employeeId={employee.id}
-                    name={name}
-                    initial={data.discipline}
-                  />
-                </TabsContent>
-              )}
+                  </TabsContent>
+                )}
+                {showAdvances && (
+                  <TabsContent value={ADVANCE_TAB}>
+                    <AdvanceCardSection employeeId={employee.id} />
+                  </TabsContent>
+                )}
+                {showLeave && (
+                  <TabsContent value={LEAVE_TAB} className="flex flex-col gap-4">
+                    <LeaveSection panel={panel} employeeId={employee.id} />
+                    <AbsenceSection employeeId={employee.id} />
+                  </TabsContent>
+                )}
+                {showAssets && (
+                  <TabsContent value={ASSETS_TAB}>
+                    <AssetsSection employeeId={employee.id} />
+                  </TabsContent>
+                )}
+                {showChecklists && (
+                  <TabsContent value={CHECKLIST_TAB}>
+                    <ChecklistSection
+                      employeeId={employee.id}
+                      name={name}
+                      onOffboard={mayExit && !gone && !dirty ? () => setExitOpen(true) : undefined}
+                    />
+                  </TabsContent>
+                )}
+                {showRecords && (
+                  <TabsContent value={RECORDS_TAB}>
+                    <RecordsSection key={employee.id} panel={panel} employeeId={employee.id} />
+                  </TabsContent>
+                )}
+                {showDiscipline && (
+                  <TabsContent value={DISCIPLINE_TAB}>
+                    <DisciplineSection
+                      panel={panel}
+                      employeeId={employee.id}
+                      name={name}
+                      initial={data.discipline}
+                    />
+                  </TabsContent>
+                )}
+              </div>
             </Tabs>
           )}
 
@@ -1563,9 +1603,11 @@ export function EmployeeCardView({
                     setEditing(new Set());
                   }}
                 >
+                  <X />
                   {t("Vazgeç")}
                 </Button>
                 <Button type="submit" disabled={busy || !dirty}>
+                  <Check />
                   {busy ? t("Kaydediliyor…") : t("Kaydet")}
                 </Button>
               </div>

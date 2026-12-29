@@ -7237,4 +7237,10 @@ export default {
   "Kişiden mesajla iste": "Pedir por mensaje",
   "Merhaba, personel kartınızda şu bilgiler eksik: {list}. İletebilir misiniz?":
     "Hola, faltan estos datos en su ficha: {list}. ¿Puede enviarlos?",
+  "Alan ara: IBAN, adres…": "Buscar un campo: IBAN, dirección…",
+  "Kartta alan ara": "Buscar un campo en la ficha",
+  "eksik bilgi": "datos pendientes",
+  "Sözleşme ve belgeler": "Contrato y documentos",
+  "İşe giriş ve çıkış görevleri": "Tareas de alta y baja",
+  "Geçmiş kayıtlar": "Registros anteriores",
 } satisfies Catalog;
