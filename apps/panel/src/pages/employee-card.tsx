@@ -1450,7 +1450,7 @@ export function EmployeeCardView({
                   onOffboard={mayExit && !gone && !dirty ? () => setExitOpen(true) : undefined}
                   onAskMissing={
                     employee.user_id &&
-                    chatUsers.includes(employee.user_id) &&
+                    chatUsers.includes(employee.user_id as string) &&
                     employee.user_id !== panel.userId
                       ? (labels) => void askMissing(employee.user_id as string, labels)
                       : undefined
