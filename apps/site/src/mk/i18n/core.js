@@ -1,8 +1,9 @@
 // Turkish text is the key. shortcut: translation happens in a JSX wrapper, apps/site should call t() explicitly.
 import BASE from "./dict";
 import { ROWS } from "../help";
+import SCENE_ROWS from "../scenes/dict";
 
-const DICT = [...ROWS, ...BASE];
+const DICT = [...ROWS, ...SCENE_ROWS, ...BASE];
 
 export const LANGS = [
   ["tr", "Türkçe"],

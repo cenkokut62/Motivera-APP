@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { DEMOS, Phone } from "./demos";
 import { lang, path, tr } from "./i18n/core";
 import { DOCS, F } from "./data";
+import { Flow, SCENES } from "./scenes";
 import { Clip, Cta, Icon, Reveal, Shot, Spot, Win, Words } from "./fx";
 
 function Visual({ spec, zoom }) {
@@ -24,6 +25,7 @@ export function Feature({ id }) {
   const [kind, name] = f.kind.split(":");
   const Demo = DEMOS[kind];
   const rest = Object.keys(F).filter((k) => k !== id);
+  const Scene = SCENES[id];
   return (
     <main>
       <section className={`wrap phead ${kind === "shot" ? "" : "split"}`}>
@@ -69,6 +71,8 @@ export function Feature({ id }) {
           )}
         </div>
       </section>
+      {Scene && <Scene />}
+      <Flow id={id} />
       <div className="wrap zigs" ref={ref}>
         {f.blocks.map(([t, p, list, spec], i) => (
           <section className={`zig ${i % 2 ? "flip" : ""}`} key={t}>

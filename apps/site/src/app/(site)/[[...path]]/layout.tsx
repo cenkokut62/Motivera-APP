@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "../shadcn.css";
 import "../../../mk/style.css";
+import "../../../mk/scenes/scene.css";
 import { parse } from "../../../mk/i18n/core";
 
 export const metadata: Metadata = {

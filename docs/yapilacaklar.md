@@ -385,3 +385,10 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Vergi dairesi, NACE ve tehlike sınıfı listeleri migration ile bir kez yüklendi (GİB, 2026). Yeni liste yayınlanınca yeni migration gerekir.
 - Tehlike sınıfı listesi de bir kez yüklendi (tebliğ Ek-1, son değişiklik RG 1/4/2026). 07.10.00 listede yok, elle seçilir.
 
+
+## Tanıtım sitesi modül sahneleri (2026-12-29)
+
+- Modül sayfalarında "hangi pakette" şeridi yok: HQ'dan dinamik paket verisi (ayrı iş) gelince eklenecek. Elle paket eşlemesi yazılmadı.
+- Avans sayfasının üstündeki taksit hesabı 6 taksite kadar gider ve kesintiyi Ocak 2027'de başlatır; alttaki sahne ve `salary_advance` şablonu en çok 3 taksittir (P-17), 12.01.2027 ödemesi Şubat'tan kesilir. Üstteki hesabın ne yapacağı kararlaştırılacak.
+- Masraf ve diğer modüllerin sahnesi yok; Avans, İzin, Zimmet ve Personel (maskeleme demosu) yapıldı.
+- Sahneler klavyeyle ve gerçek telefonda elle denenmedi.
