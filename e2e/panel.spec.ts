@@ -3603,3 +3603,87 @@ test("the personnel card shows what waits and offers what is done most", async (
   await page.getByRole("button", { name: "İzin", exact: true }).click();
   await expect(page).toHaveURL(/sekme=izin|#izin|izin/);
 });
+
+test("the card gathers what other modules hold on the person", async ({ page }) => {
+  const id = "00000000-0000-4000-a000-0000000000e4";
+  await mockBackend(page, {
+    rpc: {
+      my_permissions: [
+        "panel.access",
+        "employees.view",
+        "flows.view",
+        "employees.training.view",
+        "policies.manage",
+        "documents.manage",
+        "performance.manage",
+      ],
+      my_features: ["flows", "performance", "documents", "leave"],
+      perf_periods: [{ id: "d1", name: "2026 ikinci yarı", stage: "shared" }],
+      perf_overview: [{ employee_id: id, raw_score: 3.4, calibrated_score: 3.6 }],
+    },
+    tables: {
+      employees: [
+        {
+          id,
+          first_name: "Burak",
+          last_name: "Şahin",
+          employee_no: "31",
+          status: "active",
+          hire_date: "2024-03-01",
+          position_id: null,
+        },
+      ],
+      flow_runs: [
+        {
+          id: "r1",
+          status: "completed",
+          outcome: "approved",
+          started_at: "2026-11-03T09:00:00Z",
+          flow_versions: { flows: { name: "Yıllık izin talebi" } },
+        },
+      ],
+      training_records: [
+        {
+          id: "t1",
+          completed_on: "2025-01-15",
+          expires_on: "2026-01-15",
+          training_id: "s1",
+          trainings: { name: "Temel İSG eğitimi" },
+        },
+        {
+          id: "t0",
+          completed_on: "2023-01-10",
+          expires_on: "2024-01-10",
+          training_id: "s1",
+          trainings: { name: "Temel İSG eğitimi" },
+        },
+      ],
+      flow_approvals: [
+        {
+          id: "a1",
+          created_at: "2026-12-20T09:00:00Z",
+          flow_runs: {
+            flow_versions: { flows: { name: "Avans talebi" } },
+            employees: { first_name: "Ayşe", last_name: "Demir" },
+          },
+        },
+      ],
+      policies: [{ id: "p1", name: "Uzaktan çalışma", policy_versions: [{ version: 2 }] }],
+      policy_acks: [{ policy_id: "p1", version: 1, acked_at: "2026-01-05T09:00:00Z" }],
+      document_acks: [],
+    },
+  });
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/personel/${id}?sekme=kayitlar`);
+  await expect(page.getByText("Yıllık izin talebi")).toBeVisible();
+  await expect(page.getByText("Temel İSG eğitimi")).toHaveCount(2);
+  // Only the latest record of a training is judged.
+  await expect(page.getByText(/Süresi doldu/)).toHaveCount(1);
+  await expect(page.getByText("Avans talebi")).toBeVisible();
+  await expect(page.getByText("Onay bekliyor")).toBeVisible();
+  await expect(page.getByText("2026 ikinci yarı")).toBeVisible();
+  await expect(page.getByText("3,6")).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/records.png" });
+});

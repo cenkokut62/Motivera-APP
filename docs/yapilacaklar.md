@@ -401,3 +401,10 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Veritabanı testi (2026-12-29): `celebrations`, `demo_firms`, `in_app_notifications`, `push_preferences` canlı veritabanında işten ayırma migration’ı olmadan da düşüyor (toplam 6 kontrol); nedeni bakılacak. `advance_emergency` süre sınırı kontrolü ara sıra düşüyor.
 
 - Personel kartı kartsız düzene geçti (2026-12-29); ücret, belge gibi alt bölümlerin içindeki kendi kutuları tek tek bakılmadı. Canlıda her sekme gezilecek.
+
+## Personel kartında "Kayıtlar" sekmesi (2026-12-29)
+
+- Sekme yalnız okur: talepler, onayını bekleyenler, eğitimler, performans (son 3 dönem), politika ve belge onayları. Canlıda test firmasında gezilecek.
+- Vekâletin açık olup olmadığı kartta görünmüyor (sunucu işlevi gerekiyor; ayrı PR). İK'nın başkası adına vekâlet açması yeni bir yetki olur; istenmedikçe yapılmayacak.
+- Belge onaylarında yalnız onayladıkları listeleniyor; hiç onaylamadığı belge görünmüyor (hedef kitle hesabı sunucuda; vekâlet PR'ında eklenebilir).
+- Eğitim görme yetkisi birimle sınırlı bir yetkili, kapsamı dışındaki kişide boş liste görür ("Görebildiğiniz eğitim kaydı yok").

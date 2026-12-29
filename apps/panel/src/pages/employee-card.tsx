@@ -121,6 +121,7 @@ import { FieldValues, ReviewStep, type StepInfo, StepList } from "./employee-ste
 import { EmployeeOverview } from "./employee-overview";
 import { CardHeader } from "./employee-header";
 import { OffboardDialog, RestoreDialog } from "./offboard";
+import { RecordsSection, recordParts } from "./records-section";
 import { CardNav } from "./employee-nav";
 import { ProbationDialog } from "./probation-dialog";
 
@@ -216,6 +217,7 @@ const ADVANCE_TAB = "avans";
 const LEAVE_TAB = "izin";
 const ASSETS_TAB = "zimmet";
 const CHECKLIST_TAB = "surecler";
+const RECORDS_TAB = "kayitlar";
 const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
@@ -833,6 +835,7 @@ export function EmployeeCardView({
   const showAdvances =
     !isNew && panel.features.has("advance") && (can("advances.view") || can("advances.manage"));
   const showChecklists = !isNew && can("checklists.manage");
+  const showRecords = !isNew && Object.values(recordParts(panel)).some(Boolean);
   const tabIds = [
     OVERVIEW_TAB,
     ...groups.map((g) => g.id),
@@ -844,6 +847,7 @@ export function EmployeeCardView({
     ...(showLeave ? [LEAVE_TAB] : []),
     ...(showAssets ? [ASSETS_TAB] : []),
     ...(showChecklists ? [CHECKLIST_TAB] : []),
+    ...(showRecords ? [RECORDS_TAB] : []),
   ];
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
   // What HR does most for a person, one press from the header; each opens the part that does it.
@@ -887,6 +891,7 @@ export function EmployeeCardView({
     showLeave && { id: LEAVE_TAB, label: t("İzin"), icon: <CalendarDays /> },
     showAssets && { id: ASSETS_TAB, label: t("Zimmet"), icon: <Tag /> },
     showChecklists && { id: CHECKLIST_TAB, label: t("Süreçler"), icon: <SquareKanban /> },
+    showRecords && { id: RECORDS_TAB, label: t("Kayıtlar"), icon: <Layers /> },
   ].filter((x) => !!x);
   function openTab(id: string) {
     setParams(
@@ -1429,6 +1434,11 @@ export function EmployeeCardView({
                     name={name}
                     onOffboard={mayExit && !gone && !dirty ? () => setExitOpen(true) : undefined}
                   />
+                </TabsContent>
+              )}
+              {showRecords && (
+                <TabsContent value={RECORDS_TAB}>
+                  <RecordsSection key={employee.id} panel={panel} employeeId={employee.id} />
                 </TabsContent>
               )}
               {showDiscipline && (
