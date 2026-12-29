@@ -4,7 +4,14 @@
  */
 import { dateLocale, t } from "@motivera/ui/i18n";
 import { Alert, Badge, Block, Row, Rows } from "@motivera/ui";
-import { Activity, BookText, CheckCheck, FileText, GraduationCap } from "@motivera/ui/icons";
+import {
+  Activity,
+  BookText,
+  CheckCheck,
+  FileText,
+  GraduationCap,
+  UsersRound,
+} from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -16,6 +23,7 @@ import { requestState } from "./request-state";
 /** Which parts this viewer gets; the database checks each again. */
 export function recordParts(panel: PanelState) {
   return {
+    delegation: panel.permissions.has("employees.view"),
     requests: panel.permissions.has("flows.view"),
     trainings: panel.permissions.has("employees.training.view"),
     performance: panel.permissions.has("performance.manage") && panel.features.has("performance"),
@@ -25,6 +33,8 @@ export function recordParts(panel: PanelState) {
 }
 
 export interface Records {
+  /** Null: delegation is off. */
+  delegation?: { deputy_name: string; since: string } | null;
   requests?: {
     id: string;
     name: string;
@@ -46,7 +56,8 @@ export interface Records {
   performance?: { id: string; name: string; stage: Stage; score: number | null }[];
   /** Every published policy that asks for an acknowledgement, answered or not. */
   policies?: { id: string; name: string; version: number; acked_at: string | null }[];
-  documents?: { id: string; name: string; acked_at: string; outdated: boolean }[];
+  /** Waiting ones first; `acked_at` null means the current version is not acknowledged. */
+  documents?: { id: string; name: string; acked_at: string | null }[];
   failed?: boolean;
 }
 
@@ -69,6 +80,12 @@ async function load(panel: PanelState, id: string): Promise<Records> {
     return error ? undefined : ((data ?? []) as T[]);
   }
   await Promise.all([
+    parts.delegation &&
+      get<{ deputy_name: string; since: string }>(
+        supabase.rpc("card_delegation", { p_employee_id: id }),
+      ).then((rows) => {
+        if (rows) out.delegation = rows[0] ?? null;
+      }),
     parts.requests &&
       get<Named & { id: string; status: string; outcome: string | null; started_at: string }>(
         supabase
@@ -156,35 +173,40 @@ async function load(panel: PanelState, id: string): Promise<Records> {
         });
       })(),
     parts.documents &&
-      get<{
-        document_id: string;
-        version: number;
-        acked_at: string;
-        document_versions: {
-          company_documents: { title: string; current_version: number } | null;
-        } | null;
-      }>(
-        supabase
-          .from("document_acks")
-          .select(
-            "document_id, version, acked_at, document_versions(company_documents(title, current_version))",
-          )
-          .eq("employee_id", id)
-          .order("acked_at", { ascending: false }),
-      ).then((rows) => {
-        // Newest first: one line per document.
-        out.documents = rows
-          ?.filter((r, i) => rows.findIndex((x) => x.document_id === r.document_id) === i)
-          .map((r) => {
-            const doc = r.document_versions?.company_documents;
-            return {
+      (async () => {
+        const [waiting, acks] = await Promise.all([
+          get<{ document_id: string; title: string }>(
+            supabase.rpc("card_pending_documents", { p_employee_id: id }),
+          ),
+          get<{
+            document_id: string;
+            acked_at: string;
+            document_versions: { company_documents: { title: string } | null } | null;
+          }>(
+            supabase
+              .from("document_acks")
+              .select("document_id, acked_at, document_versions(company_documents(title))")
+              .eq("employee_id", id)
+              .order("acked_at", { ascending: false }),
+          ),
+        ]);
+        if (!waiting || !acks) return;
+        out.documents = [
+          ...waiting.map((d) => ({ id: d.document_id, name: d.title, acked_at: null })),
+          // Newest first: one line per document, and none for one that is waiting again.
+          ...acks
+            .filter(
+              (r, i) =>
+                acks.findIndex((x) => x.document_id === r.document_id) === i &&
+                !waiting.some((w) => w.document_id === r.document_id),
+            )
+            .map((r) => ({
               id: r.document_id,
-              name: doc?.title ?? "—",
+              name: r.document_versions?.company_documents?.title ?? "—",
               acked_at: r.acked_at,
-              outdated: !!doc && r.version < doc.current_version,
-            };
-          });
-      }),
+            })),
+        ];
+      })(),
     parts.performance &&
       (async () => {
         const periods = await get<{ id: string; name: string; stage: Stage }>(
@@ -249,6 +271,22 @@ export function RecordsSection({
         <Alert tone="info" className="xl:col-span-2">
           {t("Bilgilerin bir kısmı alınamadı. Sayfayı yenileyin.")}
         </Alert>
+      )}
+      {data.delegation !== undefined && (
+        <Block title={t("Vekâlet")} icon={UsersRound}>
+          {data.delegation ? (
+            <p className="text-sm">
+              {t("Açık: yeni onaylar ve görevler {name} adlı kişiye gidiyor.", {
+                name: data.delegation.deputy_name,
+              })}{" "}
+              <span className="text-foreground-muted">
+                {t("{date} tarihinden beri", { date: date(data.delegation.since) })}
+              </span>
+            </p>
+          ) : (
+            none(t("Vekâlet kapalı."))
+          )}
+        </Block>
       )}
       {data.requests && (
         <Block title={t("Talepleri")} icon={MODULE_ICONS.talepler}>
@@ -353,14 +391,18 @@ export function RecordsSection({
         </Block>
       )}
       {data.documents && (
-        <Block title={t("Onayladığı belgeler")} icon={FileText}>
+        <Block title={t("Belge onayları")} icon={FileText}>
           {data.documents.length === 0 ? (
-            none(t("Henüz onayladığı belge yok."))
+            none(t("Onay bekleyen ya da onaylanmış belge yok."))
           ) : (
             <Rows>
               {data.documents.map((d) => (
-                <Row key={d.id} title={d.name} detail={date(d.acked_at)}>
-                  {d.outdated && <Badge tone="warning">{t("Yeni sürümü onaylamadı")}</Badge>}
+                <Row key={d.id} title={d.name}>
+                  <Badge tone={d.acked_at ? "success" : "warning"}>
+                    {d.acked_at
+                      ? t("Onayladı: {date}", { date: date(d.acked_at) })
+                      : t("Onay bekliyor")}
+                  </Badge>
                 </Row>
               ))}
             </Rows>

@@ -405,6 +405,5 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 ## Personel kartında "Kayıtlar" sekmesi (2026-12-29)
 
 - Sekme yalnız okur: talepler, onayını bekleyenler, eğitimler, performans (son 3 dönem), politika ve belge onayları. Canlıda test firmasında gezilecek.
-- Vekâletin açık olup olmadığı kartta görünmüyor (sunucu işlevi gerekiyor; ayrı PR). İK'nın başkası adına vekâlet açması yeni bir yetki olur; istenmedikçe yapılmayacak.
-- Belge onaylarında yalnız onayladıkları listeleniyor; hiç onaylamadığı belge görünmüyor (hedef kitle hesabı sunucuda; vekâlet PR'ında eklenebilir).
+- İK'nın başkası adına vekâlet açması yeni bir yetki olur; istenmedikçe yapılmayacak.
 - Eğitim görme yetkisi birimle sınırlı bir yetkili, kapsamı dışındaki kişide boş liste görür ("Görebildiğiniz eğitim kaydı yok").
