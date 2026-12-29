@@ -7226,4 +7226,15 @@ export default {
   "Tehlike sınıfınızda temel İSG eğitimi en geç {count} ayda bir tekrarlanır.":
     "En su clase de peligrosidad, la formación básica en seguridad se repite como máximo cada {count} meses.",
   "Forma doldur": "Rellenar el formulario",
+  "Sözleşme güncellendi": "Contrato actualizado",
+  "Sözleşmeyi güncelle": "Actualizar el contrato",
+  "Yeni bitiş tarihi eskisinden sonra olmalı": "La nueva fecha de fin debe ser posterior",
+  "Yeni bitiş tarihi": "Nueva fecha de fin",
+  "Şimdiki bitiş: {date}": "Fin actual: {date}",
+  "Süresize çevir": "Convertir en indefinido",
+  "Süreyi uzat": "Prorrogar",
+  Uzat: "Prorrogar",
+  "Kişiden mesajla iste": "Pedir por mensaje",
+  "Merhaba, personel kartınızda şu bilgiler eksik: {list}. İletebilir misiniz?":
+    "Hola, faltan estos datos en su ficha: {list}. ¿Puede enviarlos?",
 } satisfies Catalog;

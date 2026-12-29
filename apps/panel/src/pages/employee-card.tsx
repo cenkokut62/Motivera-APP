@@ -123,6 +123,10 @@ import { CardHeader } from "./employee-header";
 import { OffboardDialog, RestoreDialog } from "./offboard";
 import { RecordsSection, recordParts } from "./records-section";
 import { IdCardDialog } from "./id-card";
+import { useChat } from "../lib/chat";
+import { draftOf, setDraft } from "./chat-drafts";
+import { ContractDialog } from "./contract-dialog";
+import { milestones } from "./employee-dates";
 import { CardNav } from "./employee-nav";
 import { ProbationDialog } from "./probation-dialog";
 
@@ -446,6 +450,8 @@ export function EmployeeCardView({
 
   const [periodOpen, setPeriodOpen] = useState(false);
   const [idOpen, setIdOpen] = useState(false);
+  const { reload: reloadChats } = useChat();
+  const [contractEnds, setContractEnds] = useState<string>();
   const [exitOpen, setExitOpen] = useState(false);
   /** Sections of a saved card opened for editing; the others are read. */
   const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
@@ -940,6 +946,27 @@ export function EmployeeCardView({
         disabled: dirty,
       }
     : undefined;
+  /** Opens the chat with the person, the request written and left for the viewer to send. */
+  async function askMissing(userId: string, labels: string[]) {
+    const { data: chat, error } = await supabase.rpc("chat_start", {
+      p_tenant_id: panel.tenantId,
+      p_users: [userId],
+      p_title: null,
+    });
+    if (error)
+      return toast.error(
+        error.code === "22023" ? error.message : t("Sohbet açılamadı, yeniden deneyin"),
+      );
+    // The chat page knows only the loaded list: a new conversation must be in it.
+    await reloadChats();
+    const text = t("Merhaba, personel kartınızda şu bilgiler eksik: {list}. İletebilir misiniz?", {
+      list: labels.join(", "),
+    });
+    // Something already typed to this person stays.
+    const typed = draftOf(chat as string);
+    setDraft(chat as string, typed ? `${typed}\n${text}` : text);
+    void navigate(`/${panel.slug}/sohbet/${chat as string}`);
+  }
   const closeExit = (changed: boolean) => {
     setExitOpen(false);
     if (!changed) return;
@@ -1306,6 +1333,16 @@ export function EmployeeCardView({
               onClose={closeExit}
             />
           )}
+          {contractEnds && !isNew && (
+            <ContractDialog
+              employee={{ id: employee.id, name, endsOn: contractEnds }}
+              canChangeType={editable("contract_type")}
+              onClose={(changed) => {
+                setContractEnds(undefined);
+                closeExit(changed);
+              }}
+            />
+          )}
           {exitOpen && !isNew && gone && (
             <RestoreDialog
               person={{ id: employee.id, name }}
@@ -1395,6 +1432,19 @@ export function EmployeeCardView({
                   onOpen={(id, k) => (k ? editField(id, k) : openTab(id))}
                   initial={data.overview}
                   access={access}
+                  onContract={
+                    visible("contract_end_date") && editable("contract_end_date") && !gone && !dirty
+                      ? setContractEnds
+                      : undefined
+                  }
+                  onOffboard={mayExit && !gone && !dirty ? () => setExitOpen(true) : undefined}
+                  onAskMissing={
+                    panel.features.has("chat") &&
+                    employee.user_id &&
+                    employee.user_id !== panel.userId
+                      ? (labels) => void askMissing(employee.user_id as string, labels)
+                      : undefined
+                  }
                 />
               </TabsContent>
               {groups.map((g) => (
@@ -1418,6 +1468,7 @@ export function EmployeeCardView({
                       panel={panel}
                       employeeId={employee.id}
                       canEdit={can("employees.edit")}
+                      milestones={milestones(saved)}
                     />
                   )}
                 </TabsContent>

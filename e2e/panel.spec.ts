@@ -3738,3 +3738,61 @@ test("the trainings page offers the statutory repeat period", async ({ page }) =
   await page.getByRole("button", { name: "Forma doldur" }).click();
   await expect(page.getByLabel("Geçerlilik (ay, isteğe bağlı)")).toHaveValue("24");
 });
+
+test("an ending contract is extended and missing details are asked for by message", async ({
+  page,
+}) => {
+  const id = "00000000-0000-4000-a000-0000000000e3";
+  const chat = "00000000-0000-4000-a000-0000000000c3";
+  const ends = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view", "employees.edit"],
+      my_features: ["flows", "chat"],
+      chat_start: chat,
+      chat_list: [{ ...CHAT_DIRECT, id: chat }],
+    },
+    tables: {
+      employees: [
+        {
+          id,
+          user_id: "00000000-0000-4000-a000-0000000000f3",
+          first_name: "Elif",
+          last_name: "Şahin",
+          employee_no: "19",
+          status: "active",
+          hire_date: "2025-01-06",
+          contract_type: "fixed_term",
+          contract_end_date: ends,
+          position_id: null,
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/personel/${id}`);
+  await page.getByRole("button", { name: "Uzat", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Yeni bitiş tarihi").fill("2030-12-31");
+  await dialog.getByRole("button", { name: "Süreyi uzat" }).click();
+  await expect.poll(() => calls["PATCH employees"]).toEqual([{ contract_end_date: "2030-12-31" }]);
+  await page.getByRole("button", { name: "Uzat", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Süresize çevir" }).click();
+  await expect.poll(() => calls["PATCH employees"]).toContainEqual({ contract_type: "indefinite" });
+  await page.screenshot({ path: "test-results/shortcuts.png", fullPage: true });
+  await page.goto(`/ornek-tekstil/personel/${id}?sekme=organizasyon`);
+  await expect(page.getByRole("listitem").filter({ hasText: "İşe giriş" }).last()).toBeVisible();
+  await page.screenshot({ path: "test-results/history.png", fullPage: true });
+  await page.goto(`/ornek-tekstil/personel/${id}`);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.screenshot({ path: "test-results/shortcuts-narrow.png", fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const lists = calls.chat_list?.length ?? 0;
+  await page.getByRole("button", { name: "Kişiden mesajla iste" }).click();
+  await page.waitForURL(`**/sohbet/${chat}`);
+  await expect(page.getByRole("textbox").last()).toHaveValue(/eksik: İş e-postası/);
+  expect(calls.chat_list!.length).toBeGreaterThan(lists);
+  expect(calls.chat_start![0]).toMatchObject({
+    p_users: ["00000000-0000-4000-a000-0000000000f3"],
+  });
+});

@@ -31,10 +31,13 @@ export function HistorySection({
   panel,
   employeeId,
   canEdit,
+  milestones,
 }: {
   panel: PanelState;
   employeeId: string;
   canEdit: boolean;
+  /** Dated steps from the card itself, listed among the changes of post. */
+  milestones: { label: string; on: string }[];
 }) {
   const [entries, setEntries] = useState<Entry[]>();
   const [editing, setEditing] = useState<Entry>();
@@ -76,36 +79,50 @@ export function HistorySection({
       note={t("Pozisyon, departman ya da organizasyon değiştikçe kendiliğinden yazılır.")}
     >
       <Rows>
-        {(entries ?? []).map((e) => (
-          <li key={e.id} className="flex items-start justify-between gap-3 py-3">
-            <div className="min-w-0">
-              <p className="text-sm font-medium">{e.position_name}</p>
-              <p className="text-sm text-foreground-muted">
-                {[e.organization_name, e.department_name, e.team_name].filter(Boolean).join(" / ")}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              {e.baseline && <Badge>{t("Kayıt başlangıcı")}</Badge>}
-              <span className="text-sm tabular-nums">{fmt(e.valid_from)}</span>
-              {canEdit && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("{date} tarihini düzelt", { date: fmt(e.valid_from) })}
-                  onClick={() => {
-                    setEditing(e);
-                    setDate(e.valid_from);
-                  }}
-                >
-                  <Pencil />
-                </Button>
-              )}
-            </div>
-          </li>
-        ))}
+        {[
+          ...(entries ?? []).map((e) => ({ on: e.valid_from, e, label: "" })),
+          ...milestones.map((m) => ({ ...m, e: undefined })),
+        ]
+          .sort((a, b) => b.on.localeCompare(a.on))
+          .map(({ on, e, label }) =>
+            e ? (
+              <li key={e.id} className="flex items-start justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{e.position_name}</p>
+                  <p className="text-sm text-foreground-muted">
+                    {[e.organization_name, e.department_name, e.team_name]
+                      .filter(Boolean)
+                      .join(" / ")}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {e.baseline && <Badge>{t("Kayıt başlangıcı")}</Badge>}
+                  <span className="text-sm tabular-nums">{fmt(e.valid_from)}</span>
+                  {canEdit && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t("{date} tarihini düzelt", { date: fmt(e.valid_from) })}
+                      onClick={() => {
+                        setEditing(e);
+                        setDate(e.valid_from);
+                      }}
+                    >
+                      <Pencil />
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ) : (
+              <li key={label} className="flex items-center justify-between gap-3 py-3">
+                <p className="text-sm text-foreground-muted">{label}</p>
+                <span className="text-sm tabular-nums">{fmt(on)}</span>
+              </li>
+            ),
+          )}
       </Rows>
-      {entries?.length === 0 && (
+      {entries?.length === 0 && milestones.length === 0 && (
         <p className="py-3 text-sm text-foreground-muted">{t("Henüz kayıt yok.")}</p>
       )}
       {editing && (

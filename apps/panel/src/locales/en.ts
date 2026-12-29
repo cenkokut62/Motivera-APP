@@ -7190,4 +7190,15 @@ export default {
   "Tehlike sınıfınızda temel İSG eğitimi en geç {count} ayda bir tekrarlanır.":
     "For your hazard class, basic health and safety training repeats every {count} months at the latest.",
   "Forma doldur": "Fill in the form",
+  "Sözleşme güncellendi": "Contract updated",
+  "Sözleşmeyi güncelle": "Update the contract",
+  "Yeni bitiş tarihi eskisinden sonra olmalı": "The new end date must be after the current one",
+  "Yeni bitiş tarihi": "New end date",
+  "Şimdiki bitiş: {date}": "Current end: {date}",
+  "Süresize çevir": "Make it open-ended",
+  "Süreyi uzat": "Extend",
+  Uzat: "Extend",
+  "Kişiden mesajla iste": "Ask the person by message",
+  "Merhaba, personel kartınızda şu bilgiler eksik: {list}. İletebilir misiniz?":
+    "Hello, these details are missing from your personnel card: {list}. Could you send them?",
 } satisfies Catalog;

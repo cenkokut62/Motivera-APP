@@ -7336,4 +7336,15 @@ export default {
   "Tehlike sınıfınızda temel İSG eğitimi en geç {count} ayda bir tekrarlanır.":
     "In Ihrer Gefahrenklasse wird die Grundschulung Arbeitsschutz spätestens alle {count} Monate wiederholt.",
   "Forma doldur": "Ins Formular übernehmen",
+  "Sözleşme güncellendi": "Vertrag aktualisiert",
+  "Sözleşmeyi güncelle": "Vertrag ändern",
+  "Yeni bitiş tarihi eskisinden sonra olmalı": "Das neue Ende muss nach dem bisherigen liegen",
+  "Yeni bitiş tarihi": "Neues Enddatum",
+  "Şimdiki bitiş: {date}": "Bisheriges Ende: {date}",
+  "Süresize çevir": "Entfristen",
+  "Süreyi uzat": "Verlängern",
+  Uzat: "Verlängern",
+  "Kişiden mesajla iste": "Per Nachricht anfragen",
+  "Merhaba, personel kartınızda şu bilgiler eksik: {list}. İletebilir misiniz?":
+    "Hallo, in Ihrer Personalakte fehlen diese Angaben: {list}. Könnten Sie sie schicken?",
 } satisfies Catalog;
