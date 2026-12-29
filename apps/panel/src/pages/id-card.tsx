@@ -1,6 +1,6 @@
 /**
  * The digital personnel ID card: a preview and a PDF at the size of a bank card, in the firm's colour.
- * Its QR adds the person to a phone's contacts with work details only; nothing personal goes on it.
+ * Its QR adds the person to a phone's contacts: work details and their mobile number.
  */
 import { t } from "@motivera/ui/i18n";
 import { Alert, Button, Dialog, DialogContent, toast } from "@motivera/ui";
@@ -51,6 +51,7 @@ export function cardDefinition(
               { text: `${p.firstName} ${p.lastName}`, bold: true, fontSize: 11 },
               { text: p.title, fontSize: 8, margin: [0, 2, 0, 0] },
               { text: p.department, fontSize: 8, color: MUTED },
+              { text: p.mobile, fontSize: 8, margin: [0, 4, 0, 0] },
               {
                 text: `Sicil no ${p.employeeNo}` /* i18n-stored */,
                 fontSize: 8,
@@ -168,6 +169,7 @@ export function IdCardDialog({
                   <p className="leading-tight font-semibold">{name}</p>
                   <p className="truncate text-xs">{person.title}</p>
                   <p className="truncate text-xs text-neutral-500">{person.department}</p>
+                  <p className="mt-1 text-xs">{person.mobile}</p>
                   <p className="mt-2 text-xs font-semibold">
                     {`Sicil no ${person.employeeNo}` /* i18n-stored */}
                   </p>
