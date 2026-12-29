@@ -37,6 +37,7 @@ import { supabase } from "../lib/supabase";
 import { audienceText } from "./audience";
 import { DocumentEditor } from "./document-editor";
 import { type DocSource, pictureDataUrl, renderPdf } from "./document-pdf";
+import { ImportantSwitch, moduleLabel, setImportant } from "./important";
 import { loadFrame } from "./pdf-firm";
 import { logoUrl } from "../lib/tenant";
 import {
@@ -189,6 +190,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
   const [mode, setMode] = useState<Mode>(doc && !source ? "upload" : "write");
   const [settings, setSettings] = useState<DocSettings>(doc ? { ...NEW, title: doc.title } : NEW);
   const [letterhead, setLetterhead] = useState(source?.letterhead ?? true);
+  const [important, setMarked] = useState(false);
   const [text, setText] = useState<{ doc: JSONContent; empty: boolean }>({
     doc: source?.doc ?? { type: "doc", content: [] },
     empty: !source,
@@ -223,7 +225,10 @@ function Publish({ doc, source, sourceLost }: Loaded) {
     const blob = await renderPdf(text.doc, {
       title,
       firm: panel.tenantName,
-      frame: await loadFrame(panel.tenantId, panel.tenantName),
+      frame: {
+        ...(await loadFrame(panel.tenantId, panel.tenantName)),
+        label: important ? await moduleLabel(panel.tenantId, "documents") : undefined,
+      },
       signers: ["Çalışan", "Firma yetkilisi"] /* i18n-stored */,
       letterhead,
       draft,
@@ -268,7 +273,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
                 p_size: pdf.size,
                 p_source_path: sourcePath,
               };
-              return doc
+              const saved = doc
                 ? supabase.rpc("add_document_version", {
                     p_document_id: doc.id,
                     p_note: note,
@@ -279,6 +284,13 @@ function Publish({ doc, source, sourceLost }: Loaded) {
                     ...settingsParams(settings),
                     ...files,
                   });
+              // The mark follows the record; a new record's id comes back from the call.
+              return saved.then(async (result) => {
+                const id = doc?.id ?? (result.data as string | null);
+                if (!result.error && id && (important || doc))
+                  await setImportant("documents", id, important);
+                return result;
+              });
             });
     } catch {
       message = t("Evrak yayınlanamadı, tekrar deneyin");
@@ -462,6 +474,12 @@ function Publish({ doc, source, sourceLost }: Loaded) {
           ) : (
             <SettingsFields value={settings} onChange={change} withTitle={mode === "upload"} />
           )}
+          <ImportantSwitch
+            module="documents"
+            recordId={doc?.id}
+            value={important}
+            onChange={setMarked}
+          />
           {mode === "write" && (
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={letterhead} onCheckedChange={setLetterhead} />

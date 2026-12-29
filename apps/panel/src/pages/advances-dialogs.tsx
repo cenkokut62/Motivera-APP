@@ -33,6 +33,7 @@ import {
 } from "./advances";
 import { RECORD_LOCALE } from "./pdf-frame";
 import { recordPdf } from "./request-view";
+import { ImportantSwitch, importantLabel } from "./important";
 
 export const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
 // A date is kept as it is; a timestamp is shown on the local day, not the UTC one.
@@ -787,6 +788,7 @@ export function Detail({
       ],
       [],
       ["Alan", "Ödeyen"], // i18n-stored
+      () => importantLabel(panel.tenantId, "advances", [a.id]),
     );
 
   return (
@@ -920,6 +922,13 @@ export function Detail({
               <ReceiptText />
               {t("Ödeme belgesi (PDF)")}
             </Button>
+          )}
+          {(a.status === "paid" || a.status === "closed") && a.paid_on && (
+            <ImportantSwitch
+              module="advances"
+              recordId={a.id}
+              disabled={!panel.permissions.has("advances.manage")}
+            />
           )}
           {parts.length > 0 && (
             <ul className="divide-y divide-border border-y border-border">

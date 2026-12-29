@@ -668,8 +668,17 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **Veritabanı ve giriş hata metinleri** (`rpc` ve tablo hatalarının `message` alanı; BFF giriş ve şifre uçlarının `fields.*` ve `message` metinleri) Türkçe gelmeye devam eder; istemci çevirir. Liste: `GET https://api.motivera.app/v1/messages/{en|de|fr|es}` → `{ "<Türkçe metin>": "<çeviri>" }` (herkese açık, 1 saat önbelleklenebilir; `tr` ve bilinmeyen dil boş nesne döner). Anahtardaki her `%` sunucunun doldurduğu bir değerdir; çeviride aynı değerler sırayla `{1}`, `{2}` olarak geçer. Önce tam eşleşmeye, sonra en uzun sabit metinli kalıba bakın; yakalanan değeri de aynı listeden geçirin ("Satır 3: …"). Eşleşmeyen metni olduğu gibi gösterin. Metni karşılaştırmak için Türkçe özgün metni kullanın.
 - Sistem e-postaları kişinin `user_profiles.locale` diliyle gider (Motivera ekibine ve HQ'nun firmaya yazdıkları Türkçe kalır). SMS'ler ve e-postadaki onay sayfası da bu dille gider; yeni eklenen (henüz dil seçmemiş) personele Türkçe gider.
 
+## Önemli evrak etiketi (2026-12-30)
+
+Firma belge tasarımında "Önemli evrak"ı açtıysa yetkili, tek tek evrak ve yönetmelikleri işaretleyebilir. Mobilde bunlar listede ve detayda etiketle gösterilir.
+
+- `rpc('my_document_marks', { p_tenant_id })`: `module` (`documents` | `policies`), `record_id`, `label` (`ÖNEMLİ` | `GİZLİ` | `KİŞİYE ÖZEL`; olduğu gibi gösterin). `documents` için `record_id` = `my_documents.id`, `policies` için = `my_policies.policy_id`. İşaret yoksa ya da özellik kapalıysa satır gelmez.
+- Etiket yalnızca görseldir: erişim ve onay kuralları değişmez. `my_documents` ve `my_policies` cevapları aynıdır; çağrı hata verirse listeler etiketsiz gösterilir.
+- Logo filigranı ve basılan etiket panelde üretilen PDF'in içindedir; mobilde ek iş yoktur.
+
 ## Değişiklik günlüğü
 
+- **2026-12-30** — Önemli evrak: `rpc('my_document_marks')`. Yalnızca ekleme.
 - **2026-12-30** — `my_id_card(p_tenant_id)` eklendi: çalışan kendi dijital kimlik kartını okur ("Dijital kimlik kartı").
 - **2026-12-30** — Doküman güncellendi: mobil ekip listesi `8fcc636` koduna göre yenilendi, push grubu tablosuna eksik türler eklendi. API değişmedi. Aynı günkü panel işleri (kimlik kartı, Kayıtlar sekmesi, İSG süreleri, kart kısayolları) mobil sözleşmeyi değiştirmez.
 - **2026-12-28** — Havale ile ödeme bildirimi (yalnızca web ve HQ). Mobil API değişmez. Tek etki: bildirim incelenirken dönem sonu kilidi en fazla 3 iş günü gecikebilir; firma durumu alanı aynı kalır.

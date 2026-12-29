@@ -408,6 +408,12 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - İK'nın başkası adına vekâlet açması yeni bir yetki olur; istenmedikçe yapılmayacak.
 - Eğitim görme yetkisi birimle sınırlı bir yetkili, kapsamı dışındaki kişide boş liste görür ("Görebildiğiniz eğitim kaydı yok").
 
+## Filigran ve önemli evrak (2026-12-30)
+
+- Kullanıcının yüklediği PDF'e etiket ve filigran basılmaz; yalnızca panelde üretilen sayfaya basılır.
+- Yayınlanmış evrakın saklanan PDF'i sonradan işaretlenince değişmez; etiket yeni sürümde basılır.
+- Gerçek logo ile çıktı ve yazıcıdan basım denenmedi.
+
 ## Dijital kimlik kartı (2026-12-30)
 
 - Karttaki "Kimlik kartı" (`employees.edit` yetkisi) önizleme ve dikey, iki yüzlü (54 × 86 mm) PDF verir; renk ve logo Belge tasarımından gelir. QR rehbere yalnız iş bilgisi ekler (ad, unvan, firma, iş e-postası, firma telefonu, dahili); ve kişinin cep telefonunu ekler (karar 2026-12-30); cep telefonu yalnızca o alanı görebilen yetkilinin bastığı karta girer. Kartı okutan herkes numarayı görür.

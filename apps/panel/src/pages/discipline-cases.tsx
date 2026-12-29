@@ -33,6 +33,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { ImportantSwitch, importantLabel } from "./important";
 import {
   DISCIPLINE_KINDS,
   type DisciplineCase,
@@ -379,7 +380,10 @@ function Detail({
         import("./pdf-firm"),
         import("./discipline-pdf"),
       ]);
-      const frame = await loadFrame(panel.tenantId, panel.tenantName);
+      const frame = {
+        ...(await loadFrame(panel.tenantId, panel.tenantName)),
+        label: await importantLabel(panel.tenantId, "discipline", [item.id]),
+      };
       const data = { person: item.name, no: caseNo(item), incidentOn: item.incident_on };
       const definition =
         paper === "decision"
@@ -577,6 +581,7 @@ function Detail({
           <p className="text-sm text-foreground-muted">
             {t("Firmanızın belge tasarımıyla hazırlanır.")}
           </p>
+          <ImportantSwitch module="discipline" recordId={item.id} />
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" onClick={() => void print("decision")}>
               <Download />
@@ -745,7 +750,10 @@ function StepForm({
         ]);
         const notice = await pdf.pdfBlob(
           pdf.noticeDefinition(
-            await loadFrame(panel.tenantId, panel.tenantName),
+            {
+              ...(await loadFrame(panel.tenantId, panel.tenantName)),
+              label: await importantLabel(panel.tenantId, "discipline", [item.id]),
+            },
             { person: item.name, no: caseNo(item), incidentOn: item.incident_on },
             (data as Texts).incident ?? "",
             day,

@@ -5,6 +5,7 @@ import { type Frame, type FrameInfo, RECORD_LOCALE } from "./pdf-frame";
 // The handover record is a legal document kept with the person, so it is always Turkish.
 
 export interface HandoverItem {
+  assignment_id?: string | null;
   tag: string;
   name: string;
   serial_no: string | null;
@@ -91,5 +92,12 @@ export async function handoverPdf(
 ): Promise<Blob> {
   // Loaded here: it reaches the database, which the page builder above does not need.
   const { loadFrame } = await import("./pdf-firm");
-  return pdfBlob(framed(...handoverPage(await loadFrame(tenantId, firm), person, items, use)));
+  const { importantLabel } = await import("./important");
+  const label = await importantLabel(
+    tenantId,
+    "assets",
+    items.flatMap((i) => i.assignment_id ?? []),
+  );
+  const frame = { ...(await loadFrame(tenantId, firm)), label };
+  return pdfBlob(framed(...handoverPage(frame, person, items, use)));
 }
