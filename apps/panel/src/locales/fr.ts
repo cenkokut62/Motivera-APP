@@ -7268,4 +7268,9 @@ export default {
   "Vekâlet kapalı.": "Délégation désactivée.",
   "Belge onayları": "Validations des documents",
   "Onay bekleyen ya da onaylanmış belge yok.": "Aucun document en attente ou validé.",
+  "Kimlik kartı": "Badge",
+  "QR kodu okutan kişi iş bilgilerini rehberine ekler.":
+    "Scanner le code QR ajoute les coordonnées professionnelles aux contacts.",
+  "Kimlik kartı hazırlanamadı. Yeniden deneyin.": "Le badge n’a pas pu être préparé. Réessayez.",
+  "Rehbere ekleme QR kodu": "Code QR d’ajout aux contacts",
 } satisfies Catalog;

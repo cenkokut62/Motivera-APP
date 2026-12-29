@@ -7322,4 +7322,10 @@ export default {
   "Vekâlet kapalı.": "Keine Vertretung aktiv.",
   "Belge onayları": "Dokumentbestätigungen",
   "Onay bekleyen ya da onaylanmış belge yok.": "Kein ausstehendes oder bestätigtes Dokument.",
+  "Kimlik kartı": "Ausweis",
+  "QR kodu okutan kişi iş bilgilerini rehberine ekler.":
+    "Wer den QR-Code scannt, speichert die Arbeitsdaten in seinen Kontakten.",
+  "Kimlik kartı hazırlanamadı. Yeniden deneyin.":
+    "Der Ausweis konnte nicht erstellt werden. Versuchen Sie es erneut.",
+  "Rehbere ekleme QR kodu": "QR-Code für die Kontakte",
 } satisfies Catalog;

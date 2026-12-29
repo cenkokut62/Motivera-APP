@@ -122,6 +122,7 @@ import { EmployeeOverview } from "./employee-overview";
 import { CardHeader } from "./employee-header";
 import { OffboardDialog, RestoreDialog } from "./offboard";
 import { RecordsSection, recordParts } from "./records-section";
+import { IdCardDialog } from "./id-card";
 import { CardNav } from "./employee-nav";
 import { ProbationDialog } from "./probation-dialog";
 
@@ -444,6 +445,7 @@ export function EmployeeCardView({
   const [nationalIdError, setNationalIdError] = useState<string>();
 
   const [periodOpen, setPeriodOpen] = useState(false);
+  const [idOpen, setIdOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
   /** Sections of a saved card opened for editing; the others are read. */
   const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
@@ -870,6 +872,15 @@ export function EmployeeCardView({
           ...(showDocuments
             ? [{ label: t("Belge"), icon: <FileText />, onClick: () => openTab(DOCUMENTS_TAB) }]
             : []),
+          ...(can("employees.edit")
+            ? [
+                {
+                  label: t("Kimlik kartı"),
+                  icon: <CircleUserRound />,
+                  onClick: () => setIdOpen(true),
+                },
+              ]
+            : []),
         ];
   const navItems = [
     { id: OVERVIEW_TAB, label: t("Özet"), icon: <LayoutDashboard /> },
@@ -1221,40 +1232,60 @@ export function EmployeeCardView({
       actions={back}
       header={
         isNew ? undefined : (
-          <CardHeader
-            // Links lead from card to card: nothing of the last person stays.
-            key={employee.id}
-            id={employee.id}
-            name={name}
-            photo={data.avatarUrl}
-            hasPhoto={hasPhoto}
-            role={[position?.name, department?.name].filter(Boolean).join(" · ")}
-            place={place}
-            status={STATUS[saved.status]}
-            form={saved}
-            listUrl={listUrl}
-            attention={
-              data.account && account.tone && account.tone !== "success"
-                ? {
-                    label:
-                      "run" in account && account.run === "phone"
-                        ? t("Giriş numarası farklı")
-                        : t("Hesap: {state}", { state: account.label }),
-                    tone: account.tone,
-                    onOpen: () => {
-                      openTab(OVERVIEW_TAB);
-                      focusWhenSettled(ACCESS_ID);
-                    },
-                  }
-                : undefined
-            }
-            actions={quickActions}
-            exit={exitAction}
-            unverified={unverified}
-            onPickPhoto={can("employees.edit") ? (file) => void pickPhoto(file) : undefined}
-            onRemovePhoto={() => void removePhoto()}
-            onConfirmHireDate={can("employees.edit") ? () => void confirmHireDate() : undefined}
-          />
+          <>
+            {idOpen && (
+              <IdCardDialog
+                tenantId={panel.tenantId}
+                tenantName={panel.tenantName}
+                onClose={() => setIdOpen(false)}
+                // What is saved, not what is being typed.
+                person={{
+                  firstName: saved.first_name,
+                  lastName: saved.last_name,
+                  employeeNo: saved.employee_no,
+                  title: saved.title || position?.name || "",
+                  department: department?.name ?? "",
+                  email: saved.work_email,
+                  extension: saved.extension,
+                  photoUrl: data.avatarUrl,
+                }}
+              />
+            )}
+            <CardHeader
+              // Links lead from card to card: nothing of the last person stays.
+              key={employee.id}
+              id={employee.id}
+              name={name}
+              photo={data.avatarUrl}
+              hasPhoto={hasPhoto}
+              role={[position?.name, department?.name].filter(Boolean).join(" · ")}
+              place={place}
+              status={STATUS[saved.status]}
+              form={saved}
+              listUrl={listUrl}
+              attention={
+                data.account && account.tone && account.tone !== "success"
+                  ? {
+                      label:
+                        "run" in account && account.run === "phone"
+                          ? t("Giriş numarası farklı")
+                          : t("Hesap: {state}", { state: account.label }),
+                      tone: account.tone,
+                      onOpen: () => {
+                        openTab(OVERVIEW_TAB);
+                        focusWhenSettled(ACCESS_ID);
+                      },
+                    }
+                  : undefined
+              }
+              actions={quickActions}
+              exit={exitAction}
+              unverified={unverified}
+              onPickPhoto={can("employees.edit") ? (file) => void pickPhoto(file) : undefined}
+              onRemovePhoto={() => void removePhoto()}
+              onConfirmHireDate={can("employees.edit") ? () => void confirmHireDate() : undefined}
+            />
+          </>
         )
       }
     >

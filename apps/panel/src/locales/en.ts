@@ -7177,4 +7177,9 @@ export default {
   "Vekâlet kapalı.": "Delegation is off.",
   "Belge onayları": "Document acknowledgements",
   "Onay bekleyen ya da onaylanmış belge yok.": "No document waiting or acknowledged.",
+  "Kimlik kartı": "ID card",
+  "QR kodu okutan kişi iş bilgilerini rehberine ekler.":
+    "Scanning the QR code adds the work details to contacts.",
+  "Kimlik kartı hazırlanamadı. Yeniden deneyin.": "The ID card could not be prepared. Try again.",
+  "Rehbere ekleme QR kodu": "QR code to add to contacts",
 } satisfies Catalog;
