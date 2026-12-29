@@ -2,25 +2,30 @@
 
 Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'deki her değişiklik bu klasörü aynı PR'da günceller (CLAUDE.md kural 6).
 
-## Mobil ekip için yapılacaklar (2026-12-27)
+## Mobil ekip için yapılacaklar (2026-12-30)
 
-`motivera-mobile` `main` (`8fcc636`) kodu okunarak çıkarıldı; hiçbiri cihazda denenmedi. Ayrıntı ilgili bölümlerdedir.
+`motivera-mobile` `main` (`8fcc636`) kodu bu depodaki sözleşmeyle karşılaştırılarak çıkarıldı; hiçbiri cihazda denenmedi. Ayrıntı ilgili bölümlerdedir. Sunucu işi gerekmez, hepsi geriye uyumlu.
 
-**Eksik (sunucu hazır, uygulamada yok)**
+**Önce bunlar (çalışan bugün telefonda yapamıyor)**
 
-1. **Çok soruluk anket:** `my_survey_forms`, `answer_survey_form`, `survey_reminder`. Bu ekran olmadan çok soruluk anketler telefonda görünmez ("Çalışan anketi").
-2. **Talep ayrıntısı:** `request_detail` (`can_message`, `can_remind`, `budget`), `request_messages`, `send_request_message`, `remind_request`; bildirim türü `request_message` ("Talep yazışması").
-3. **Duyuru ayrıntısı:** `announcement_details` (yayınlayan, en çok 5 dosya, bağlantılar) ve `my_announcements.pinned` ("Duyurular"). Bugün yalnızca ilk dosya açılıyor.
-4. **Evrak sürüm notu:** `my_documents.note`; `version` > 1 ise "Bu sürümde değişen: …".
-5. **Bildirim metni ve dokununca açılacak ekran:** `survey_reminder`, `request_message`, `policy_reminder` (push `data.policyId`), `policy_review`; yetkililerin listesinde ayrıca `chat_reminder`, `chat_task` (push yok).
-6. **Hatırlatma metni:** `approval_reminder` içinde `data.manual: true` ise "süresi doluyor" denmez.
-7. **Yazılı savunma (2026-12-28):** bildirim `defence_requested`, savunma ekranı ve dosya yükleme ("Yazılı savunma").
+1. **Yazılı savunma:** `my_discipline_cases`, `my_discipline_case`, `submit_defence`, özel depo `discipline`, bildirim `defence_requested` ("Yazılı savunma").
+2. **Çok soruluk anket:** `my_survey_forms`, `answer_survey_form`, bildirim `survey_reminder` ("Çalışan anketi"). Uygulama bugün yalnızca tek soruluk tavsiye anketini gösterir.
+3. **Bildirim metni ve dokununca açılacak ekran:** `defence_requested` (savunma ekranı), `survey_reminder` (anketler), `request_message` (talep ayrıntısı), `policy_reminder` (push `data.policyId`), `performance_reminder` (performans). `policy_review`, `chat_reminder`, `chat_task` yalnızca yetkililere gider: metin yeter, ekran açmayın. Bugün hepsi "Yeni bildirim: Talep" diye görünür.
+4. **Hatırlatma metni:** `approval_reminder` içinde `data.manual: true` ise "süresi doluyor" denmez.
+5. **Ortak görev etiketi:** "İK ortak görevi" sabit metni kaldırılır, `owner_name` kullanılır ("Süreçler: görevlerim").
+
+**Sonra**
+
+6. **Talep ayrıntısı:** `request_detail` (`can_message`, `can_remind`, `budget`), `request_messages`, `send_request_message`, `remind_request`.
+7. **Duyuru ayrıntısı:** `announcement_details` (yayınlayan, en çok 5 dosya, bağlantılar) ve `my_announcements.pinned`. Bugün yalnızca ilk dosya açılıyor.
+8. **Evrak sürüm notu:** `my_documents.note`; `version` > 1 ise "Bu sürümde değişen: …".
+9. **Performans:** `perf_ack` ("okudum"), `perf_view` yeni alanları `exempt`, `manager_name`, `acknowledged_on`, `plan`, `history`; puan yoksa 0 gösterilmez ("Performans").
 
 **İsteğe bağlı**
 
-- Vekile devir (`my_delegation`, `set_delegation`), gönderim öncesi şart kontrolü (`check_request`), sunucu taslağı (`request_drafts` tablosu; uygulama taslağı bugün yalnızca cihazda tutuyor), sekme rozetleri (`my_waiting`).
-- Onay kutusunda süre ve geçmiş kararlar (`my_approval_dues`, `my_decisions`, "Talep ayrıntısı").
-- Kartta `employee_personal.neighborhood` ve `school_department`, firmanın özel kart alanları (`custom_fields`; `kind = 'file'` atlanır).
+- Vekile devir (`my_delegation`, `set_delegation`), gönderim öncesi şart kontrolü (`check_request`), sunucu taslağı (`request_drafts` tablosu; uygulama taslağı yalnızca cihazda tutuyor), sekme rozetleri (`my_waiting`).
+- Onay kutusunda süre, geçmiş kararlar ve fotoğraf (`my_approval_dues`, `my_decisions`, `approval_photos`).
+- Kartta `employee_personal.neighborhood`, `school_department` ve firmanın özel kart alanları (`custom_fields`; `kind = 'file'` atlanır).
 
 **Henüz başlamayın:** ekip içi sohbet (yalnızca `panel.access` yetkilileri; sözleşme "Ekip içi sohbet" bölümünde). İki adımlı doğrulama isteyen firmada nasıl açılacağı karara bağlanmadı.
 
@@ -367,7 +372,7 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 
 ### Akış görevleri ve istenen bilgiler (2026-12-25)
 
-Akış bir kişiye görev verebilir ya da bilgi isteyebilir. **Mobil ekran henüz yok; yapılması gerekiyor**, paneli olmayan çalışan yanıtlayamaz ve görev süre dolunca üst yöneticiye geçer.
+Akış bir kişiye görev verebilir ya da bilgi isteyebilir. Paneli olmayan çalışan yalnızca mobilden yanıtlayabilir; yanıtlanmayan görev süre dolunca üst yöneticiye geçer.
 
 - `rpc('my_tasks', { p_tenant_id })` → `id, run_id, kind ('task' | 'ask'), title, note, fields[], flow_name, subject_name, created_at, due_at`. `flow_name` ve `run_id`, kişinin göremediği akışta `null` gelir; `subject_name` kişinin kendisi ise `null`.
 - `fields[]` = `{key, label, type: 'text' | 'number' | 'date' | 'bool', required}`; `task` türünde boştur.
@@ -566,11 +571,11 @@ Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için 
 
 | `topic` | Ekrandaki ad | Bildirim türleri |
 | --- | --- | --- |
-| `requests` | Taleplerim | `approval_decided`, `exception_offered`, `rules_rejected`, `flow_message`, `request_completed`, `request_withdrawn`, `advance_paid`, `advance_reminder`, `advance_converted`, `advance_document` |
+| `requests` | Taleplerim | `approval_decided`, `exception_offered`, `rules_rejected`, `flow_message`, `request_completed`, `request_withdrawn`, `advance_paid`, `advance_reminder`, `advance_converted`, `advance_document`, `advance_payment`, `iban_decided`, `request_message` |
 | `announcements` | Duyurular | `announcement`, `announcement_reminder` |
 | `celebrations` | Kutlamalar | `celebration`, `congratulation` |
-| `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `document_reminder`, `asset_assigned`, `policy_published`, `policy_reminder`, `policy_review` |
-| `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment`, `task_assigned`, `task_reminder`, `survey_open`, `survey_reminder` |
+| `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `training_expiring`, `document_reminder`, `asset_assigned`, `policy_published`, `policy_reminder`, `policy_review` |
+| `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment`, `task_assigned`, `task_reminder`, `survey_open`, `survey_reminder`, `performance_stage`, `performance_reminder` |
 
 Diğer türler (başta `approval_requested`) kapatılamaz; ekranda "Onayınızı bekleyen işler her zaman gelir" yazın. Tanımadığınız bir `topic` gelirse o satırı göstermeyin.
 
@@ -656,6 +661,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-30** — Doküman güncellendi: mobil ekip listesi `8fcc636` koduna göre yenilendi, push grubu tablosuna eksik türler eklendi. API değişmedi. Aynı günkü panel işleri (kimlik kartı, Kayıtlar sekmesi, İSG süreleri, kart kısayolları) mobil sözleşmeyi değiştirmez.
 - **2026-12-28** — Havale ile ödeme bildirimi (yalnızca web ve HQ). Mobil API değişmez. Tek etki: bildirim incelenirken dönem sonu kilidi en fazla 3 iş günü gecikebilir; firma durumu alanı aynı kalır.
 - **2026-12-28** — Yazılı savunma: yeni bildirim türü `defence_requested`, RPC `my_discipline_cases`, `my_discipline_case`, `submit_defence`, özel depo `discipline`. Yeni uçlar; geriye uyumlu (eski uygulama bildirimi tanımadığı tür olarak görür).
 - **2026-12-28** — Yeni yetki `chat.groups` (Sohbette grup kur): `chat_start` ile grup açmak bu yetkiyi ister (`42501`). Bugün panele girebilen her rol bu yetkiyi aldı; firma kaldırabilir. Birebir sohbet ve mevcut gruplar etkilenmez.
