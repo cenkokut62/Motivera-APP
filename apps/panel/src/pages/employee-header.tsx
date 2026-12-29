@@ -38,6 +38,7 @@ export function CardHeader({
   form,
   listUrl,
   attention,
+  actions = [],
   exit,
   unverified,
   onPickPhoto,
@@ -58,6 +59,8 @@ export function CardHeader({
   /** Something wrong with the sign-in account, and where to fix it. */
   attention?: { label: string; tone: BadgeTone; onOpen: () => void };
   unverified: boolean;
+  /** What is done most for this person; each opens its part of the card. */
+  actions?: { label: string; icon: ReactNode; onClick: () => void }[];
   /** Ending the employment, or taking an ending back; missing when the viewer may not. */
   exit?: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean };
   /** Missing when the viewer may not change the photo. */
@@ -88,8 +91,8 @@ export function CardHeader({
           {t("Personel listesi")}
         </Link>
       </Button>
-      <div className="rounded-frame border border-border bg-card p-2 shadow-shell">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-4 rounded-shell border border-border/70 bg-background p-4 sm:flex-nowrap sm:gap-5 sm:p-5">
+      <div className="flex flex-col">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-4 py-2 sm:flex-nowrap sm:gap-5">
           {onPickPhoto ? (
             <>
               <input
@@ -214,6 +217,16 @@ export function CardHeader({
             </div>
           )}
         </div>
+        {actions.length > 0 && (
+          <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+            {actions.map((a) => (
+              <Button key={a.label} type="button" variant="ghost" size="sm" onClick={a.onClick}>
+                {a.icon}
+                {a.label}
+              </Button>
+            ))}
+          </div>
+        )}
         {stops.length > 0 && <Lifeline stops={stops} form={form} today={today} />}
         {unverified && (
           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-card border border-warning/30 bg-warning/10 px-4 py-2.5 text-sm">

@@ -846,6 +846,27 @@ export function EmployeeCardView({
     ...(showChecklists ? [CHECKLIST_TAB] : []),
   ];
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
+  // What HR does most for a person, one press from the header; each opens the part that does it.
+  const quickActions =
+    isNew || left
+      ? []
+      : [
+          ...(can("employees.leave.edit")
+            ? [{ label: t("İzin"), icon: <CalendarDays />, onClick: () => openTab(LEAVE_TAB) }]
+            : []),
+          ...(showAssets
+            ? [
+                {
+                  label: t("Zimmet"),
+                  icon: <MODULE_ICONS.zimmet />,
+                  onClick: () => openTab(ASSETS_TAB),
+                },
+              ]
+            : []),
+          ...(showDocuments
+            ? [{ label: t("Belge"), icon: <FileText />, onClick: () => openTab(DOCUMENTS_TAB) }]
+            : []),
+        ];
   const navItems = [
     { id: OVERVIEW_TAB, label: t("Özet"), icon: <LayoutDashboard /> },
     ...groups.map((g) => {
@@ -1222,6 +1243,7 @@ export function EmployeeCardView({
                   }
                 : undefined
             }
+            actions={quickActions}
             exit={exitAction}
             unverified={unverified}
             onPickPhoto={can("employees.edit") ? (file) => void pickPhoto(file) : undefined}
@@ -1311,7 +1333,7 @@ export function EmployeeCardView({
             <Tabs
               value={tab}
               onValueChange={openTab}
-              className="flex min-w-0 flex-col gap-4 [&_[role=tabpanel]]:mt-0"
+              className="flat flex min-w-0 flex-col gap-6 [&_[role=tabpanel]]:mt-0"
             >
               <CardNav
                 items={navItems}

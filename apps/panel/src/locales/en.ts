@@ -7153,4 +7153,7 @@ export default {
   "Personel kartını düzenle (pozisyon, istihdam, avatar)":
     "Edit the employee card (position, employment, avatar)",
   "İşten ayır, ayrılışı geri al": "End employment and take it back",
+  "Bekleyen işler": "Waiting",
+  "{count} açık görev": "{count} open tasks",
+  "{count} açık avans": "{count} open advances",
 } satisfies Catalog;

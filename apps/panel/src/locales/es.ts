@@ -7188,4 +7188,7 @@ export default {
   "Personel kartını düzenle (pozisyon, istihdam, avatar)":
     "Editar la ficha (puesto, empleo, avatar)",
   "İşten ayır, ayrılışı geri al": "Dar de baja y anularlo",
+  "Bekleyen işler": "Pendientes",
+  "{count} açık görev": "{count} tareas abiertas",
+  "{count} açık avans": "{count} anticipos pendientes",
 } satisfies Catalog;

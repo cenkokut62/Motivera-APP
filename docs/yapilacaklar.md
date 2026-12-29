@@ -399,3 +399,5 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Canlıda bakılacak: test firmasında bir kişiyi ileri tarihle ayırıp gece kendiliğinden kapandığını görmek.
 
 - Veritabanı testi (2026-12-29): `celebrations`, `demo_firms`, `in_app_notifications`, `push_preferences` canlı veritabanında işten ayırma migration’ı olmadan da düşüyor (toplam 6 kontrol); nedeni bakılacak. `advance_emergency` süre sınırı kontrolü ara sıra düşüyor.
+
+- Personel kartı kartsız düzene geçti (2026-12-29); ücret, belge gibi alt bölümlerin içindeki kendi kutuları tek tek bakılmadı. Canlıda her sekme gezilecek.

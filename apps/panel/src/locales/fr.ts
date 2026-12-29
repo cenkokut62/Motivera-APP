@@ -7244,4 +7244,7 @@ export default {
   "Personel kartını düzenle (pozisyon, istihdam, avatar)":
     "Modifier la fiche (poste, emploi, avatar)",
   "İşten ayır, ayrılışı geri al": "Mettre fin au contrat et l’annuler",
+  "Bekleyen işler": "En attente",
+  "{count} açık görev": "{count} tâches ouvertes",
+  "{count} açık avans": "{count} avances en cours",
 } satisfies Catalog;
