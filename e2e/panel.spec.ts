@@ -3750,6 +3750,7 @@ test("an ending contract is extended and missing details are asked for by messag
       my_permissions: ["panel.access", "employees.view", "employees.edit"],
       my_features: ["flows", "chat"],
       chat_start: chat,
+      chat_people: [{ user_id: "00000000-0000-4000-a000-0000000000f3" }],
       chat_list: [{ ...CHAT_DIRECT, id: chat }],
     },
     tables: {
@@ -3795,4 +3796,33 @@ test("an ending contract is extended and missing details are asked for by messag
   expect(calls.chat_start![0]).toMatchObject({
     p_users: ["00000000-0000-4000-a000-0000000000f3"],
   });
+});
+
+test("no chat request is offered for someone without panel access", async ({ page }) => {
+  const id = "00000000-0000-4000-a000-0000000000e4";
+  await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view", "employees.edit"],
+      my_features: ["flows", "chat"],
+      chat_people: [],
+    },
+    tables: {
+      employees: [
+        {
+          id,
+          user_id: "00000000-0000-4000-a000-0000000000f4",
+          first_name: "Can",
+          last_name: "Öz",
+          employee_no: "20",
+          status: "active",
+          hire_date: "2025-01-06",
+          position_id: null,
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/personel/${id}`);
+  await expect(page.getByRole("button", { name: "İş e-postası ekle" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Kişiden mesajla iste" })).toHaveCount(0);
 });
