@@ -3723,3 +3723,18 @@ test("the personnel card prints an ID card", async ({ page }) => {
   await dialog.getByRole("button", { name: "PDF indir" }).click();
   await (await download).saveAs("test-results/id-card.pdf");
 });
+
+test("the trainings page offers the statutory repeat period", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: {
+      my_features: ["flows", "training"],
+      my_permissions: ["panel.access", "employees.training.view", "employees.training.edit"],
+    },
+    tables: { tenant_profiles: [{ hazard_class: "medium" }], trainings: [], training_records: [] },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/egitimler");
+  await expect(page.getByText(/en geç 24 ayda bir/)).toBeVisible();
+  await page.getByRole("button", { name: "Forma doldur" }).click();
+  await expect(page.getByLabel("Geçerlilik (ay, isteğe bağlı)")).toHaveValue("24");
+});

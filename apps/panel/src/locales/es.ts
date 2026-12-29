@@ -7218,4 +7218,12 @@ export default {
   "Kimlik kartı hazırlanamadı. Yeniden deneyin.":
     "No se pudo preparar la tarjeta. Inténtelo de nuevo.",
   "Rehbere ekleme QR kodu": "Código QR para añadir a contactos",
+  "Periyodik muayenenin süresi {date} tarihinde doldu.":
+    "El reconocimiento periódico venció el {date}.",
+  "Sonraki periyodik muayene en geç {date}.": "Próximo reconocimiento a más tardar el {date}.",
+  "Tehlike sınıfınızda süre en çok {years} yıl; çocuk, genç ve gebe çalışanlarda 6 ay. İşyeri hekimi kısaltabilir.":
+    "En su clase de peligrosidad el máximo es {years} años; 6 meses para menores, jóvenes y embarazadas. El médico del trabajo puede acortarlo.",
+  "Tehlike sınıfınızda temel İSG eğitimi en geç {count} ayda bir tekrarlanır.":
+    "En su clase de peligrosidad, la formación básica en seguridad se repite como máximo cada {count} meses.",
+  "Forma doldur": "Rellenar el formulario",
 } satisfies Catalog;

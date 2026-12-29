@@ -7182,4 +7182,12 @@ export default {
     "Scanning the QR code adds the work details to contacts.",
   "Kimlik kartı hazırlanamadı. Yeniden deneyin.": "The ID card could not be prepared. Try again.",
   "Rehbere ekleme QR kodu": "QR code to add to contacts",
+  "Periyodik muayenenin süresi {date} tarihinde doldu.":
+    "The periodic examination was due on {date}.",
+  "Sonraki periyodik muayene en geç {date}.": "Next periodic examination by {date} at the latest.",
+  "Tehlike sınıfınızda süre en çok {years} yıl; çocuk, genç ve gebe çalışanlarda 6 ay. İşyeri hekimi kısaltabilir.":
+    "For your hazard class the limit is {years} years; 6 months for children, young and pregnant employees. The workplace doctor may shorten it.",
+  "Tehlike sınıfınızda temel İSG eğitimi en geç {count} ayda bir tekrarlanır.":
+    "For your hazard class, basic health and safety training repeats every {count} months at the latest.",
+  "Forma doldur": "Fill in the form",
 } satisfies Catalog;

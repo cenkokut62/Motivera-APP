@@ -21,8 +21,12 @@ import {
 } from "@motivera/ui";
 import { GraduationCap } from "@motivera/ui/icons";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { TRAINING_MONTHS, useHazard } from "../lib/isg";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+
+/** The name the suggested training is saved under: a record, so it stays Turkish. */
+const ISG_TRAINING = "Temel İSG eğitimi"; // i18n-stored
 
 interface Training {
   id: string;
@@ -301,6 +305,7 @@ function Catalogue({
   const panel = usePanel();
   const [title, setTitle] = useState("");
   const [months, setMonths] = useState("");
+  const hazard = useHazard(panel.tenantId);
 
   async function add(e: FormEvent) {
     e.preventDefault();
@@ -338,6 +343,26 @@ function Catalogue({
             />
           ))}
         </Rows>
+      )}
+      {canEdit && hazard && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground-muted">
+          {t("Tehlike sınıfınızda temel İSG eğitimi en geç {count} ayda bir tekrarlanır.", {
+            count: TRAINING_MONTHS[hazard],
+          })}
+          {!trainings.some((x) => x.name === ISG_TRAINING) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setTitle(ISG_TRAINING);
+                setMonths(String(TRAINING_MONTHS[hazard]));
+              }}
+            >
+              {t("Forma doldur")}
+            </Button>
+          )}
+        </p>
       )}
       {canEdit && (
         <form onSubmit={add} className="flex flex-wrap items-end gap-3">

@@ -413,3 +413,10 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Karttaki "Kimlik kartı" (`employees.edit` yetkisi) önizleme ve banka kartı boyutunda PDF verir; renk ve logo Belge tasarımından gelir. QR rehbere yalnız iş bilgisi ekler (ad, unvan, firma, iş e-postası, firma telefonu, dahili); cep telefonu girmez.
 - QR gerçek telefonla okutulmadı; fotoğraflı ve logolu PDF canlıda denenecek.
 - Toplu kart basımı ve çalışanın mobilde kendi kartını görmesi yapılmadı.
+
+## İSG süreleri (2026-12-30)
+
+- Sağlık sekmesinde sonraki periyodik muayene tarihi ve Eğitimler sayfasında temel İSG eğitimi için önerilen süre, firma profilindeki tehlike sınıfından hesaplanır (kaynak: `apps/panel/src/lib/isg.ts`).
+- Muayene için otomatik hatırlatma yok: tarih şifreli özel nitelikli veridir; gece işinin bunu açması yeni bir veri işleme olur, KVKK görüşü olmadan yapılmadı.
+- Çocuk, genç ve gebe çalışanlardaki 6 aylık sınır yalnız metinle belirtilir, kişiye göre hesaplanmaz.
+- İşe başlama eğitimi ve ders saati süreleri izlenmiyor.
