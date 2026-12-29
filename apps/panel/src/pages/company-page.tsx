@@ -51,7 +51,7 @@ import {
   profileProgress,
 } from "@motivera/ui/tenant-profile";
 import { ImageUp } from "lucide-react";
-import { BookText, Link2, ShieldCheck, Trash2 } from "@motivera/ui/icons";
+import { BookText, House, Link2, ShieldCheck, Trash2 } from "@motivera/ui/icons";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useList } from "../lib/lists";
@@ -141,7 +141,7 @@ export function CompanyPage() {
       {data && (
         <Tabs defaultValue="info" className="flat settings">
           <TabsList>
-            <TabsTrigger value="info" icon={<SECTION_ICONS.genel />}>
+            <TabsTrigger value="info" icon={<House />}>
               {t("Firma bilgileri")}
             </TabsTrigger>
             <TabsTrigger value="access" icon={<ShieldCheck />}>
