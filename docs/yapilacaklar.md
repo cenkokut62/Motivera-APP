@@ -407,3 +407,9 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Sekme yalnız okur: talepler, onayını bekleyenler, eğitimler, performans (son 3 dönem), politika ve belge onayları. Canlıda test firmasında gezilecek.
 - İK'nın başkası adına vekâlet açması yeni bir yetki olur; istenmedikçe yapılmayacak.
 - Eğitim görme yetkisi birimle sınırlı bir yetkili, kapsamı dışındaki kişide boş liste görür ("Görebildiğiniz eğitim kaydı yok").
+
+## Dijital kimlik kartı (2026-12-30)
+
+- Karttaki "Kimlik kartı" (`employees.edit` yetkisi) önizleme ve banka kartı boyutunda PDF verir; renk ve logo Belge tasarımından gelir. QR rehbere yalnız iş bilgisi ekler (ad, unvan, firma, iş e-postası, firma telefonu, dahili); cep telefonu girmez.
+- QR gerçek telefonla okutulmadı; fotoğraflı ve logolu PDF canlıda denenecek.
+- Toplu kart basımı ve çalışanın mobilde kendi kartını görmesi yapılmadı.

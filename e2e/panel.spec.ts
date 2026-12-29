@@ -3691,3 +3691,35 @@ test("the card gathers what other modules hold on the person", async ({ page }) 
   await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/records.png" });
 });
+
+test("the personnel card prints an ID card", async ({ page }) => {
+  const id = "00000000-0000-4000-a000-0000000000e5";
+  await mockBackend(page, {
+    rpc: { my_permissions: ["panel.access", "employees.view", "employees.edit"] },
+    tables: {
+      employees: [
+        {
+          id,
+          first_name: "Burak",
+          last_name: "Şahin",
+          employee_no: "31",
+          status: "active",
+          hire_date: "2024-03-01",
+          position_id: null,
+          title: "Satış Uzmanı",
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/personel/${id}`);
+  await page.getByRole("button", { name: "Kimlik kartı" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Sicil no 31")).toBeVisible();
+  await expect(dialog.getByRole("img", { name: "Rehbere ekleme QR kodu" })).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/id-card.png" });
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "PDF indir" }).click();
+  await (await download).saveAs("test-results/id-card.pdf");
+});

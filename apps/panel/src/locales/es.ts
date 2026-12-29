@@ -7212,4 +7212,10 @@ export default {
   "Vekâlet kapalı.": "Delegación desactivada.",
   "Belge onayları": "Aceptación de documentos",
   "Onay bekleyen ya da onaylanmış belge yok.": "Ningún documento pendiente ni aceptado.",
+  "Kimlik kartı": "Tarjeta de identificación",
+  "QR kodu okutan kişi iş bilgilerini rehberine ekler.":
+    "Al escanear el código QR se guardan los datos de trabajo en los contactos.",
+  "Kimlik kartı hazırlanamadı. Yeniden deneyin.":
+    "No se pudo preparar la tarjeta. Inténtelo de nuevo.",
+  "Rehbere ekleme QR kodu": "Código QR para añadir a contactos",
 } satisfies Catalog;
