@@ -255,7 +255,7 @@ Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kar
 
 `rpc('my_id_card', { p_tenant_id })` yalnızca oturumdaki kişinin kendi kartını döner; kartı yoksa, ayrıldıysa ya da firma askıdaysa `null`. Rol ve paket koşulu yoktur.
 
-- Alanlar: `first_name`, `last_name`, `employee_no`, `title` (boşsa pozisyon adı), `department`, `work_email`, `extension`, `mobile_phone` (E.164), `avatar_path` (`avatars` kovası), `firm_name`, `firm_phone`, `logo_path` (`logos` kovası; boşsa firma adını yazın), `accent` (firmanın belge vurgu rengi, `#RRGGBB`). Boş metin alanları `""` gelir; boş satır çizmeyin.
+- Alanlar: `first_name`, `last_name`, `employee_no`, `hire_date` (`YYYY-MM-DD`), `title` (boşsa pozisyon adı), `department`, `work_email`, `extension`, `mobile_phone` (E.164), `avatar_path` (`avatars` kovası), `firm_name`, `firm_phone`, `logo_path` (`logos` kovası; boşsa firma adını yazın), `accent` (firmanın belge vurgu rengi, `#RRGGBB`). Boş metin alanları `""` gelir; boş satır çizmeyin.
 - QR içeriği panelle aynı vCard 3.0'dır, satırlar `\r\n` ile birleşir, değeri boş satır yazılmaz, `\ ; ,` ters bölüyle kaçırılır:
   `BEGIN:VCARD`, `VERSION:3.0`, `N:soyad;ad;;;`, `FN:ad soyad`, `ORG:firm_name`, `TITLE:title`, `EMAIL;TYPE=WORK:work_email`, `TEL;TYPE=CELL:mobile_phone`, `TEL;TYPE=WORK:firm_phone`, `NOTE:Dahili {extension}`, `END:VCARD`. Hata düzeltme seviyesi `M`.
 - QR dışında veri taşımaz ve doğrulama bağlantısı yoktur. Kart verisini cihazda kalıcı saklamayın.
