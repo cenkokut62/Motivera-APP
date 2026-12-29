@@ -224,6 +224,19 @@ export function EmployeeOverview({
   const late = openRuns?.reduce((n, r) => n + r.overdue, 0) ?? 0;
   const waiting = openAssets?.filter((a) => !a.confirmed_at).length ?? 0;
 
+  // What waits on someone for this person; dates have their own list below.
+  const pending = [
+    waiting > 0 && {
+      tab: "zimmet",
+      title: t("{count} teslim onayı bekliyor", { count: waiting }),
+    },
+    tasks > 0 && { tab: "surecler", title: t("{count} açık görev", { count: tasks }) },
+    (advances?.open ?? 0) > 0 && {
+      tab: "avans",
+      title: t("{count} açık avans", { count: advances!.open }),
+    },
+  ].filter((x): x is { tab: string; title: string } => !!x);
+
   const position = positionOf(ctx);
   const department = data.org.departments.find((d) => d.id === position?.department_id);
   const team = data.org.teams.find((t) => t.id === position?.team_id);
@@ -249,7 +262,7 @@ export function EmployeeOverview({
   );
 
   const hasFigures = Boolean(advances || more?.leave || openAssets || openRuns);
-  const hasMain = !left || missing.length > 0;
+  const hasMain = !left || missing.length > 0 || pending.length > 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -313,7 +326,27 @@ export function EmployeeOverview({
       )}
       <div className={cn("grid items-start gap-4", hasMain && "xl:grid-cols-[3fr_2fr]")}>
         {hasMain && (
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-6">
+            {pending.length > 0 && (
+              <Block title={t("Bekleyen işler")} icon={ClipboardList}>
+                <Rows>
+                  {pending.map((x) => (
+                    <Row
+                      key={x.tab}
+                      title={
+                        <button
+                          type="button"
+                          onClick={() => onOpen(x.tab)}
+                          className="rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {x.title}
+                        </button>
+                      }
+                    />
+                  ))}
+                </Rows>
+              </Block>
+            )}
             {!left && (
               <Block
                 title={t("Yaklaşan tarihler")}

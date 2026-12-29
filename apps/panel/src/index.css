@@ -99,6 +99,53 @@ body .driver-popover-arrow {
   box-shadow: none;
   color: var(--foreground-muted);
 }
+.flat [data-slot="rows"],
+.flat [data-slot="table-frame"],
+.flat [data-slot="data-table"] {
+  margin-inline: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+.flat [data-slot="figures"] {
+  gap: 0;
+  border-block: 1px solid var(--border);
+}
+.flat [data-slot="figures"] > * {
+  border-width: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.flat [data-slot="figures"] dd:last-child {
+  background: none;
+  padding: 0 0.25rem;
+}
+.flat [data-slot="figures"] [data-slot="icon-tile"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: none;
+  box-shadow: none;
+}
+@media (min-width: 420px) {
+  .flat [data-slot="figures"] > :nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+}
+@media (min-width: 80rem) {
+  .flat [data-slot="figures"] > * + * {
+    border-left: 1px solid var(--border);
+  }
+}
+/* Rows line up with the heading above; the hover surface reaches just past it. */
+.flat [data-slot="block-body"]:has([data-slot="row"]) {
+  margin-inline: -0.625rem;
+}
+.flat [data-slot="rows"] [data-slot="row"] + [data-slot="row"] {
+  border-top: 1px solid var(--border);
+}
 /* Settings read in two columns on a wide screen: what it is, then the control. */
 @media (min-width: 80rem) {
   .flat.settings [data-slot="block"] {

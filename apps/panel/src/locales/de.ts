@@ -7297,4 +7297,7 @@ export default {
   "Personel kartını düzenle (pozisyon, istihdam, avatar)":
     "Personalkarte bearbeiten (Position, Anstellung, Avatar)",
   "İşten ayır, ayrılışı geri al": "Arbeitsverhältnis beenden und zurücknehmen",
+  "Bekleyen işler": "Offene Punkte",
+  "{count} açık görev": "{count} offene Aufgaben",
+  "{count} açık avans": "{count} offene Vorschüsse",
 } satisfies Catalog;

@@ -3557,3 +3557,49 @@ test("leaving is planned from the card, called off, and a refused write is not c
     .poll(() => calls["PATCH employees"])
     .toContainEqual({ status: "active", leave_date: null, leave_reason: null });
 });
+
+test("the personnel card shows what waits and offers what is done most", async ({ page }) => {
+  const id = "00000000-0000-4000-a000-0000000000e3";
+  await mockBackend(page, {
+    rpc: {
+      my_permissions: [
+        "panel.access",
+        "employees.view",
+        "employees.edit",
+        "employees.offboard",
+        "employees.leave.view",
+        "employees.leave.edit",
+        "assets.manage",
+      ],
+      employee_leave: [{ balance: 14, used: 6, next_accrual_on: "2027-03-01" }],
+      employee_assets: [{ name: "Dizüstü bilgisayar", confirmed_at: null, returned_at: null }],
+    },
+    tables: {
+      employees: [
+        {
+          id,
+          first_name: "Zeynep",
+          last_name: "Kaya",
+          employee_no: "24",
+          status: "active",
+          hire_date: "2024-03-01",
+          mobile_phone: "+905321234567",
+          work_email: "zeynep.kaya@ornektekstil.com.tr",
+          position_id: null,
+        },
+      ],
+    },
+  });
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/personel/${id}`);
+  await expect(page.getByRole("button", { name: "1 teslim onayı bekliyor" })).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "test-results/card.png" });
+  await page.setViewportSize({ width: 390, height: 1400 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "test-results/card-phone.png" });
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.getByRole("button", { name: "İzin", exact: true }).click();
+  await expect(page).toHaveURL(/sekme=izin|#izin|izin/);
+});

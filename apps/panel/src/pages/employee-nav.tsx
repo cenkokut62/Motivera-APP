@@ -69,10 +69,8 @@ export function CardNav({
       <div ref={mark} aria-hidden className="-mb-4 h-px scroll-mt-14 md:scroll-mt-0" />
       <div
         className={cn(
-          "sticky top-14 z-20 flex flex-col gap-1.5 rounded-shell border p-1.5 transition-[background-color,box-shadow] duration-(--duration-panel) md:top-2",
-          stuck
-            ? "border-border bg-background/95 shadow-(--shadow-pop) backdrop-blur"
-            : "border-border bg-card",
+          "sticky top-14 z-20 flex flex-col gap-1.5 border-y border-border py-1.5 transition-[background-color,box-shadow] duration-(--duration-panel) md:top-2",
+          stuck ? "bg-background/95 backdrop-blur" : "bg-transparent",
         )}
       >
         <div className="flex min-w-0 items-center gap-3">
