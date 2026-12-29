@@ -1,4 +1,4 @@
-import { dateLocale, t } from "@motivera/ui/i18n";
+import { dateLocale, t, storedLocale } from "@motivera/ui/i18n";
 import { MODULE_ICONS } from "../lib/module-icons";
 import {
   Alert,
@@ -115,7 +115,7 @@ import { AdvanceCardSection } from "./advance-card-section";
 import { PayrollSection } from "./payroll-section";
 import { HistorySection } from "./history-section";
 import { SpecialSection } from "./special-section";
-import { isValidNationalId } from "@motivera/shared";
+import { serverText, isValidNationalId } from "@motivera/shared";
 import { useList } from "../lib/lists";
 import { FieldValues, ReviewStep, type StepInfo, StepList } from "./employee-steps";
 import { EmployeeOverview } from "./employee-overview";
@@ -287,6 +287,7 @@ function saveError(error: { code?: string; message: string }) {
   if (error.code === "23503") return t("Seçilen lokasyon pozisyonun organizasyonunda değil.");
   if (error.code === "P0001" || error.code === "23502") return error.message;
   if (error.code === "42501") return t("Bu işlem için yetkiniz yok.");
+  if (error.code === "22023") return serverText(error.message, storedLocale());
   return t("Kaydedilemedi. Bilgileri kontrol edip tekrar deneyin.");
 }
 
@@ -525,7 +526,12 @@ export function EmployeeCardView({
     return !isPersonal(k) || isNew || can("employees.personal.view");
   };
   const editable = (k: Key) =>
-    isNew ? true : isPersonal(k) ? can("employees.personal.edit") : can("employees.edit");
+    isNew
+      ? true
+      : isPersonal(k)
+        ? can("employees.personal.edit")
+        : can("employees.edit") &&
+          ((k !== "leave_date" && k !== "leave_reason") || can("employees.offboard"));
   const groups = cardGroups(visible, sections, isNew ? NEW_STEPS : undefined);
   const current = Math.min(step, groups.length);
   const canSave = isNew || can("employees.edit") || can("employees.personal.edit");

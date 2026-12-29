@@ -23,6 +23,12 @@ import { LogOut, Undo2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
+/** A row the update policy filters out answers without an error, so the row is asked back. */
+const write = async (id: string, values: Record<string, string | null>) => {
+  const { data, error } = await supabase.from("employees").update(values).eq("id", id).select("id");
+  return error ?? (data?.length ? null : { code: "42501", message: "İşten ayırma yetkiniz yok." });
+};
+
 const localToday = () => new Date().toLocaleDateString("sv-SE");
 
 /** The database's own sentences are meant for the person. */
@@ -100,10 +106,11 @@ export function OffboardDialog({
     setTried(true);
     if (!date || !reason || early) return;
     setBusy(true);
-    const { error: failed } = await supabase
-      .from("employees")
-      .update({ status: later ? "leaving" : "left", leave_date: date, leave_reason: reason })
-      .eq("id", person.id);
+    const failed = await write(person.id, {
+      status: later ? "leaving" : "left",
+      leave_date: date,
+      leave_reason: reason,
+    });
     setBusy(false);
     if (failed) return setError(failText(failed));
     toast.success(later ? t("Ayrılış planlandı") : t("İşten ayrıldı"), {
@@ -201,10 +208,11 @@ export function RestoreDialog({
   const [busy, setBusy] = useState(false);
   async function restore() {
     setBusy(true);
-    const { error } = await supabase
-      .from("employees")
-      .update({ status: "active", leave_date: null, leave_reason: null })
-      .eq("id", person.id);
+    const error = await write(person.id, {
+      status: "active",
+      leave_date: null,
+      leave_reason: null,
+    });
     setBusy(false);
     if (error) return toast.error(t("Kaydedilemedi"), { description: failText(error) });
     toast.success(left ? t("İşe geri alındı") : t("Ayrılıştan vazgeçildi"), {

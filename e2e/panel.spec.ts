@@ -3505,3 +3505,55 @@ test("employment is ended from the personnel list", async ({ page }) => {
     .poll(() => calls["PATCH employees"])
     .toEqual([{ status: "left", leave_date: "2024-05-31", leave_reason: "03" }]);
 });
+
+test("leaving is planned from the card, called off, and a refused write is not called a success", async ({
+  page,
+}) => {
+  const id = "00000000-0000-4000-a000-0000000000e2";
+  const person = {
+    id,
+    first_name: "Ayşe",
+    last_name: "Demir",
+    employee_no: "18",
+    status: "active",
+    hire_date: "2024-03-01",
+    position_id: null,
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view", "employees.edit", "employees.offboard"],
+    },
+    tables: { employees: [person] },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/personel/${id}`);
+  const open = async () => {
+    await page.getByRole("button", { name: "İşten ayır" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Son çalışma günü").fill("2099-05-31");
+    await dialog.getByRole("combobox").click();
+    await page.getByRole("option", { name: /^03 / }).click();
+    await dialog.getByRole("button", { name: "Ayrılışı planla" }).click();
+    return dialog;
+  };
+  // The update policy filters the row out: no error, no row.
+  const refuse = (route: import("@playwright/test").Route) =>
+    route.request().method() === "PATCH"
+      ? route.fulfill({ json: [], headers: { "access-control-allow-origin": "*" } })
+      : route.fallback();
+  await page.route("http://supabase.test/rest/v1/employees*", refuse);
+  const dialog = await open();
+  await expect(dialog.getByText("yetkiniz yok")).toBeVisible();
+  await page.unroute("http://supabase.test/rest/v1/employees*", refuse);
+  await dialog.getByRole("button", { name: "Vazgeç" }).click();
+
+  person.status = "leaving";
+  Object.assign(person, { leave_date: "2099-05-31", leave_reason: "03" });
+  await page.reload();
+  await expect(page.getByText("Erişim ertesi gün kendiliğinden kapanır")).toBeVisible();
+  await page.getByRole("button", { name: "Ayrılıştan vazgeç" }).click();
+  await page.getByRole("button", { name: "Vazgeçildi olarak işaretle" }).click();
+  await expect
+    .poll(() => calls["PATCH employees"])
+    .toContainEqual({ status: "active", leave_date: null, leave_reason: null });
+});
