@@ -159,6 +159,8 @@ reset role;
 
 -- Anonymising a card: the leaver's message, draft and switch are gone.
 update public.tenants set employee_retention_years = 1 where id = pg_temp.tid('rt-test-a');
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', hire_date = date '2023-01-01', leave_date = date '2024-01-01', leave_reason = '03'
   where id in (pg_temp.emp('ST'), pg_temp.emp('DP'));
 select set_config('motivera.st', pg_temp.emp('ST')::text, true), set_config('motivera.dp', pg_temp.emp('DP')::text, true);

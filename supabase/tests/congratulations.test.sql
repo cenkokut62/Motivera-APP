@@ -123,6 +123,8 @@ select is(pg_temp.pushes(), 0, 'the celebrations group switches it off');
 update private.congratulations set created_at = now() - interval '91 days' where employee_id = pg_temp.emp('NW');
 select private.notifications_cleanup();
 select is((select count(*)::int from private.congratulations where tenant_id = pg_temp.tid()), 3, 'they go after 90 days');
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', leave_date = pg_temp.today(), leave_reason = '03' where id = pg_temp.emp('GM');
 set local role authenticated;
 select pg_temp.as_user('a1');

@@ -87,6 +87,8 @@ insert into public.assets (id, tenant_id, tag, name, status)
 insert into public.asset_assignments (tenant_id, asset_id, employee_id)
   select pg_temp.tid('db-test-a'), '60000000-0000-4000-a000-0000000071a1', id from public.employees
   where tenant_id = pg_temp.tid('db-test-a') and employee_no = 'PR';
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', leave_reason = '03', leave_date = hire_date
   where tenant_id = pg_temp.tid('db-test-a') and employee_no = 'PR';
 set local role authenticated;

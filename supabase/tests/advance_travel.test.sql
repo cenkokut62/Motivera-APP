@@ -169,6 +169,8 @@ update public.tenants set status = 'locked' where id = pg_temp.tid('tv-test-a');
 select private.run_travel_advances();
 select is((select kind from public.advances where id = '63000000-0000-4000-a000-0000000027a2'), 'travel', 'a locked firm is skipped');
 update public.tenants set status = 'trial' where id = pg_temp.tid('tv-test-a');
+-- A database-level write: reset role leaves the last user's claims behind.
+select set_config('request.jwt.claims', '', true);
 update public.employees set status = 'left', leave_date = current_date, leave_reason = '03' where id = pg_temp.emp('ST');
 select private.run_travel_advances();
 select is((select kind from public.advances where id = '63000000-0000-4000-a000-0000000027a2'), 'travel', 'a person who left is skipped');
