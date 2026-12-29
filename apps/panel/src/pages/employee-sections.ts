@@ -7,7 +7,11 @@ const SECTIONS_OF_CARD = [
     label: t("Bilgiler"),
     tabs: ["kimlik", "iletisim", "kisisel", "yasal", "egitim", "ek"],
   },
-  { id: "is", label: t("İş"), tabs: ["organizasyon", "istihdam", "surecler", "zimmet"] },
+  {
+    id: "is",
+    label: t("İş"),
+    tabs: ["organizasyon", "istihdam", "surecler", "zimmet", "kayitlar"],
+  },
   { id: "hak", label: t("İzin ve ücret"), tabs: ["izin", "ucret", "avans"] },
   {
     id: "dosya",
