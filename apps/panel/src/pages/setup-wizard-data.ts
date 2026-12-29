@@ -28,6 +28,7 @@ export interface WizardData {
   calendar: { id: string; week: WeekForm } | null;
   unnotified: number;
   legal: { version: number; body: string } | null;
+  legalName: string | null;
   templates: Template[];
   policies: ReadonlySet<string>;
   flows: { id: string; name: string; published: boolean }[];
@@ -49,7 +50,7 @@ export async function loadWizard(panel: PanelState): Promise<WizardData> {
   const id = panel.tenantId;
   const [profile, owner, people, calendars, unnotified, legal, templates, policies, versions] =
     await Promise.all([
-      supabase.from("tenant_profiles").select("sector, logo_path").eq("tenant_id", id),
+      supabase.from("tenant_profiles").select("sector, logo_path, legal_name").eq("tenant_id", id),
       supabase
         .from("employees")
         .select("id, hire_date, hire_date_verified")
@@ -97,6 +98,7 @@ export async function loadWizard(panel: PanelState): Promise<WizardData> {
     calendar: calendar ? { id: calendar.id, week: weekToForm(calendar.week as never) } : null,
     unnotified: (unnotified.data as number | null) ?? 0,
     legal: (read(legal)?.[0] as WizardData["legal"]) ?? null,
+    legalName: (read(profile)?.[0]?.legal_name as string | null) ?? null,
     templates: (read(templates) ?? []).filter(
       (x) =>
         offeredTemplate(x, sector) &&
@@ -222,7 +224,7 @@ export async function saveLegal(
   accepted: boolean,
 ) {
   if (data.legal) return;
-  const { body } = legalDraft(panel.tenantName, values);
+  const { body } = legalDraft(data.legalName ?? panel.tenantName, values);
   if (placeholders(body).length) throw new Error(t("Metindeki boş alanları doldurun"));
   if (!accepted) throw new Error(t("Yayınlamak için metni okuduğunuzu işaretleyin ya da atlayın"));
   const { error } = await supabase.rpc("publish_legal_text", {

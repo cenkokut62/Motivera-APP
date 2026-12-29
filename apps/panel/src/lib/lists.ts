@@ -12,13 +12,20 @@ async function read({ list, parent }: Lookup, tenantId: string): Promise<SearchO
     if (error) throw error;
     return (data as string[]).map((s) => ({ value: s, label: s })).sort(byName);
   }
-  // The longest list (a city's universities, a district's neighbourhoods) stays under the API's 1000 rows.
-  const { data, error } = await supabase
-    .from("reference_items")
-    .select("name, detail")
-    .eq("list", list)
-    .eq("parent", parent);
-  if (error) throw error;
+  // The API returns at most 1000 rows at a time; the activity codes are more than that.
+  const data: { name: unknown; detail: unknown }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const page = await supabase
+      .from("reference_items")
+      .select("name, detail")
+      .eq("list", list)
+      .eq("parent", parent)
+      .order("name")
+      .range(from, from + 999);
+    if (page.error) throw page.error;
+    data.push(...page.data);
+    if (page.data.length < 1000) break;
+  }
   return data
     .map((r) => ({
       value: r.name as string,

@@ -7230,4 +7230,13 @@ export default {
   "Ödeme formu bu sayfada açılır.": "Das Zahlungsformular öffnet sich auf dieser Seite.",
   Kartla: "Per Karte",
   Havaleyle: "Per Überweisung",
+  "Firma bilgileri": "Firmendaten",
+  "Erişim ve güvenlik": "Zugang und Sicherheit",
+  Merkez: "Zentral",
+  "Önce il ve ilçe seçin": "Zuerst Provinz und Bezirk wählen",
+  "En çok {count} rakam": "Höchstens {count} Ziffern",
+  "Firma bilgileri alınamadı": "Firmendaten konnten nicht geladen werden",
+  "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
+    "Kein Handelsname eingetragen; der Text verwendet den Firmennamen aus dem Panel.",
+  "Firma bilgileriyle yeni taslak": "Neuer Entwurf aus den Firmendaten",
 } satisfies Catalog;

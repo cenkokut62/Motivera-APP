@@ -7089,4 +7089,13 @@ export default {
   "Ödeme formu bu sayfada açılır.": "The payment form opens on this page.",
   Kartla: "By card",
   Havaleyle: "By bank transfer",
+  "Firma bilgileri": "Company details",
+  "Erişim ve güvenlik": "Access and security",
+  Merkez: "Central",
+  "Önce il ve ilçe seçin": "Choose the province and district first",
+  "En çok {count} rakam": "At most {count} digits",
+  "Firma bilgileri alınamadı": "Could not load the company details",
+  "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
+    "No trade name entered; the text uses the firm name shown in the panel.",
+  "Firma bilgileriyle yeni taslak": "New draft from company details",
 } satisfies Catalog;

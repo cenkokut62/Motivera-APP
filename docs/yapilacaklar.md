@@ -379,3 +379,9 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Vekile devir yalnızca panelden açılır (mobil ekran yok); süre aşımı ve yukarı devir vekile yönlenmez.
 - Sıradaki adımlar yalnızca art arda gelen onay adımları için görünür; bir koşuldan sonrası bilinmez.
 - Yeni ekranlar canlı veriyle henüz gezilmedi.
+
+## Firma profili ve yasal metinler (2026-12-29)
+
+- Vergi dairesi ve NACE listeleri migration ile bir kez yüklendi (GİB, 2026). Yeni liste yayınlanınca yeni migration gerekir.
+- Öneri, yapılmadı: VKN kontrol hanesi doğrulaması; NACE'den tehlike sınıfı (resmi İSG tebliği gerekir, ekteki dosyada yok); yasal metinde isteğe bağlı boşluklar için "Yok" seçeneği.
+

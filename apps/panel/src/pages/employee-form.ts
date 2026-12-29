@@ -211,7 +211,7 @@ export interface Ctx {
 }
 /** One list: `parent` narrows it ("İstanbul", "İstanbul/Kadıköy"). "school" are the firm's own high schools. */
 export interface Lookup {
-  list: "province" | "district" | "neighborhood" | "university" | "school";
+  list: "province" | "district" | "neighborhood" | "university" | "school" | "tax_office" | "nace";
   parent: string;
 }
 export interface Spec {

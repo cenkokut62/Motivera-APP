@@ -4,11 +4,15 @@ import {
   HAZARD_CLASSES,
   PROVINCES,
   SECTORS,
+  TENANT_PROFILE_DIGITS,
   TENANT_PROFILE_FIELDS,
   TENANT_PROFILE_LABELS,
+  TENANT_PROFILE_LENGTHS,
   TENANT_PROFILE_SECTIONS,
   type TenantProfile,
   type TenantProfileField,
+  fold,
+  profileDigits,
   suggestTenantSlug,
   tenantProfileSchema,
   tenantProfileText,
@@ -25,11 +29,16 @@ import {
   Input,
   Page,
   PhoneInput,
+  SearchSelect,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Textarea,
   cn,
   toast,
@@ -42,9 +51,10 @@ import {
   profileProgress,
 } from "@motivera/ui/tenant-profile";
 import { ImageUp } from "lucide-react";
-import { Link2, Trash2 } from "@motivera/ui/icons";
+import { BookText, Link2, ShieldCheck, Trash2 } from "@motivera/ui/icons";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { useList } from "../lib/lists";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { RequireTwoFactorCard } from "./two-factor";
@@ -57,6 +67,7 @@ import { RetentionCard } from "./retention-card";
 
 const HOST = "panel.motivera.app";
 const NONE = "none";
+const PANEL = "mt-8 flex flex-col gap-10 data-[state=inactive]:hidden";
 const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 
 interface OldSlug {
@@ -128,20 +139,38 @@ export function CompanyPage() {
         </Alert>
       )}
       {data && (
-        <>
-          <Identity data={data} canEdit={canEdit} onChange={load} />
-          {canEdit && !supportMode && <RequireTwoFactorCard />}
-          <OwnerCard />
-          <RetentionCard />
-          <ApiKeysCard />
-          <AddressCard data={data} />
-          {canEdit && <QuietHoursCard />}
-          {canEdit ? (
-            <ProfileForm profile={data.profile} onSaved={load} />
-          ) : (
-            <TenantProfileDetails profile={data.profile} />
-          )}
-        </>
+        <Tabs defaultValue="info" className="flat settings">
+          <TabsList>
+            <TabsTrigger value="info" icon={<SECTION_ICONS.genel />}>
+              {t("Firma bilgileri")}
+            </TabsTrigger>
+            <TabsTrigger value="access" icon={<ShieldCheck />}>
+              {t("Erişim ve güvenlik")}
+            </TabsTrigger>
+            <TabsTrigger value="rules" icon={<BookText />}>
+              {t("Kurallar")}
+            </TabsTrigger>
+          </TabsList>
+          {/* All stay mounted: a half-typed form must survive a look at another tab. */}
+          <TabsContent forceMount value="info" className={PANEL}>
+            <Identity data={data} canEdit={canEdit} onChange={load} />
+            {canEdit ? (
+              <ProfileForm profile={data.profile} onSaved={load} />
+            ) : (
+              <TenantProfileDetails profile={data.profile} />
+            )}
+            <AddressCard data={data} />
+          </TabsContent>
+          <TabsContent forceMount value="access" className={PANEL}>
+            {canEdit && !supportMode && <RequireTwoFactorCard />}
+            <OwnerCard />
+            <ApiKeysCard />
+          </TabsContent>
+          <TabsContent forceMount value="rules" className={PANEL}>
+            <RetentionCard />
+            {canEdit && <QuietHoursCard />}
+          </TabsContent>
+        </Tabs>
       )}
     </Page>
   );
@@ -213,7 +242,7 @@ function Identity({
   }
 
   return (
-    <section aria-label={t("Firma kimliği")} className="flex flex-col gap-6 framed p-5 sm:p-7">
+    <section aria-label={t("Firma kimliği")} className="flex flex-col gap-6">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <TenantLogo name={panel.tenantName} src={logo} className="size-24" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -543,7 +572,6 @@ const HINTS: Partial<Record<TenantProfileField, string>> = {
   tax_no: t("10 rakam. Şahıs firmasıysanız TCKN yazmayın, boş bırakın."),
   mersis_no: t("16 rakam."),
   sgk_workplace_no: t("26 rakam. SGK işyeri bildirgenizde yazar."),
-  nace_code: t("Örn. 14.13.05"),
 };
 const PLACEHOLDERS: Partial<Record<TenantProfileField, string>> = {
   legal_name: t("Örn. Kaya Tekstil Sanayi ve Ticaret A.Ş."),
@@ -561,7 +589,13 @@ const NUMERIC: TenantProfileField[] = [
   "postal_code",
   "sgk_workplace_no",
 ];
-const WIDE: TenantProfileField[] = ["about", "legal_name", "address", "sgk_workplace_no"];
+const WIDE: TenantProfileField[] = [
+  "about",
+  "legal_name",
+  "address",
+  "sgk_workplace_no",
+  "nace_code",
+];
 
 function ProfileForm({
   profile,
@@ -598,6 +632,38 @@ function ProfileForm({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
+  const { province, district } = draft;
+  const districts = useList(
+    province ? { list: "district", parent: province } : undefined,
+    panel.tenantId,
+  );
+  const hoods = useList(
+    province && district ? { list: "neighborhood", parent: `${province}/${district}` } : undefined,
+    panel.tenantId,
+  );
+  const offices = useList(
+    province ? { list: "tax_office", parent: province } : undefined,
+    panel.tenantId,
+  );
+  const codes = useList({ list: "nace", parent: "" }, panel.tenantId);
+  // The district's own offices first; the city's central ones serve districts that have none.
+  const rank = (detail?: string) =>
+    detail && fold(detail) === fold(district) ? 0 : detail ? 2 : 1;
+  const officeOptions = [...offices.options]
+    .sort((a, b) => rank(a.detail) - rank(b.detail))
+    .map((o) => ({ ...o, detail: o.detail ?? t("Merkez") }));
+
+  /** A new place above empties what was chosen under it. Only a person's pick does this, never a load. */
+  function pick(f: TenantProfileField, value: string) {
+    if (value === draft[f]) return;
+    set(f, value);
+    if (f === "province")
+      for (const k of ["district", "neighborhood", "tax_office"] as const) set(k, "");
+    if (f === "district") set("neighborhood", "");
+    const code = f === "neighborhood" && hoods.options.find((o) => o.value === value)?.detail;
+    if (code) set("postal_code", code);
+  }
 
   function set(field: keyof Draft, value: string) {
     setDraft((d) => ({ ...d, [field]: value }));
@@ -659,19 +725,62 @@ function ProfileForm({
     await onSaved();
   }
 
+  function search(f: TenantProfileField) {
+    const lists = {
+      district: { ...districts, waits: province ? "" : t("Önce il seçin"), custom: true },
+      neighborhood: { ...hoods, waits: district ? "" : t("Önce ilçe seçin"), custom: true },
+      tax_office: {
+        ...offices,
+        options: officeOptions,
+        waits: province && district ? "" : t("Önce il ve ilçe seçin"),
+        custom: false,
+      },
+      nace_code: {
+        ...codes,
+        options: codes.options.map((o) => ({ value: o.value, label: `${o.value} · ${o.detail}` })),
+        waits: "",
+        custom: false,
+      },
+    };
+    return f in lists ? lists[f as keyof typeof lists] : undefined;
+  }
+
   function control(f: TenantProfileField) {
     const options = OPTIONS[f];
+    const list = search(f);
+    const digits = TENANT_PROFILE_DIGITS[f as keyof typeof TENANT_PROFILE_DIGITS];
+    const length = TENANT_PROFILE_LENGTHS[f as keyof typeof TENANT_PROFILE_LENGTHS];
     return (
       <Field
         key={f}
         label={t(TENANT_PROFILE_LABELS[f])}
-        hint={HINTS[f]}
+        hint={
+          digits && draft[f]
+            ? [HINTS[f], `${draft[f].length}/${digits}`].filter(Boolean).join(" · ")
+            : HINTS[f]
+        }
         error={errors[f]}
         className={cn(WIDE.includes(f) && "sm:col-span-2")}
       >
         {(p) =>
-          options ? (
-            <Select value={draft[f] || NONE} onValueChange={(v) => set(f, v === NONE ? "" : v)}>
+          list ? (
+            <SearchSelect
+              {...p}
+              data-field={f}
+              label={t(TENANT_PROFILE_LABELS[f])}
+              searchPlaceholder={t("{label} ara", { label: t(TENANT_PROFILE_LABELS[f]) })}
+              options={list.options}
+              loading={list.loading}
+              failed={list.failed}
+              custom={list.custom}
+              value={draft[f]}
+              onChange={(v) => pick(f, v)}
+              disabled={Boolean(list.waits) && !draft[f]}
+              placeholder={list.waits || t("Seçin")}
+              clearLabel={draft[f] ? t("Seçilmedi") : undefined}
+            />
+          ) : options ? (
+            <Select value={draft[f] || NONE} onValueChange={(v) => pick(f, v === NONE ? "" : v)}>
               <SelectTrigger {...p} data-field={f}>
                 <SelectValue />
               </SelectTrigger>
@@ -701,7 +810,7 @@ function ProfileForm({
               {...p}
               data-field={f}
               rows={3}
-              maxLength={f === "about" ? 500 : 300}
+              maxLength={length}
               placeholder={PLACEHOLDERS[f]}
               value={draft[f]}
               onChange={(e) => set(f, e.target.value)}
@@ -719,10 +828,21 @@ function ProfileForm({
                       ? "url"
                       : undefined
               }
-              maxLength={250}
+              maxLength={length}
               placeholder={PLACEHOLDERS[f]}
               value={draft[f]}
-              onChange={(e) => set(f, e.target.value)}
+              onChange={(e) => {
+                if (!digits) return set(f, e.target.value);
+                const next = profileDigits(f as keyof typeof TENANT_PROFILE_DIGITS, e.target.value);
+                if (next !== null) return set(f, next);
+                setErrors((x) => ({
+                  ...x,
+                  [f]:
+                    f === "tax_no"
+                      ? t("Vergi kimlik numarası 10 rakamdır. TCKN yazmayın")
+                      : t("En çok {count} rakam", { count: digits }),
+                }));
+              }}
             />
           )
         }
@@ -731,7 +851,7 @@ function ProfileForm({
   }
 
   return (
-    <form ref={form} noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form ref={form} noValidate onSubmit={onSubmit} className="flex flex-col gap-10">
       {TENANT_PROFILE_SECTIONS.map((s) => (
         <Block
           key={s.id}

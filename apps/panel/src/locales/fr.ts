@@ -7178,4 +7178,13 @@ export default {
   "Ödeme formu bu sayfada açılır.": "Le formulaire de paiement s’ouvre sur cette page.",
   Kartla: "Par carte",
   Havaleyle: "Par virement",
+  "Firma bilgileri": "Informations de l'entreprise",
+  "Erişim ve güvenlik": "Accès et sécurité",
+  Merkez: "Central",
+  "Önce il ve ilçe seçin": "Choisissez d'abord la province et le district",
+  "En çok {count} rakam": "{count} chiffres au maximum",
+  "Firma bilgileri alınamadı": "Impossible de charger les informations de l'entreprise",
+  "Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.":
+    "Aucune raison sociale saisie ; le texte utilise le nom affiché dans le panneau.",
+  "Firma bilgileriyle yeni taslak": "Nouveau brouillon à partir des informations de l'entreprise",
 } satisfies Catalog;

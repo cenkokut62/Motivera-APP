@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000055a0', 'tp-owner-a@example.invalid'),
@@ -33,6 +33,10 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000055a0');
 select lives_ok($$update public.tenant_profiles set legal_name = 'Deneme Gıda A.Ş.', tax_no = '1234567890', province = 'Muğla'$$, 'the owner fills it');
 select is((select legal_name from public.tenant_profiles where tenant_id = pg_temp.tid('tp-test-a')), 'Deneme Gıda A.Ş.', 'it is saved');
 select is((select count(*)::int from public.tenant_profiles), 1, 'only their own firm is visible');
+select lives_ok($$update public.tenant_profiles set neighborhood = 'Taşyaka'$$, 'the neighbourhood is saved');
+select is((select count(*) from public.reference_items where list = 'nace'), 2142::bigint, 'every activity code is listed');
+select is((select count(*) from public.reference_items where list = 'tax_office'), 1093::bigint, 'every tax office is listed');
+select throws_ok($$delete from public.reference_items where list = 'nace'$$, '42501', null, 'the lists are read only');
 select throws_ok($$update public.tenant_profiles set tax_no = '10000000146'$$, '23514', null, 'a TCKN is refused');
 select throws_ok($$update public.tenant_profiles set logo_path = pg_temp.tid('tp-test-b') || '/00000000-0000-4000-a000-000000000001.webp'$$, '23514', null, 'a logo of another firm is refused');
 select throws_ok($$update public.tenant_profiles set tenant_id = pg_temp.tid('tp-test-b')$$, '42501', null, 'the row cannot move to another firm');

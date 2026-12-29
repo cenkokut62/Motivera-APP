@@ -1,5 +1,11 @@
 import { dateLocale, t } from "@motivera/ui/i18n";
-import { LEGAL_TEXT_LABELS, type LegalTextKind, legalTemplate } from "@motivera/shared";
+import {
+  LEGAL_TEXT_LABELS,
+  type LegalTextKind,
+  type TenantProfileFields,
+  legalDefaults,
+  legalTemplate,
+} from "@motivera/shared";
 import {
   Badge,
   Button,
@@ -7,6 +13,10 @@ import {
   Field,
   Input,
   Page,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Textarea,
   cn,
   toast,
@@ -14,7 +24,17 @@ import {
   blockBodyClass,
   Rows,
 } from "@motivera/ui";
-import { BookText, Check, FileClock, House, PencilLine } from "@motivera/ui/icons";
+import {
+  BookText,
+  Check,
+  FileClock,
+  Activity,
+  House,
+  PencilLine,
+  ShieldCheck,
+  Wallet,
+} from "@motivera/ui/icons";
+import { Link } from "react-router";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -27,6 +47,12 @@ interface Published {
   published_at: string;
 }
 type History = Record<LegalTextKind, Published[]>;
+
+const KIND_ICONS = {
+  privacy_notice: ShieldCheck,
+  special_consent: Activity,
+  advance_consent: Wallet,
+};
 
 const KINDS: LegalTextKind[] = ["privacy_notice", "special_consent", "advance_consent"];
 
@@ -67,6 +93,21 @@ export function LegalTextsPage({
   const [kind, setKind] = useState<LegalTextKind>("privacy_notice");
   const [history, setHistory] = useState<History | undefined>(initial === null ? EMPTY : undefined);
 
+  const [company, setCompany] = useState<Partial<TenantProfileFields>>();
+
+  useEffect(() => {
+    if (initial === null) return setCompany({});
+    void supabase
+      .from("tenant_profiles")
+      .select("*")
+      .eq("tenant_id", panel.tenantId)
+      .maybeSingle<TenantProfileFields>()
+      .then(({ data, error }) => {
+        if (error) toast.error(t("Firma bilgileri alınamadı"));
+        setCompany(data ?? {});
+      });
+  }, [initial, panel.tenantId]);
+
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from("tenant_legal_texts")
@@ -93,51 +134,39 @@ export function LegalTextsPage({
         "Veri sorumlusu firmanızdır; bu metinler firmanız adına personele gösterilir.",
       )}
     >
-      <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label={t("Metin seçimi")}>
-        {KINDS.map((k) => {
-          const cur = history?.[k][0];
-          const active = k === kind;
-          return (
-            <button
+      <Tabs value={kind} onValueChange={(v) => setKind(v as LegalTextKind)} className="flat">
+        <TabsList aria-label={t("Metin seçimi")}>
+          {KINDS.map((k) => (
+            <TabsTrigger
               key={k}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setKind(k)}
-              className={cn(
-                "flex flex-col gap-2 rounded-card border bg-background p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                active
-                  ? "border-primary ring-1 ring-primary"
-                  : "border-border hover:border-primary/50",
-              )}
+              value={k}
+              icon={(() => {
+                const Icon = KIND_ICONS[k];
+                return <Icon />;
+              })()}
             >
-              <span className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-heading text-base font-semibold">
-                  {t(LEGAL_TEXT_LABELS[k])}
-                </span>
-                {history &&
-                  (cur ? (
-                    <Badge>{t("Yayında · Sürüm {version}", { version: cur.version })}</Badge>
-                  ) : (
-                    <Badge>{t("Henüz yayınlanmadı")}</Badge>
-                  ))}
-              </span>
-              <span className="text-sm text-foreground-muted">{ABOUT[k].lead}</span>
-              {cur && (
-                <span className="text-xs text-foreground-muted">
-                  {t("Son yayın: {date}", { date: shortDate.format(new Date(cur.published_at)) })}
-                </span>
+              {t(LEGAL_TEXT_LABELS[k])}
+              {history && (
+                <Badge>
+                  {history[k][0]
+                    ? t("Yayında · Sürüm {version}", { version: history[k][0]!.version })
+                    : t("Henüz yayınlanmadı")}
+                </Badge>
               )}
-            </button>
-          );
-        })}
-      </div>
-
-      {history === undefined ? (
-        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
-      ) : (
-        <Workspace key={kind} kind={kind} history={history[kind]} onPublished={load} />
-      )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {history === undefined || !company ? (
+          <p className="mt-6 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
+        ) : (
+          /* All stay mounted, so what was typed into one text survives a look at another. */
+          KINDS.map((k) => (
+            <TabsContent forceMount key={k} value={k} className="mt-6 data-[state=inactive]:hidden">
+              <Workspace kind={k} history={history[k]} company={company} onPublished={load} />
+            </TabsContent>
+          ))
+        )}
+      </Tabs>
     </Page>
   );
 }
@@ -145,16 +174,19 @@ export function LegalTextsPage({
 function Workspace({
   kind,
   history,
+  company,
   onPublished,
 }: {
   kind: LegalTextKind;
   history: Published[];
+  company: Partial<TenantProfileFields>;
   onPublished: () => Promise<void>;
 }) {
   const panel = usePanel();
   const current = history[0] ?? null;
-  const [base, setBase] = useState(() => current?.body ?? legalTemplate(kind, panel.tenantName));
-  const [values, setValues] = useState<Record<string, string>>({});
+  const template = () => legalTemplate(kind, panel.tenantName, company);
+  const [base, setBase] = useState(() => current?.body ?? template());
+  const [values, setValues] = useState<Record<string, string>>(() => legalDefaults(company));
   const [editing, setEditing] = useState(false);
   const [viewing, setViewing] = useState<Published | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -181,7 +213,8 @@ function Workspace({
     toast.success(t("Sürüm {version} yayınlandı", { version: data as number }), {
       description: t(LEGAL_TEXT_LABELS[kind]),
     });
-    setValues({});
+    setBase(body);
+    setValues(legalDefaults(company));
     await onPublished();
   }
 
@@ -219,10 +252,14 @@ function Workspace({
           </li>
         ))}
       </ol>
-      <p className="text-sm text-foreground-muted">{ABOUT[kind].note}</p>
+      <p className="max-w-prose text-sm text-foreground-muted">
+        {ABOUT[kind].lead} {ABOUT[kind].note}
+        {current &&
+          ` ${t("Son yayın: {date}", { date: shortDate.format(new Date(current.published_at)) })}`}
+      </p>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="flex flex-col gap-4">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-0">
+        <div className="flex flex-col gap-10 lg:border-r lg:border-border lg:pr-8">
           <Block title={t("Firmanıza özel bilgiler")} icon={House} bodyClassName={blockBodyClass}>
             {fields.length === 0 ? (
               <p className="text-sm text-foreground-muted">
@@ -243,6 +280,28 @@ function Workspace({
                   )}
                 </Field>
               ))
+            )}
+            {!company.legal_name && (
+              <p className="text-sm text-foreground-muted">
+                {t("Ticari unvan girilmemiş; metinde paneldeki firma adı kullanılıyor.")}{" "}
+                <Link to={`/${panel.slug}/firma`} className="font-medium text-primary underline">
+                  {t("Firma profili")}
+                </Link>
+              </p>
+            )}
+            {current && (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="self-start"
+                onClick={() => {
+                  setBase(template());
+                  setValues(legalDefaults(company));
+                  setViewing(null);
+                }}
+              >
+                {t("Firma bilgileriyle yeni taslak")}
+              </Button>
             )}
             <p className="text-xs text-foreground-muted">
               {t("Metni yayınlamadan önce hukuk danışmanınıza kontrol ettirmenizi öneririz.")}
@@ -279,8 +338,8 @@ function Workspace({
                   variant="ghost"
                   className="self-start"
                   onClick={() => {
-                    setBase(legalTemplate(kind, panel.tenantName));
-                    setValues({});
+                    setBase(template());
+                    setValues(legalDefaults(company));
                     setViewing(null);
                   }}
                 >
@@ -345,7 +404,7 @@ function Workspace({
               </Button>
             )
           }
-          className="lg:sticky lg:top-6 lg:self-start"
+          className="lg:sticky lg:top-6 lg:self-start lg:pl-8"
           bodyClassName={blockBodyClass}
         >
           <div className="max-h-[calc(100dvh-22rem)] min-h-64 overflow-auto pr-1">
