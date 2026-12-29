@@ -7328,4 +7328,12 @@ export default {
   "Kimlik kartı hazırlanamadı. Yeniden deneyin.":
     "Der Ausweis konnte nicht erstellt werden. Versuchen Sie es erneut.",
   "Rehbere ekleme QR kodu": "QR-Code für die Kontakte",
+  "Periyodik muayenenin süresi {date} tarihinde doldu.":
+    "Die regelmäßige Untersuchung war am {date} fällig.",
+  "Sonraki periyodik muayene en geç {date}.": "Nächste Untersuchung spätestens am {date}.",
+  "Tehlike sınıfınızda süre en çok {years} yıl; çocuk, genç ve gebe çalışanlarda 6 ay. İşyeri hekimi kısaltabilir.":
+    "In Ihrer Gefahrenklasse höchstens {years} Jahre; 6 Monate bei Kindern, Jugendlichen und Schwangeren. Der Betriebsarzt kann verkürzen.",
+  "Tehlike sınıfınızda temel İSG eğitimi en geç {count} ayda bir tekrarlanır.":
+    "In Ihrer Gefahrenklasse wird die Grundschulung Arbeitsschutz spätestens alle {count} Monate wiederholt.",
+  "Forma doldur": "Ins Formular übernehmen",
 } satisfies Catalog;

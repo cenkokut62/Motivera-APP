@@ -7273,4 +7273,12 @@ export default {
     "Scanner le code QR ajoute les coordonnées professionnelles aux contacts.",
   "Kimlik kartı hazırlanamadı. Yeniden deneyin.": "Le badge n’a pas pu être préparé. Réessayez.",
   "Rehbere ekleme QR kodu": "Code QR d’ajout aux contacts",
+  "Periyodik muayenenin süresi {date} tarihinde doldu.":
+    "La visite médicale périodique était due le {date}.",
+  "Sonraki periyodik muayene en geç {date}.": "Prochaine visite périodique au plus tard le {date}.",
+  "Tehlike sınıfınızda süre en çok {years} yıl; çocuk, genç ve gebe çalışanlarda 6 ay. İşyeri hekimi kısaltabilir.":
+    "Pour votre classe de danger, au plus {years} ans ; 6 mois pour les enfants, les jeunes et les femmes enceintes. Le médecin du travail peut raccourcir.",
+  "Tehlike sınıfınızda temel İSG eğitimi en geç {count} ayda bir tekrarlanır.":
+    "Pour votre classe de danger, la formation sécurité de base se répète au plus tard tous les {count} mois.",
+  "Forma doldur": "Remplir le formulaire",
 } satisfies Catalog;

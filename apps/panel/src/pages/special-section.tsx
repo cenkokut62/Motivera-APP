@@ -20,6 +20,7 @@ import {
 } from "@motivera/ui";
 import { FileText, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
+import { addYears, EXAM_YEARS, useHazard } from "../lib/isg";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { Row, SwitchDialog, own } from "./payroll-section";
@@ -65,6 +66,7 @@ export function SpecialSection({
 }) {
   const can = (k: Parameters<typeof panel.permissions.has>[0]) => panel.permissions.has(k);
   const [info, setInfo] = useState<SpecialInfo | null>(null);
+  const hazard = useHazard(panel.tenantId);
   const [dialog, setDialog] = useState<"edit" | "paper" | "withdraw" | "on" | "off" | null>(null);
 
   useEffect(() => {
@@ -175,6 +177,12 @@ export function SpecialSection({
               value={info.health_check_date ? fmtDate(info.health_check_date) : empty}
             />
           </div>
+          {hazard && info.health_check_date && (
+            <NextExam
+              due={addYears(info.health_check_date, EXAM_YEARS[hazard])}
+              years={EXAM_YEARS[hazard]}
+            />
+          )}
           {canEdit && (
             <div className="pt-4">
               <Button type="button" variant="secondary" size="sm" onClick={() => setDialog("edit")}>
@@ -470,5 +478,21 @@ function WithdrawDialog({ open, onClose, employeeId, name, onSaved }: DialogProp
       busy={busy}
       onConfirm={save}
     />
+  );
+}
+
+/** The latest day the next periodic examination may fall on. */
+function NextExam({ due, years }: { due: string; years: number }) {
+  const late = due < new Date().toLocaleDateString("sv-SE");
+  return (
+    <Alert tone={late ? "danger" : "info"} className="mt-3">
+      {late
+        ? t("Periyodik muayenenin süresi {date} tarihinde doldu.", { date: fmtDate(due) })
+        : t("Sonraki periyodik muayene en geç {date}.", { date: fmtDate(due) })}{" "}
+      {t(
+        "Tehlike sınıfınızda süre en çok {years} yıl; çocuk, genç ve gebe çalışanlarda 6 ay. İşyeri hekimi kısaltabilir.",
+        { years },
+      )}
+    </Alert>
   );
 }
